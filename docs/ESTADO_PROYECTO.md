@@ -1,5 +1,19 @@
 # Estado y punto de reanudación — CliniTENS
 
+## Consulta de sala accesible — 039 / 2026-12-09
+
+Corrección posterior solicitada: estante ampliado (SVG hasta 680px de ancho, sin tope anterior de 360px de alto), superficie propia y contenido debajo en consulta. Al desbloquear se recupera configuración lateral junto al plano como antes; frontal en fila siguiente durante edición y junto al plano durante consulta. CSS versionado evita caché del layout anterior. Verificados ambos modos a 1440/1920/390 con fixture, 27 regresiones y build correctos; ver detalle en validación 039. Esta preferencia posterior actualiza la ubicación del editor descrita en el párrafo histórico siguiente.
+
+Por corrección solicitada: plano y frontal del mueble juntos arriba; editor docente debajo y completamente oculto mientras el plano está bloqueado. Desbloquear recupera controles. Consulta de compartimentos y selector estudiantil conservados. 27 regresiones correctas, build correcto y navegador docente/alumno con fixture a 1440/768/390; sin desbordes observados. [Evidencia y límites](../specs/039-sala-consulta-accesible/validation.md). Servidor habitual 8020 reiniciado. Sin cambios de datos/migraciones, commit/push/despliegue. Próximo: recargar la sala y revisar con docente; aceptación pendiente.
+
+## Inventario APS de demostración — 038 / 2026-12-09
+
+Por petición explícita, reemplazados los 109 medicamentos sin historia de valita por 363 presentaciones cotejadas con el PDF oficial entregado. Cada una tiene precio CLP ficticio, lote SIM/stock positivo y ubicación válida; 91/91/91/90 presentaciones en los cuatro estantes deslizantes. Muebles sin cambios. Respaldo/ensayo y aplicación atómica correctos; 363 entradas auditadas, integridad/check correctos. [Evidencia, respaldo y límites](../specs/038-inventario-demostracion-aps/validation.md). Servidor 8020 activo. Rutas y datos verificados en copia; navegador muestra login. Próximo: entrar y revisar catálogo/ubicaciones con docente; aceptación pendiente. Sin migraciones, commit/push/despliegue.
+
+## Activación local 037 — 2026-12-09
+
+Autorizada expresamente por la usuaria tras el error de columna plano_bloqueado. Respaldo consistente verificado y ensayo en copia privada correctos; 0012 ya aplicada, plan exclusivamente 0013, aplicación local e integridad/esquema/check correctos. Servidor activo en 127.0.0.1:8020 con core.local_runtime, sin aviso de migraciones pendientes. Navegador autenticado abre directamente configuración de sala sin el error. [Respaldo, comandos, límites y recuperación](../specs/037-control-plano-precios-movimientos/validation.md). Esta evidencia actualiza el estado histórico de migración pendiente indicado abajo. Próximo: revisión docente y prueba funcional de candado/precios/movimientos con datos ficticios; aceptación completa pendiente. Sin commit/push/despliegue.
+
 ## Candado, precio y movimientos — 037 / 2026-11-26
 
 Implementado tras «autorizo»: candado persistente del plano con CAS/servidor; precio CLP en registro, columna y edición acotada; filtro por CLASIFICACIÓN del arsenal y Sin clasificar; historial paginado de movimientos, ingresos/ajustes/salidas con motivo, saldos, actor y vínculo a dispensación. Alta y consumo guardan historial en la misma transacción; reenvío de ajuste no duplica. Admin impide cambios directos de unidades y edición/borrado del historial. Comando de carga de arsenal usa alta auditada.

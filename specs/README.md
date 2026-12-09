@@ -1,5 +1,9 @@
 # Especificaciones SDD — CliniTENS
 
+039 — [Consulta de sala accesible](039-sala-consulta-accesible/spec.md). Correcciones explícitamente solicitadas 2026-12-09, implementadas: editor oculto al bloquear y frontal junto al plano arriba. 27 regresiones/build/navegador con fixture correctos; aceptación docente pendiente.
+
+038 — [Inventario de demostración APS](038-inventario-demostracion-aps/spec.md). Reemplazo local autorizado explícitamente y aplicado el 2026-12-09: 363 presentaciones del PDF con precios, lotes/stock ficticios y ubicaciones en estantes deslizantes de valita; respaldo/ensayo verificados. Revisión visual tras login y aceptación docente pendientes. 037 fue activada localmente el 2026-12-09; el aviso siguiente de migración pendiente conserva el estado histórico.
+
 037 — [Candado del plano, precios y movimientos](037-control-plano-precios-movimientos/spec.md). Implementación local autorizada el 2026-11-26; pruebas automáticas correctas, revisión visual pendiente por conexión local. Migración 0013 ensayada solo con datos ficticios; 0012/0013 pendientes en base habitual.
 
 ## Índice real

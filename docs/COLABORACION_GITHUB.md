@@ -44,6 +44,14 @@ Coordinar tareas si ambas personas necesitan editar el mismo archivo. Si Git inf
 
 No subir .env, credenciales, bases SQLite, media/, entornos virtuales, node_modules, .test-artifacts/, tmp/ ni output/. Compartir el código no comparte usuarios ni registros de la aplicación. Usar datos ficticios propios para desarrollar y probar.
 
+## Cambios de valentina — 2026-12-09
+
+La usuaria autorizó commit/push de las correcciones de sala 039 y documentación/scripts de las operaciones locales 037/038, expresamente en la rama `valentina`. Se incluyen estante ampliado, configuración lateral al editar y editor oculto al bloquear. No se comparte db.sqlite3: las 363 presentaciones, precios, lotes y ubicaciones cargados en el equipo de Valentina no aparecen automáticamente en otro equipo por hacer pull.
+
+Jonathan puede descargar las referencias con `git fetch origin` y revisar `origin/valentina`. Para integrarlas en su propia rama, primero debe preservar sus cambios locales y después usar `git merge origin/valentina`, resolviendo conflictos si existen. No necesita cambiar su rama a valentina. Si quiere trabajar directamente en valentina, usar su copia local de esa rama y `git pull --ff-only origin valentina`.
+
+Antes de iniciar Django con su propia base, revisar las migraciones pendientes y preparar respaldo/ensayo conforme a ENTORNO_Y_VERIFICACION.md. Los scripts `work/control037_migracion_local.py` y `work/catalogo038_actualizar.py` documentan operaciones específicas de este equipo; ejecutarlos modifica la base local y no forma parte del pull. El reemplazo de catálogo exige estado exacto de 109 medicamentos legados de valita sin historia y cuatro estantes configurados. No ejecutarlos automáticamente en una base distinta. Para reproducir inventario ficticio en otro equipo, revisar propietario, datos y muebles, ensayar en copia y autorizar esa operación por separado.
+
 El repositorio es público al preparar esta guía el 2026-11-03: los archivos publicados serán visibles a terceros. Publicar código no despliega Django ni acredita preparación para producción.
 
 ## Preparación inicial — 2026-11-03

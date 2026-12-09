@@ -13,4 +13,6 @@
 
 ## Reanudación
 
+Actualización 2026-12-09: activación local expresamente autorizada y completada con respaldo verificado/ensayo en copia; 0012 ya aplicada y únicamente 0013 pendiente/aplicada. Navegador autenticado abre configuración sin OperationalError. T-037-08 sigue parcial: revisión funcional/visual completa y aceptación docente pendientes. Evidencia en validation.md; el párrafo siguiente conserva el estado histórico anterior a la activación.
+
 Implementación y pruebas automáticas completadas; T-037-08 parcial por navegador local inaccesible. Próximo: revisar visualmente, después activar 0012/0013 en base habitual con respaldo y autorización específica. Sin cambios en datos habituales, dependencias, commit/push o despliegue.

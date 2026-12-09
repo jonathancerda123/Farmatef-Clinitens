@@ -57,6 +57,8 @@ La portada de FarmaTEF usa presentación acotada, alertas en filas y accesos `fa
 
 ## Contratos de interacción
 
+La consulta de sala (039) coloca plano y frontal ampliado en dos columnas superiores; el contenido del compartimento queda bajo el frontal. El SVG ocupa el ancho disponible hasta 680px sin el anterior límite de altura de 360px y tiene superficie propia. Hasta 800px se apilan con plano compacto. Al desbloquear, la corrección posterior solicitada recupera plano a izquierda y configuración a derecha, con frontal en la siguiente fila; al bloquear se oculta el editor y el frontal vuelve junto al plano. La consulta estudiantil mantiene su selector antes del plano. Versionar el CSS específico al cambiar disposición para evitar caché antigua. Contratos de permisos/CAS permanecen en servidor.
+
 La zona Entrada (SAL-08 de 036) usa el acento del área con borde discontinuo y rótulo legible en el plano; el texto se mantiene dentro del borde visible incluso al girarla junto a una pared. Se configura desde «Añadir mobiliario o entrada». Su selección ofrece propiedades espaciales al docente y referencia al alumno; no presenta altura/filas/columnas ni frontal 3D.
 
 La sala de farmacia (036) reemplaza los gráficos de envases de 033. `static/css/sala-farmacia.css`, `static/js/sala-farmacia.js` y `sala-modelo.js` se cargan solo en esa vista. El fondo, texto, superficies, jade y foco proceden de tokens compartidos; los tonos estructurales del mueble distinguen fondo y módulos frontales. Anatomy se distribuye localmente en `static/vendor/anatomy/` con su licencia. Los módulos usan extensión `.js`: Windows servía `.mjs` como texto plano e impedía su carga. Sin Three.js, WebGL ni red externa.

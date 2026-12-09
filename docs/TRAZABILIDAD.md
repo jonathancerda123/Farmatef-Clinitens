@@ -1,6 +1,18 @@
 # Trazabilidad de requisitos, tareas y pruebas
 
+## Consulta de sala accesible — 039
+
+Corrección posterior RF-039-01/02: consulta con frontal ampliado, contenido debajo y editor oculto; edición recupera plano/editor lado a lado y frontal en fila siguiente. CSS específico versionado 039-2. Validación posterior: 27 regresiones/build correctos; navegador fixture a 1440/1920/390, SVG 680×620.86px en escritorio amplio y controles laterales confirmados. Preferencia posterior sustituye ubicación siempre inferior del editor descrita inicialmente.
+
+RF-039-01 → hidden del editor desde plantilla según candado, reaparición al desbloquear probada en navegador. RF-039-02 → frontal dentro de sala-layout, configuración después y consulta móvil compacta en sala-farmacia.css. RF-039-03 → servicios/permisos sin cambios; 27 regresiones sala/control inventario correctas, consulta estudiantil confirmada. RF-039-04 → navegador con fixture, Enter selecciona mueble/compartimento; 1440/768/390 revisados sin desborde horizontal. [Evidencia](../specs/039-sala-consulta-accesible/validation.md). Revisión docente y accesibilidad completa pendientes.
+
+## Inventario APS de demostración — 038
+
+RF-038-01 → JSON existente cotejado con las 363 filas completas del PDF entregado. RF-038-02/03 → work/catalogo038_actualizar.py reutiliza registrar_alta/asignar_ubicacion con validación de modelos; 363 precios/lotes SIM/ubicaciones comprobados. RF-038-04/05 → estado legado exacto, ausencia de historia, eliminación acotada/transacción, respaldo privado verificado y ensayo con resultado idéntico al real. [Validación](../specs/038-inventario-demostracion-aps/validation.md). Actualización local autorizada explícitamente el 2026-12-09. Rutas probadas en copia; navegador pendiente de login para revisión visual, aceptación docente pendiente.
+
 ## Propuesta FarmaTEF — 037
+
+Activación local autorizada el 2026-12-09: 0012 ya aplicada; respaldo/ensayo/0013 verificados por `work/control037_migracion_local.py`. RF-037-01/02: configuración de sala abre en navegador autenticado sin error de columna; no se alternó candado ni modificó stock. Evidencia y límites en validación 037; aceptación funcional docente pendiente.
 
 RF-037-01/02 → candado persistente y CAS de sala; RF-037-03/04 → precio y filtro por clasificación; RF-037-05/06/07 → movimientos, altas, ajustes, consumos y protección admin. Implementados en models/models_sala/sala/views_sala, forms/inventario/views_movimientos, movimientos/services/admin y templates; regresiones en tests_control_inventario. [Plan de archivos/pruebas](../specs/037-control-plano-precios-movimientos/plan.md), [validación pendiente](../specs/037-control-plano-precios-movimientos/validation.md). Código autorizado el 2026-11-26. Pruebas automáticas correctas; navegador y aceptación pendientes. Migración 0013 solo en fixtures.
 

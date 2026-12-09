@@ -1,5 +1,15 @@
 # Validación — 037
 
+## Activación local autorizada — 2026-12-09
+
+La usuaria autorizó expresamente respaldar/ensayar/actualizar la base local después del error `no such column: FarmaTEFApp_salafarmacia.plano_bloqueado`. Servidor detenido antes de la operación. `work/control037_migracion_local.py`, ejecutado con `.test-artifacts/venv-demo/Scripts/python.exe` (Python 3.11.1, Django 5.2.18), comprobó destino y plan: 0012 ya estaba aplicada; únicamente 0013 pendiente. No se ejecutaron migraciones de otras apps.
+
+Respaldo privado: `.test-artifacts/activacion037/20261209T035713944965Z/db.sqlite3.before`, 843776 bytes, SHA-256 `aac4ec686d1efb354ca993668dfb277d99f3f962eea4b312e12391f14d95868d`, `quick_check=ok`. Manifiesto en la misma carpeta. Ensayo correcto sobre copia privada `.test-artifacts/activacion037-ensayo-20261209T035713944965Z.sqlite3` usando core.test_settings. Comprobados integridad y esquema; huella del origen sin cambios antes de aplicar.
+
+Aplicación local de 0013 correcta; verificados campo plano_bloqueado, precio y tabla de movimientos por metadatos, integridad posterior correcta y check Django sin incidencias. Sin inspección de filas, .env, secretos o medios. El servidor reinició con core.local_runtime en 127.0.0.1:8020 sin advertencias de migraciones pendientes. Navegador con sesión existente: GET directo `/farmatef/sala/configurar/` muestra Sala de farmacia, plano, muebles y control Bloquear plano; captura visual de la cabecera correcta, sin OperationalError. No se guardaron formularios ni se probaron operaciones de stock/candado en la base habitual. No constituye aceptación docente ni revisión visual completa/responsiva. Sin commit/push/despliegue.
+
+Recuperación: detener escrituras, preservar cambios posteriores y coordinar restauración de base/código; no restaurar automáticamente sobre operaciones nuevas. Conservar respaldo y ensayo privados. Próximo: revisión docente del plano, precios y movimientos con datos ficticios antes de aceptar funcionalmente 037.
+
 Fecha: 2026-11-26. Fase inicial: DOCUMENTAR; implementación autorizada después mediante «autorizo» el 2026-11-26. Evidencia inicial conservada debajo; resultados de implementación al final.
 
 ## Evidencia documental
