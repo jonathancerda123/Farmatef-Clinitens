@@ -55,7 +55,7 @@ class FiltroForm(forms.Form):
 
 class MovimientosView(PermitsPositionMixin, View):
     def pagina(self, request, form):
-        filtro = FiltroForm(request.GET)
+        filtro = FiltroForm(request.GET, auto_id="filtro_%s")
         filtro.fields["medicamento"].queryset = inventario_visible(request.user)
         movimientos = objetos_del_docente(
             MovimientoInventario.objects.select_related("lote__medicamento", "actor", "uso__dispensacion"),

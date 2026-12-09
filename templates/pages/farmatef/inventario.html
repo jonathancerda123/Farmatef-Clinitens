@@ -1,14 +1,18 @@
 {% extends 'components/Layout/base_extendido.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/inventario-farmacia.css' %}">{% endblock %}
 {% block head_title %}Inventario | FarmaTEF{% endblock head_title %}
 {% block page_title %}Inventario de farmacia{% endblock page_title %}
 {% block content_main %}
-<div class="mb-6 flex flex-wrap items-center gap-3">
-  <a class="btn-primary" href="{% url 'farmatef' %}">← Volver a FarmaTEF</a>
-  <a class="btn-primary" href="{% url 'farmatef:registro_inventario' %}">Registrar medicamento o lote</a>
-  <a class="btn-secondary" href="{% url 'farmatef:configurar_sala' %}">Configurar sala y ubicaciones</a>
+<a class="inventario-regreso" href="{% url 'farmatef' %}"><span aria-hidden="true">←</span> Volver a FarmaTEF</a>
+<div class="inventario-acciones">
+  <a class="btn-primary" href="{% url 'farmatef:registro_inventario' %}"><span aria-hidden="true">+</span> Registrar medicamento o lote</a>
+  <nav aria-label="Herramientas del inventario">
+    <a href="{% url 'farmatef:movimientos' %}">Movimientos e ingresos</a>
+    <a href="{% url 'farmatef:metricas' %}">Métricas de medicamentos</a>
+    <a href="{% url 'farmatef:configurar_sala' %}">Sala y ubicaciones</a>
+  </nav>
 </div>
-
-<p class="mb-4"><a class="btn-secondary" href="{% url 'farmatef:movimientos' %}">Movimientos e ingresos</a></p>
 <section aria-labelledby="inventario-existencias">
   <h2 id="inventario-existencias" class="text-lg font-semibold text-slate-900">Existencias registradas</h2>
   <p class="section-description mt-1">Inventario de simulación. El stock disponible suma las unidades de lotes vigentes.</p>

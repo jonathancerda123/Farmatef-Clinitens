@@ -16,3 +16,22 @@
 @media(max-width:800px){.sala-layout,#sala-farmacia[data-gestion][data-bloqueado="false"] .sala-layout{grid-template-columns:minmax(0,1fr);gap:.5rem}#sala-farmacia[data-gestion][data-bloqueado="false"] .sala-layout>*{grid-column:1;grid-row:auto}#sala-farmacia[data-gestion][data-bloqueado="false"] .sala-front-layout{grid-template-columns:minmax(0,1fr)}#sala-plano svg{max-height:300px}}
 .sala-body.sala-entry-zone{fill:rgb(var(--color-primary-soft));stroke:rgb(var(--color-primary));stroke-dasharray:6 4;stroke-width:1.5;vector-effect:non-scaling-stroke}
 @media(pointer:coarse){#sala-farmacia input,#sala-farmacia select,#sala-farmacia button{min-height:44px;font-size:1rem}}
+#sala-vistas{display:inline-flex;margin-bottom:1rem;padding:3px;border:1px solid #74968f;border-radius:8px;background:rgb(var(--color-surface));scroll-margin-top:7rem}
+#sala-vistas button{min-height:44px;padding:0 1rem;border-radius:5px;color:#155f52;font-weight:600;cursor:pointer}
+#sala-vistas button[aria-pressed="true"]{background:#166859;color:white}
+#sala-vistas button:focus-visible{outline:2px solid #243b64;outline-offset:2px}
+#sala-farmacia #sala-plano.is-isometric svg{touch-action:pan-y;border:1px solid var(--sala-edge);background:#f9fbfc}
+.sala-iso{--lid:#e6edf1;--side:#aabcc7;--front:#c6d4dd}
+.sala-iso a{cursor:pointer}
+.sala-iso .iso-floor{fill:#f4f6f6;stroke:#aabcc2}.sala-iso .iso-base{fill:#c0cdd0;stroke:#99adb3}
+.sala-iso .iso-tile{fill:none;stroke:#d3dede;stroke-width:.7}
+.sala-iso a path{stroke:#536b78;stroke-width:.48;stroke-linejoin:round}
+.sala-iso .iso-lid{fill:var(--lid)}.sala-iso .iso-side{fill:var(--side)}.sala-iso .iso-front{fill:var(--front)}
+.iso-material-seat{--lid:#a9c6cc;--side:#638998;--front:#86aab4}
+.iso-material-bench{--lid:#f2e3cb;--side:#cdb795;--front:#dfcbb0}
+.iso-material-board{--lid:#75918f;--side:#415b61;--front:#526f73}
+.iso-material-entry{--lid:#9fdcca;--side:#428876;--front:#6fb5a1}
+.sala-iso .iso-shelf{fill:#edf4f5}.sala-iso .iso-recess{fill:#9fb4bd}
+.sala-iso .iso-drawer{fill:#e4ecee}.sala-iso .iso-grip{fill:#718791}
+.sala-iso a[aria-current="true"]{--lid:#89d9c2;--front:#8ac9bb;--side:#61af9e}
+.sala-iso a[aria-current="true"] path,.sala-iso a:focus-visible path{stroke:#006c58;stroke-width:1.15}

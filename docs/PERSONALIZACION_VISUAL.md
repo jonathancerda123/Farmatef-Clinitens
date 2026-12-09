@@ -86,3 +86,7 @@ Usar `core.test_settings` y fixtures aisladas según [entorno](ENTORNO_Y_VERIFIC
 ## Compatibilidad y recuperación
 
 003 no añade modelos, migraciones, endpoints ni paquetes. Para revertir, revisar y restaurar únicamente los cambios de presentación de 003 respecto a f6e60fc y recompilar; conservar cambios posteriores y las correcciones funcionales de 002. No requiere restaurar SQLite/media. Un despliegue futuro requiere autorización y su proceso de estáticos habitual.
+
+## Logos por área — 042
+
+Los originales PNG aportados se distribuyen localmente como static/img/clinitens-mark.png y farmatef-mark.png. Se preservan colores, proporciones y transparencia. El símbolo rojo genérico se trazó a SVG en static/img/inacap-mark.svg desde la imagen aportada, con color aproximado. Marca y favicon siguen el mismo ámbito data-area que los tokens. Páginas generales y acceso usan INACAP; área clínica usa CliniTENS; farmacia usa FarmaTEF. Los PDF de ficha clínica y dispensación incorporan su logo correspondiente.

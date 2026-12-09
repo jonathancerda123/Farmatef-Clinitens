@@ -1,10 +1,12 @@
 {% extends 'components/Layout/base_extendido.html' %}
+{% load static %}
 {% block head_title %}FarmaTEF | CliniTENS{% endblock head_title %}
 {% block page_title %}FarmaTEF{% endblock page_title %}
 {% block content_main %}
 {% if puede_gestionar or es_estudiante %}
   <section class="home-intro farmatef-intro{% if not puede_gestionar %} farmatef-student-intro{% endif %}" aria-labelledby="presentacion-farmatef">
     <div>
+      <img class="farmatef-page-logo" src="{% static 'img/farmatef-mark.png' %}" width="64" height="64" alt="FarmaTEF">
       <h2 id="presentacion-farmatef">Una receta. Todo el proceso.</h2>
       <p class="section-description">Prepara el inventario, trabaja con recetas y practica la dispensación con datos ficticios.</p>
       <div class="intro-actions">

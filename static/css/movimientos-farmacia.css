@@ -1,0 +1,24 @@
+.movimientos-intro{margin-bottom:1.25rem}
+.movimientos-panel{margin:1rem 0;padding:1.25rem;border:1px solid rgb(var(--color-border));border-radius:12px;background:rgb(var(--color-surface));min-width:0}
+.movimientos-panel summary{padding:.25rem 0;font-weight:700;cursor:pointer;min-height:32px}
+.movimientos-panel summary:focus-visible{outline:2px solid rgb(var(--color-primary));outline-offset:5px}
+.movimientos-panel[open] summary{margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid rgb(var(--color-border))}
+.movimientos-registro,.movimientos-filtros{display:grid;gap:1rem;align-items:start}
+.movimientos-registro{grid-template-columns:repeat(2,minmax(0,1fr))}
+.movimientos-filtros{grid-template-columns:repeat(4,minmax(0,1fr))}
+.movimientos-panel .ui-field{min-width:0}
+.movimientos-panel label{display:block;margin-bottom:.4rem;font-size:.875rem;font-weight:600}
+.movimientos-panel input:not([type=hidden]),.movimientos-panel select,.movimientos-panel textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;margin-top:0}
+.movimientos-registro .movimientos-campo-lote,.movimientos-campo-observacion{grid-column:1/-1}
+.movimientos-campo-medicamento{grid-column:span 2}
+.movimientos-acciones{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem;grid-column:1/-1}
+.movimientos-acciones>*{min-height:44px}
+.movimientos-historial h2{font-size:1.2rem;font-weight:700;margin:1.5rem 0 .75rem}
+.movimientos-tabla{background:rgb(var(--color-surface));border:1px solid rgb(var(--color-border));border-radius:12px;overflow-x:auto;margin-top:1.25rem}
+.movimientos-tabla table{width:100%;min-width:900px;text-align:left;font-size:.875rem}
+.movimientos-tabla th{background:rgb(var(--color-primary-soft));font-weight:700}
+.movimientos-tabla th,.movimientos-tabla td{padding:1rem;vertical-align:top;border-bottom:1px solid rgb(var(--color-border))}
+.movimientos-paginacion{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:1rem 0}
+.movimientos-paginacion a{font-weight:600;color:rgb(var(--color-primary));padding:.6rem 0}
+@media(max-width:1000px){.movimientos-filtros{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.movimientos-registro,.movimientos-filtros{grid-template-columns:minmax(0,1fr)}.movimientos-campo-medicamento{grid-column:auto}.movimientos-panel{padding:1rem}.movimientos-acciones>*{flex:1;justify-content:center}}

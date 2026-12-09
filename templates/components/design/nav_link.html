@@ -1,2 +1,3 @@
+{% load static %}
 <a href="{{ href }}" class="nav-link" {% if request.path == href or not exact and href != '/' and href in request.path %}aria-current="page"{% endif %}>
-{% include 'components/design/icon.html' with icon=icon %}<span>{{ label }}</span></a>
+{% if label == 'Área farmacia' or label == 'Sala de farmacia' %}<img class="nav-area-logo" src="{% static 'img/farmatef-mark.png' %}" width="24" height="24" alt="">{% elif label == 'Área clínica' %}<img class="nav-area-logo" src="{% static 'img/clinitens-mark.png' %}" width="24" height="24" alt="">{% else %}{% include 'components/design/icon.html' with icon=icon %}{% endif %}<span>{{ label }}</span></a>

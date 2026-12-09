@@ -2,11 +2,15 @@
 {% load static %}
 {% block head_title %}Sala de farmacia | FarmaTEF{% endblock %}
 {% block page_title %}Sala de farmacia{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/sala-farmacia.css' %}?v=039-2">{% endblock %}
-{% block javascript %}<script type="module" src="{% static 'js/sala-farmacia.js' %}"></script>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/sala-farmacia.css' %}?v=040-2">{% endblock %}
+{% block javascript %}<script type="module" src="{% static 'js/sala-farmacia.js' %}?v=040-2"></script>{% endblock %}
 {% block content_main %}
 <div id="sala-farmacia"{% if gestion_sala %} data-gestion="true"{% endif %} data-bloqueado="{{ datos_sala.plano_bloqueado|yesno:'true,false' }}">
  <div class="sala-toolbar"><a class="btn-primary" href="{% if volver %}{{ volver }}{% else %}{% url 'farmatef' %}{% endif %}">{% if dispensacion %}Volver al resultado{% elif gestion_sala %}Volver a FarmaTEF{% else %}Volver a mis recetas{% endif %}</a>{% if gestion_sala %}<a class="btn-secondary" href="{% url 'farmatef:inventario' %}">Inventario</a>{% endif %}</div>
+ <div id="sala-vistas" role="group" aria-label="Vista del plano">
+  <button type="button" data-vista="2D" aria-pressed="true" aria-controls="sala-plano" disabled>Ver en 2D</button>
+  <button type="button" data-vista="3D" aria-pressed="false" aria-controls="sala-plano" disabled>Ver en 3D</button>
+ </div>
  {% if gestion_sala %}
  <p class="section-description">{% if datos_sala.plano_bloqueado %}Selecciona un mueble y un compartimento para consultar sus medicamentos.{% else %}Configura la sala, coloca sus muebles y asigna los medicamentos del inventario a sus compartimentos.{% endif %}</p>
  {% if propietarios %}<form method="get" class="sala-scope"><label for="sala-propietario">Inventario de</label><select id="sala-propietario" name="docente"><option value="{{ propietario.pk }}">{{ propietario.get_full_name|default:propietario.username }}</option>{% for opcion in propietarios %}{% if opcion.pk != propietario.pk %}<option value="{{ opcion.pk }}">{{ opcion.get_full_name|default:opcion.username }}</option>{% endif %}{% endfor %}</select><button class="btn-secondary">Abrir sala</button></form>{% endif %}
@@ -24,7 +28,10 @@
    {% if not propietario and curso %}<p>Aún no hay inventarios de práctica asociados a recetas de este curso.</p>{% endif %}
    </aside>{% endif %}
  <div class="sala-layout">
-  <section class="sala-mapa" aria-labelledby="sala-plano-titulo"><h2 id="sala-plano-titulo">Plano de la sala</h2><div id="sala-plano"></div><p class="sala-muted">Línea jade: frente o lado de uso. <span id="sala-medidas"></span></p>{% if gestion_sala and not datos_sala.plano_bloqueado %}<p class="sala-muted">Selecciona y arrastra un mueble o usa sus campos de posición. Las flechas mueven 10 cm; Mayús mueve 50 cm.</p>{% endif %}<noscript><p>El plano interactivo requiere JavaScript. Las ubicaciones guardadas están en la tabla inferior.</p></noscript></section>
+  <section class="sala-mapa" aria-labelledby="sala-plano-titulo"><h2 id="sala-plano-titulo">Plano de la sala</h2>
+   <div id="sala-plano"></div><p class="sala-muted"><span id="sala-leyenda">Línea jade: frente o lado de uso.</span> <span id="sala-medidas"></span></p>
+   {% if gestion_sala and not datos_sala.plano_bloqueado %}<p class="sala-muted" id="sala-ayuda-edicion">Selecciona y arrastra un mueble o usa sus campos de posición. Las flechas mueven 10 cm; Mayús mueve 50 cm.</p>{% endif %}
+   <noscript><p>El plano interactivo requiere JavaScript. Las ubicaciones guardadas están en la tabla inferior.</p></noscript></section>
 
  {% if gestion_sala %}<aside class="sala-panel sala-editor" id="sala-editor"{% if datos_sala.plano_bloqueado %} hidden{% endif %}>
    <form id="sala-config-form" method="post" action="?docente={{ propietario.pk }}">{% csrf_token %}<input type="hidden" name="accion" value="guardar_sala"><input type="hidden" name="version" value="{{ datos_sala.version }}"><input type="hidden" name="configuracion" id="sala-configuracion">

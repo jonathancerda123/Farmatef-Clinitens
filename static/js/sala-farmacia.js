@@ -17,7 +17,47 @@ if(root){
  function locate(id){const product=data.productos.find(p=>p.id===Number(id));active=product?.id;if(!product){selected=null;renderMap();dispose();q('sala-frontal').hidden=true;q('sala-ubicacion').textContent='No hay medicamentos activos para localizar.';q('sala-stock').textContent='';return}q('sala-ubicacion').textContent=product.ubicacion;q('sala-stock').textContent=product.stock?product.stock+' u. disponibles ahora.':'Sin stock. La ubicación se conserva como referencia.';const m=data.muebles.find(m=>m.id===product.mueble_id);if(!m||!claves(m).includes(product.compartimento)){selected=null;renderMap();dispose();q('sala-frontal').hidden=true;status(data.configurada?'El docente debe asignar una ubicación a este medicamento.':'El docente aún no ha configurado esta sala.');return}choose(m.id,product.compartimento);status('Ubicación de '+product.nombre+'.')}
  function shape(m){let out=`<rect class="sala-body${m.tipo==='entrance'?' sala-entry-zone':''}" x="0" y="0" width="${m.ancho_cm}" height="${m.fondo_cm}" rx="2"/>`;if(m.tipo==='studentTable')for(let i=0;i<3;i++)for(const y of [-45,m.fondo_cm+7])out+=`<rect class="sala-seat" x="${(i+.5)*m.ancho_cm/3-19}" y="${y}" width="38" height="38" rx="3"/>`;out+=`<line class="sala-front" x1="0" y1="${m.fondo_cm}" x2="${m.ancho_cm}" y2="${m.fondo_cm}"/>`;if(m.tipo==='studentTable')out+=`<line class="sala-front" x1="0" y1="0" x2="${m.ancho_cm}" y2="0"/>`;return out}
  function transform(m){const [w,d]=huella(m);return `translate(${m.x_cm+w/2} ${m.y_cm+d/2}) rotate(${m.orientacion}) translate(${-m.ancho_cm/2} ${-m.fondo_cm/2})`}
- function renderMap(){const w=data.ancho_cm,d=data.largo_cm,pixels=q('sala-plano').clientWidth||700,size=Math.max(18,(w+50)/pixels*12);let grid='';for(let x=100;x<w;x+=100)grid+=`M${x},0L${x},${d}`;for(let y=100;y<d;y+=100)grid+=`M0,${y}L${w},${y}`;let body=`<rect class="sala-wall" x="0" y="0" width="${w}" height="${d}"/><path class="sala-grid" d="${grid}"/>`;
+ const map = q('sala-plano'), views = q('sala-vistas');
+ let mode = '2D', drawIsometric;
+ for (const button of views.querySelectorAll('button')) button.disabled = false;
+ views.addEventListener('click', async event => {
+   const next = event.target.closest('[data-vista]')?.dataset.vista;
+   if (!next || next === mode) return;
+   mode = next;
+   for (const button of views.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.vista === mode));
+   if (next === '3D' && !drawIsometric) {
+     try {
+       ({planoIsometrico:drawIsometric} = await import('./sala-isometrica.js'));
+     } catch {
+       if (mode === '3D') {
+         views.querySelector('[data-vista="2D"]').click();
+         status('No se pudo cargar la vista 3D. Puedes volver a intentarlo.',true);
+       }
+       return;
+     }
+   }
+   if (mode !== next) return;
+   map.classList.toggle('is-isometric', mode === '3D');
+   q('sala-leyenda').textContent = mode === '3D' ? 'Selecciona un elemento para consultarlo.' : 'Línea jade: frente o lado de uso.';
+   const hint = q('sala-ayuda-edicion');
+   if (hint) hint.textContent = mode === '3D' ? 'Para arrastrar los muebles, vuelve a 2D.' : 'Selecciona y arrastra un mueble o usa sus campos de posición. Las flechas mueven 10 cm; Mayús mueve 50 cm.';
+   renderMap();
+ });
+ map.addEventListener('click', event => {
+   const item = event.target.closest('[data-iso-id]');
+   if (!item) return;
+   event.preventDefault();
+   choose(Number(item.dataset.isoId));
+   map.querySelector('[data-iso-id="' + selected + '"]')?.focus({preventScroll:true});
+   status(current().nombre);
+ });
+ function renderMap(){
+  if (mode === '3D' && drawIsometric) {
+    map.innerHTML = drawIsometric(data, selected);
+    q('sala-medidas').textContent = data.ancho_cm/100 + ' × ' + data.largo_cm/100 + ' m.';
+    return;
+  }
+  const w=data.ancho_cm,d=data.largo_cm,pixels=q('sala-plano').clientWidth||700,size=Math.max(18,(w+50)/pixels*12);let grid='';for(let x=100;x<w;x+=100)grid+=`M${x},0L${x},${d}`;for(let y=100;y<d;y+=100)grid+=`M0,${y}L${w},${y}`;let body=`<rect class="sala-wall" x="0" y="0" width="${w}" height="${d}"/><path class="sala-grid" d="${grid}"/>`;
   const counts={};for(const m of data.muebles){
    const [ww,dd]=huella(m),cx=m.x_cm+ww/2,cy=m.y_cm+dd/2,entry=m.tipo==='entrance';
    const code=entry?'Entrada':({sliding:'E',drawers:'C',table:'M',board:'P',counter:'MN',studentTable:'T'})[m.tipo]+(counts[m.tipo]=(counts[m.tipo]||0)+1);
@@ -45,5 +85,5 @@ if(root){
   q('sala-medicamento').addEventListener('change',assignment);q('sala-mueble-asignar').addEventListener('change',()=>{slotList();q('sala-compartimento').value=''});q('sala-asignar-form').addEventListener('submit',e=>{e.preventDefault();if(dirty){status('Guarda la distribución antes de asignar medicamentos.',true);return}submitForm(e.currentTarget)});assignment();selected=data.muebles[0]?.id;renderMap();properties();front();if(!data.configurada)status('Sala sin configurar. Añade los muebles y guarda la distribución.');
  }else{const products=data.objetivos?.length?data.productos.filter(p=>data.objetivos.includes(p.id)):data.productos;for(const p of products){const option=document.createElement('option');option.value=p.id;option.textContent=p.nombre+' · '+p.concentracion+' '+p.forma;q('sala-buscar-producto').append(option)}q('sala-buscar-producto').addEventListener('change',e=>locate(e.target.value));locate(products[0]?.id)}
  q('sala-curso')?.addEventListener('change',()=>{if(q('sala-docente'))q('sala-docente').disabled=true;q('sala-ambito').requestSubmit()});
- if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>renderMap()).observe(q('sala-plano'));
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(mode==='2D')renderMap()}).observe(q('sala-plano'));
 }

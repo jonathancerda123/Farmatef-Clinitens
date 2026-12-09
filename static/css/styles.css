@@ -177,3 +177,14 @@ form input[type="file"]::file-selector-button:hover {
 html:has(.account-dialog[open],.patient-dialog[open]) { overflow: hidden; }
 .error-page { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rem; padding: 2rem; }
 .error-code { color: rgb(var(--color-primary)); font-family: var(--font-heading); font-size: 4rem; font-weight: 700; margin-bottom: .75rem; }
+
+/* Identidad de farmacia aportada por la responsable del proyecto. */
+.brand { flex-wrap: nowrap; }
+.brand-area-logo { width: 2.65rem; height: 2.65rem; object-fit: contain; flex: none; }
+.nav-area-logo { width: 1.5rem; height: 1.5rem; object-fit: contain; flex: none; }
+.brand-clinical,.brand-pharmacy { display: none; }
+body[data-area="farmatef"] .brand-generic,body[data-area="clinitens"] .brand-generic { display: none; }
+body[data-area="farmatef"] .brand-pharmacy,body[data-area="clinitens"] .brand-clinical { display: block; }
+
+.module-symbol img { width: 3rem; height: 3rem; object-fit: contain; }
+.farmatef-page-logo,.area-page-logo { width: 4rem; height: 4rem; object-fit: contain; margin-bottom: .75rem; }

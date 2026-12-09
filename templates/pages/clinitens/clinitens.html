@@ -1,9 +1,11 @@
 {% extends 'components/Layout/base_extendido.html' %}
+{% load static %}
 {% block head_title %}Área clínica | CliniTENS{% endblock head_title %}
 {% block page_title %}Área clínica{% endblock page_title %}
 {% block content_main %}
 <section class="home-intro">
   <div>
+    <img class="area-page-logo" src="{% static 'img/clinitens-mark.png' %}" width="64" height="64" alt="CliniTENS">
     <h2>Una práctica. Todo el proceso.</h2>
     <p class="section-description">Ficha clínica, atención de urgencia, cuidados de enfermería y apoyo diagnóstico. Selecciona el apartado para trabajar con tus casos simulados.</p>
     {% if puede_gestionar %}

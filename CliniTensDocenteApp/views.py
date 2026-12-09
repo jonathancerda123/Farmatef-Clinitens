@@ -1071,11 +1071,13 @@ def exportar_ficha_pdf(request, pk):
     if not ficha:
         raise Http404("Ficha no encontrada.")
 
+    from django.conf import settings
     from reportlab.lib.colors import HexColor
     from reportlab.lib.pagesizes import letter
     from reportlab.lib.styles import getSampleStyleSheet
     from reportlab.lib.units import cm
     from reportlab.platypus import (
+        Image,
         SimpleDocTemplate,
         Spacer,
         Paragraph,
@@ -1103,7 +1105,11 @@ def exportar_ficha_pdf(request, pk):
     encabezado.textColor = HexColor("#1d65b7")
     encabezado.keepWithNext = True
 
+    logo = Image(str(settings.BASE_DIR / "static" / "img" / "clinitens-mark.png"),
+                 width=1.8 * cm, height=1.8 * cm, mask="auto")
+    logo.hAlign = "CENTER"
     historia = [
+        logo,
         Paragraph("CliniTENS · Ficha Clínica", titulo),
         Spacer(1, 10),
         Paragraph(

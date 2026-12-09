@@ -1,0 +1,38 @@
+{% extends 'components/Layout/base_extendido.html' %}
+{% load static %}
+{% block head_title %}Métricas de medicamentos | FarmaTEF{% endblock %}
+{% block page_title %}Métricas de medicamentos{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/metricas-farmacia.css' %}">{% endblock %}
+{% block content_main %}
+<div class="intro-actions"><a class="btn-primary" href="{% url 'farmatef:inventario' %}">Volver al inventario</a><a class="btn-secondary" href="{% url 'farmatef:movimientos' %}">Ver movimientos</a></div>
+<p class="section-description">Todo el historial disponible de tu inventario, incluidos medicamentos inactivos. Las cifras cuentan unidades de salida registradas desde la activación del historial. Las correcciones se consultan en movimientos.</p>
+<dl class="metricas-resumen">
+ <div><dt>Unidades vendidas</dt><dd>{{ totales.ventas }}</dd><span>Ventas simuladas</span></div>
+ <div><dt>Unidades dispensadas</dt><dd>{{ totales.dispensadas }}</dd><span>Entregas de recetas</span></div>
+ <div><dt>Otras unidades de salida</dt><dd>{{ totales.otras }}</dd><span>Ajustes, vencimientos y otros motivos</span></div>
+ <div><dt>Medicamentos sin salidas</dt><dd>{{ sin_salida.paginator.count }}</dd><span>Sin registros de salida en el historial</span></div>
+</dl>
+<section class="metricas-panel" aria-labelledby="ranking-titulo">
+ <h2 id="ranking-titulo">Medicamentos con más movimiento</h2>
+ <form method="get" class="metricas-filtro"><label for="tipo-metrica">Ordenar por<select id="tipo-metrica" name="tipo">
+  <option value="ventas"{% if tipo == 'ventas' %} selected{% endif %}>Ventas simuladas</option>
+  <option value="dispensaciones"{% if tipo == 'dispensaciones' %} selected{% endif %}>Dispensaciones</option>
+  <option value="todas"{% if tipo == 'todas' %} selected{% endif %}>Todas las salidas</option>
+ </select></label><button class="btn-secondary" type="submit">Aplicar</button></form>
+ <p class="section-description">Los diez medicamentos con más unidades en la categoría seleccionada.</p>
+ <ol class="metricas-ranking">
+ {% for m in ranking %}<li><div><strong>{{ m.nombre }}</strong><small>{{ m.concentracion }} {{ m.forma_farmaceutica }}{% if not m.activo %} · Inactivo{% endif %}</small><meter min="0" max="{{ maximo }}" value="{{ m.unidades_metrica }}" aria-label="{{ m.nombre }}, {{ m.unidades_metrica }} unidades">{{ m.unidades_metrica }}</meter></div><span>{{ m.unidades_metrica }} u.</span></li>
+ {% empty %}<li>Aún no hay salidas registradas para esta categoría.</li>{% endfor %}
+ </ol>
+</section>
+<section class="metricas-panel" aria-labelledby="sin-salida-titulo">
+ <h2 id="sin-salida-titulo">Medicamentos sin salidas registradas</h2>
+ <p class="section-description">Productos que aún no tienen ventas, dispensaciones ni otras salidas en el historial disponible.</p>
+ <ul class="metricas-sin-salida">{% for m in sin_salida %}<li><strong>{{ m.nombre }}</strong><span>{{ m.concentracion }} {{ m.forma_farmaceutica }}{% if not m.activo %} · Inactivo{% endif %}</span></li>{% empty %}<li>Todos los medicamentos de este inventario tienen salidas registradas, o el inventario está vacío.</li>{% endfor %}</ul>
+ {% if sin_salida.has_other_pages %}<nav class="intro-actions" aria-label="Medicamentos sin salidas">
+ {% if sin_salida.has_previous %}<a class="btn-secondary" href="?tipo={{ tipo }}&amp;page={{ sin_salida.previous_page_number }}">Anterior</a>{% endif %}
+ <span>Página {{ sin_salida.number }} de {{ sin_salida.paginator.num_pages }}</span>
+ {% if sin_salida.has_next %}<a class="btn-secondary" href="?tipo={{ tipo }}&amp;page={{ sin_salida.next_page_number }}">Siguiente</a>{% endif %}
+ </nav>{% endif %}
+</section>
+{% endblock %}

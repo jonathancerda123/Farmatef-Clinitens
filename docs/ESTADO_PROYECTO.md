@@ -1,5 +1,33 @@
 # Estado y punto de reanudación — CliniTENS
 
+## Formularios de movimientos — 046 / 2026-12-09
+
+Registro y filtros rediseñados con paneles alineados, etiquetas superiores y cuadrícula adaptable. IDs únicos entre formularios. Nueve pruebas correctas y navegador de escritorio/móvil revisado. Prototipo 8021 actualizado. Ver specs/046-movimientos-presentacion/validation.md.
+
+## Barra de acciones del inventario — 045 / 2026-12-09
+
+Acciones superiores unificadas en una barra, regreso independiente y registro destacado. Revisión visual de escritorio y 390 px con fixture. Prototipo de revisión en 8021. Ver specs/045-barra-inventario/validation.md.
+
+## Métricas ficticias — 044 / 2026-12-09
+
+Carga autorizada de 44 movimientos educativos del catálogo APS de valita. Dashboard muestra 306 unidades vendidas, 144 dispensadas, 15 de ajuste y 327 medicamentos sin salidas. Respaldo y ensayo correctos. Ver specs/044-metricas-ficticias/validation.md.
+
+## Métricas de medicamentos — 043 / 2026-12-09
+
+Dashboard desde inventario con unidades vendidas, dispensadas, otras salidas y medicamentos sin salidas. Ranking por categoría y lista paginada. Doce pruebas correctas y revisión de navegador con fixture. Ver specs/043-dashboard-medicamentos/validation.md.
+
+## Logos por área — 042 / 2026-12-09
+
+Cápsula aportada incorporada en identidad compartida, accesos FarmaTEF y boleta aprobada. Catorce regresiones correctas y PDF renderizado. CliniTENS recibido e INACAP vectorizado, incorporados por área. Verificación visual y de PDF en 042. Ver specs/042-logos-identidad/validation.md.
+
+## Comprobante tipo ticket — 041 / 2026-12-09
+
+Descarga existente adaptada a 80 mm, folio y detalle por lote. Muestra ficticia renderizada y once regresiones correctas. Pendiente aceptación docente y recarga del servidor local. Ver specs/041-comprobante-ticket/validation.md.
+
+## Plano de farmacia en dos vistas — 040 / 2026-12-09
+
+La sala abre en 2D y permite consultar la distribución en 3D con los botones «Ver en 2D» y «Ver en 3D» al inicio de la sala. La perspectiva usa el kit Anatomy local y las medidas de la sala. El docente puede volver a la planta para arrastrar muebles. Ver [validación](../specs/040-plano-isometrico/validation.md). Pendiente la revisión del docente en la sala de práctica.
+
 ## Consulta de sala accesible — 039 / 2026-12-09
 
 Corrección posterior solicitada: estante ampliado (SVG hasta 680px de ancho, sin tope anterior de 360px de alto), superficie propia y contenido debajo en consulta. Al desbloquear se recupera configuración lateral junto al plano como antes; frontal en fila siguiente durante edición y junto al plano durante consulta. CSS versionado evita caché del layout anterior. Verificados ambos modos a 1440/1920/390 con fixture, 27 regresiones y build correctos; ver detalle en validación 039. Esta preferencia posterior actualiza la ubicación del editor descrita en el párrafo histórico siguiente.
