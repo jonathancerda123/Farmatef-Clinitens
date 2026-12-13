@@ -1,0 +1,57 @@
+{% extends 'components/Layout/base.html' %}
+{% load static %}
+{% block head_title %}Registro de Atención de Enfermería #{{ atencion.pk }} | CliniTENS{% endblock %}
+{% block extra_css %}
+<style>
+  .rae-print { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; overflow-wrap: anywhere; }
+  .rae-print-sheet { padding: clamp(1rem, 4vw, 2rem); }
+  .rae-print-header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+  .rae-print-header img { width: 2.5rem; height: auto; }
+  .rae-print-header h1 { margin: 0; font-size: 1.4rem; }
+  .rae-print :is(h2, dt) { break-after: avoid; }
+  .rae-print-notes { border-top: 1px solid rgb(var(--color-border)); margin-top: 1rem; padding-top: 1rem; }
+  .rae-print-notes p { white-space: pre-wrap; margin: .4rem 0 1rem; }
+  @page { size: A4; margin: 18mm; }
+  @media print {
+    body { background: white; }
+    .rae-print-toolbar { display: none; }
+    .rae-print { max-width: none; margin: 0; padding: 0; }
+    .rae-print-sheet { padding: 0; border: 0; }
+    .rae-print-header, .rae-patient > div { break-inside: avoid; }
+    .rae-patient { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<main class="rae-print">
+  <nav class="intro-actions rae-print-toolbar mb-4" aria-label="Acciones del documento">
+    <a class="btn-secondary" href="{{ volver_url }}">Volver al registro</a>
+    <button class="btn-secondary" type="button" onclick="window.print()">Imprimir registro</button>
+    <a class="btn-primary" href="{% url 'clinitens_simulacion:enfermeria_pdf' atencion.pk %}">Descargar PDF</a>
+  </nav>
+  <article class="panel rae-print-sheet">
+    <header class="rae-print-header">
+      <img src="{% static 'img/clinitens-mark.png' %}" alt="">
+      <div>
+        <h1>Registro de Atención de Enfermería</h1>
+        <p>RAE #{{ atencion.pk }} · {% if atencion.finalizada %}Finalizada{% else %}Borrador{% endif %}</p>
+      </div>
+    </header>
+    <p class="section-description">Simulación educativa · Datos ficticios</p>
+    <dl class="rae-patient">
+      <div><dt>Paciente simulado</dt><dd>{{ atencion.caso.paciente_nombre }} · {{ atencion.caso.paciente_codigo }}</dd></div>
+      <div><dt>Curso y caso</dt><dd>{{ atencion.caso.curso }} · {{ atencion.caso.titulo }}</dd></div>
+      <div><dt>Registrado por</dt><dd>{{ atencion.estudiante.get_full_name|default:atencion.estudiante.username }}</dd></div>
+      <div><dt>Creación del registro</dt><dd>{{ atencion.creada_en|date:'d/m/Y H:i' }}</dd></div>
+      <div><dt>Último guardado</dt><dd>{{ atencion.actualizada_en|date:'d/m/Y H:i' }}</dd></div>
+      {% if atencion.finalizada_en %}<div><dt>Finalización</dt><dd>{{ atencion.finalizada_en|date:'d/m/Y H:i' }}</dd></div>{% endif %}
+    </dl>
+    <section class="rae-print-notes" aria-labelledby="impresion-cuidados">
+      <h2 id="impresion-cuidados" class="font-semibold">Cuidados realizados</h2>
+      <p>{{ atencion.cuidados|default:'Sin cuidados registrados.' }}</p>
+      <h2 class="font-semibold">Observaciones</h2>
+      <p>{{ atencion.observaciones|default:'Sin observaciones.' }}</p>
+    </section>
+  </article>
+</main>
+{% endblock %}

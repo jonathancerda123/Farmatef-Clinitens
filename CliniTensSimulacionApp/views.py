@@ -1,18 +1,23 @@
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.db.models import F
+from django.db import transaction
+from django.db.models import F, Q, Value
+from django.db.models.functions import Concat
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.http import HttpResponse
 from django.views import View
+from django.views.decorators.cache import never_cache
 from django.views.generic import FormView, TemplateView
+from django.utils.decorators import method_decorator
 from django.utils import timezone
 from decimal import Decimal, ROUND_HALF_UP
 from io import BytesIO
 import hashlib
+from uuid import uuid4
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
@@ -23,12 +28,17 @@ from reportlab.lib.units import mm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
 
 from CliniTensDocenteApp.models import Curso
-from core.permissions import cargo, cursos_visibles_para_docente, es_docente
+from UsuarioApp.models import AreaDocente
+from core.permissions import cargo, cursos_visibles_para_docente, es_docente, es_docente_de_area, objetos_del_docente
+from .acceso_clinico import casos_visibles_para_alumno, taller_de_sesion
+from .catalogo_laboratorio import catalogo_del_caso, clave_tubo, evaluar_pauta
+from .enfermeria_pdf import pdf_registro_enfermeria
 from .forms import (
-    BuscarPacienteDAUForm, CasoSimulacionForm, CierreDAUForm, ContenidoDAUDocenteForm,
-    ContenidoDiagnosticoDocenteForm, ContenidoLaboratorioDocenteForm, DatosDAUForm,
-    ProcedimientoDAUForm, SolicitudLaboratorioForm,
-    PacienteEnfermeriaDocenteForm, RegistroEnfermeriaForm,
+    BuscarPacienteClinicoForm, BuscarPacienteDAUForm, BuscarPacienteEnfermeriaForm, CasoSimulacionForm,
+    CierreDAUForm, ContenidoDAUDocenteForm,
+    ContenidoDiagnosticoDocenteForm, ContenidoLaboratorioDocenteForm, DatosDAUForm, OrdenTubosLaboratorioForm,
+    ProcedimientoDAUForm, SeleccionTubosLaboratorioForm, SolicitudLaboratorioForm,
+    PacienteEnfermeriaDocenteForm, RegistroEnfermeriaForm, SeguimientoEnfermeriaForm,
 )
 from .models import (
     AtencionDAU, AtencionEnfermeria, CasoSimulacion, EventoKardex, IntentoSimulacion, ProcedimientoDAU,
@@ -39,9 +49,9 @@ from .preparacion import preparacion_caso, paso_url
 
 def curso_estudiante(request, caso):
     user = request.user
-    if not user.is_active or cargo(user) != "RESTRICTED":
+    if taller_de_sesion(request) is None and cargo(user) != "RESTRICTED":
         raise PermissionDenied("Esta práctica está disponible para estudiantes inscritos.")
-    if not caso.publicado or not caso.curso.estudiantes.filter(pk=user.pk).exists():
+    if not casos_visibles_para_alumno(request).filter(pk=caso.pk).exists():
         raise Http404("La simulación no está disponible para esta cuenta.")
     return caso
 
@@ -59,7 +69,7 @@ class EstudianteMixin(LoginRequiredMixin):
     login_url = "account_login"
 
     def dispatch(self, request, *args, **kwargs):
-        if not request.user.is_active or cargo(request.user) != "RESTRICTED":
+        if taller_de_sesion(request) is None and cargo(request.user) != "RESTRICTED":
             raise PermissionDenied("Esta práctica está disponible para estudiantes inscritos.")
         return super().dispatch(request, *args, **kwargs)
 
@@ -224,8 +234,7 @@ class EstudianteCasosView(EstudianteMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         if context.get("etapa") and context["etapa"] not in EtapaView.etapas:
             raise Http404("Módulo no encontrado.")
-        cursos = Curso.objects.filter(estudiantes=self.request.user)
-        casos = CasoSimulacion.objects.filter(curso__in=cursos, publicado=True).select_related("curso")
+        casos = casos_visibles_para_alumno(self.request).select_related("curso")
         context["casos"] = casos
         context["intentos"] = {
             intento.caso_id: intento for intento in IntentoSimulacion.objects.filter(
@@ -234,7 +243,28 @@ class EstudianteCasosView(EstudianteMixin, TemplateView):
         }
         context["etapa"] = self.kwargs.get("etapa")
         context["titulo_etapa"] = EtapaView.etapas.get(context["etapa"], "Práctica clínica simulada")
+        if context["etapa"] in (None, "laboratorio", "diagnostico"):
+            context.setdefault("form_busqueda", BuscarPacienteClinicoForm(destino=context["etapa"]))
         return context
+
+    def post(self, request, *args, **kwargs):
+        destino = kwargs.get("etapa")
+        if destino not in (None, "laboratorio", "diagnostico"):
+            raise Http404("Módulo no encontrado.")
+        form = BuscarPacienteClinicoForm(request.POST, destino=destino)
+        if form.is_valid():
+            caso = pacientes_sim_del_alumno(request).filter(
+                paciente_codigo__iexact=form.cleaned_data["codigo"],
+            ).first()
+            if caso:
+                if form.cleaned_data["destino"] == "diagnostico":
+                    return redirect("clinitens_simulacion:etapa", pk=caso.pk, etapa="diagnostico")
+                clave = f"laboratorio_draft_{caso.pk}"
+                request.session[clave] = {**request.session.get(clave, {}), "paciente": caso.paciente_codigo}
+                url = reverse("clinitens_simulacion:solicitud_laboratorio", kwargs={"pk": caso.pk})
+                return redirect(f"{url}?paso=examenes")
+            form.add_error("codigo", "No encontramos ese código SIM entre los casos publicados de tus cursos.")
+        return self.render_to_response(self.get_context_data(form_busqueda=form), status=400)
 
 
 class EtapaView(EstudianteMixin, TemplateView):
@@ -373,63 +403,118 @@ class LaboratorioSolicitudView(EstudianteMixin, TemplateView):
         caso = get_object_or_404(CasoSimulacion.objects.select_related("curso"), pk=self.kwargs["pk"])
         return curso_estudiante(self.request, caso)
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, *, paso=None, formulario=None, **kwargs):
         context = super().get_context_data(**kwargs)
         caso = self.obtener_caso()
-        code = self.request.GET.get("orden")
         orden = None
-        if code:
-            orden = get_object_or_404(SolicitudLaboratorioSimulada.objects.select_related("caso", "estudiante"), pk=code, caso=caso, estudiante=self.request.user)
-        catalogo = caso.ordenes_laboratorio or []
-        draft_key = f"laboratorio_draft_{caso.pk}"
-        draft = self.request.session.get(draft_key, {})
-        paso = kwargs.get("paso") or self.request.GET.get("paso", "paciente")
-        if paso not in {"paciente", "examenes", "resumen"}:
+        codigo_orden = self.request.GET.get("orden")
+        if codigo_orden:
+            if not codigo_orden.isascii() or not codigo_orden.isdecimal() or len(codigo_orden) > 18:
+                raise Http404("Orden no encontrada.")
+            orden = get_object_or_404(
+                SolicitudLaboratorioSimulada, pk=codigo_orden, caso=caso, estudiante=self.request.user,
+            )
+        catalogo = catalogo_del_caso(caso)
+        borrador = self.request.session.get(f"laboratorio_draft_{caso.pk}", {})
+        examenes = [catalogo[clave] for clave in borrador.get("examenes", []) if clave in catalogo]
+        paso = paso or self.request.GET.get("paso", "paciente")
+        if paso not in {"paciente", "examenes", "tubos", "resumen"} or borrador.get("paciente") != caso.paciente_codigo:
             paso = "paciente"
-        selected = set(draft.get("examenes", []))
-        snapshots = [row for row in catalogo if str(row.get("id")) in selected]
+        elif paso in {"tubos", "resumen"} and not examenes:
+            paso = "examenes"
+        elif paso == "resumen" and not borrador.get("codigo_orden"):
+            paso = "tubos"
+        elif paso == "resumen" and not SeleccionTubosLaboratorioForm(
+            borrador.get("tubos", {}), examenes=examenes, catalogo=catalogo.values(),
+        ).is_valid():
+            paso = "tubos"
+        tubos = grupos_tubos_snapshot(examenes) if paso == "resumen" else []
+        if formulario is None:
+            if paso == "paciente":
+                formulario = BuscarPacienteEnfermeriaForm()
+            elif paso == "examenes":
+                formulario = SolicitudLaboratorioForm(catalogo=catalogo.values(), initial={
+                    "examenes": borrador.get("examenes", []), "prioridad": borrador.get("prioridad", "RUTINA"),
+                    "observaciones": borrador.get("observaciones", ""),
+                })
+            elif paso == "tubos":
+                formulario = SeleccionTubosLaboratorioForm(
+                    examenes=examenes, catalogo=catalogo.values(), initial=borrador.get("tubos", {}),
+                )
+            elif paso == "resumen":
+                formulario = OrdenTubosLaboratorioForm(tubos=tubos)
         context.update({
-            "caso": caso, "orden": orden, "paso": paso, "draft": draft,
+            "caso": caso, "orden": orden, "paso": paso, "draft": borrador, "form": formulario,
             "funcionario": self.request.user.get_full_name().strip() or self.request.user.get_username(),
-            "form": kwargs.get("form") or SolicitudLaboratorioForm(catalogo=catalogo, initial={"examenes": list(selected), "prioridad": draft.get("prioridad", "RUTINA"), "observaciones": draft.get("observaciones", "")}),
-            "examenes": snapshots,
-            "tubos": grupos_tubos(caso) if not snapshots else grupos_tubos_snapshot(snapshots),
+            "examenes": examenes,
+            "tubos": tubos,
             "historial": SolicitudLaboratorioSimulada.objects.filter(caso=caso, estudiante=self.request.user)[:20],
-            "catalogo_json": [{"id": str(row.get("id")), "texto": f"{row.get('examen','')} {row.get('muestra','')} {row.get('tubo','')}"} for row in catalogo],
         })
         return context
 
     def post(self, request, pk):
         caso = self.obtener_caso()
+        url = reverse("clinitens_simulacion:solicitud_laboratorio", kwargs={"pk": pk})
         paso = request.POST.get("paso", "paciente")
-        draft_key = f"laboratorio_draft_{caso.pk}"
+        clave = f"laboratorio_draft_{caso.pk}"
+        borrador = request.session.get(clave, {})
         if paso == "paciente":
-            return redirect(f"{reverse('clinitens_simulacion:solicitud_laboratorio', kwargs={'pk': pk})}?paso=examenes")
+            form = BuscarPacienteEnfermeriaForm(request.POST)
+            if form.is_valid():
+                if form.cleaned_data["codigo"].casefold() == caso.paciente_codigo.casefold():
+                    request.session[clave] = {**borrador, "paciente": caso.paciente_codigo}
+                    return redirect(f"{url}?paso=examenes")
+                form.add_error("codigo", "El código SIM no corresponde al paciente de este caso.")
+            return self.render_to_response(self.get_context_data(paso="paciente", formulario=form), status=400)
+        if borrador.get("paciente") != caso.paciente_codigo:
+            return redirect(url)
+        catalogo = catalogo_del_caso(caso)
         if paso == "examenes":
-            form = SolicitudLaboratorioForm(request.POST, catalogo=caso.ordenes_laboratorio or [])
+            form = SolicitudLaboratorioForm(request.POST, catalogo=catalogo.values())
             if not form.is_valid():
-                return self.render_to_response(self.get_context_data(paso="examenes", form=form))
-            request.session[draft_key] = {"examenes": form.cleaned_data["examenes"], "prioridad": form.cleaned_data["prioridad"], "observaciones": form.cleaned_data["observaciones"]}
-            request.session.modified = True
-            return redirect(f"{reverse('clinitens_simulacion:solicitud_laboratorio', kwargs={'pk': pk})}?paso=resumen")
+                return self.render_to_response(self.get_context_data(paso="examenes", formulario=form), status=400)
+            request.session[clave] = {"paciente": caso.paciente_codigo, **form.cleaned_data}
+            return redirect(f"{url}?paso=tubos")
+        ids = borrador.get("examenes", [])
+        if not ids or not set(ids).issubset(catalogo):
+            messages.error(request, "La selección expiró o cambió. Vuelve a elegir los exámenes.")
+            return redirect(f"{url}?paso=examenes")
+        examenes = [catalogo[identificador] for identificador in ids]
+        if paso == "tubos":
+            form = SeleccionTubosLaboratorioForm(request.POST, examenes=examenes, catalogo=catalogo.values())
+            if not form.is_valid():
+                return self.render_to_response(self.get_context_data(paso="tubos", formulario=form), status=400)
+            request.session[clave] = {
+                **borrador, "tubos": form.cleaned_data,
+                "codigo_orden": borrador.get("codigo_orden") or f"LAB-SIM-{uuid4().hex[:20].upper()}",
+            }
+            return redirect(f"{url}?paso=resumen")
         if paso == "emitir":
-            draft = request.session.get(draft_key, {})
-            catalog = {str(row.get("id")): row for row in (caso.ordenes_laboratorio or [])}
-            ids = draft.get("examenes", [])
-            if not ids or len(ids) > 30 or not set(ids).issubset(catalog):
-                request.session.pop(draft_key, None)
-                messages.error(request, "La selección expiró o cambió. Vuelve a elegir los exámenes.")
-                return redirect("clinitens_simulacion:solicitud_laboratorio", pk=pk)
-            orden = SolicitudLaboratorioSimulada.objects.create(
-                caso=caso, estudiante=request.user,
-                examenes=[catalog[item] for item in ids],
-                prioridad=draft.get("prioridad", "RUTINA"),
-                observaciones=str(draft.get("observaciones", ""))[:1000],
+            form = SeleccionTubosLaboratorioForm(
+                borrador.get("tubos", {}), examenes=examenes, catalogo=catalogo.values(),
             )
-            request.session.pop(draft_key, None)
+            if not borrador.get("codigo_orden") or not form.is_valid():
+                return redirect(f"{url}?paso=tubos")
+            tubos = grupos_tubos_snapshot(examenes)
+            orden_tubos = OrdenTubosLaboratorioForm(request.POST, tubos=tubos)
+            if not orden_tubos.is_valid():
+                return self.render_to_response(self.get_context_data(paso="resumen", formulario=orden_tubos), status=400)
+            if len(tubos) > 1:
+                posiciones = {
+                    clave_tubo(tubo["muestra"], tubo["tubo"]): orden_tubos.cleaned_data[tubo["id"]]
+                    for tubo in tubos
+                }
+                examenes.sort(key=lambda examen: posiciones[clave_tubo(examen["muestra"], examen["tubo"])])
+            orden, _ = SolicitudLaboratorioSimulada.objects.get_or_create(
+                codigo=borrador["codigo_orden"], caso=caso, estudiante=request.user, defaults={
+                    "examenes": examenes, "prioridad": borrador["prioridad"], "observaciones": borrador["observaciones"],
+                    "retroalimentacion": evaluar_pauta(caso.pauta_laboratorio, examenes, catalogo),
+                },
+            )
+            request.session.pop(clave, None)
             messages.success(request, "Orden educativa emitida correctamente.")
-            return redirect(f"{reverse('clinitens_simulacion:solicitud_laboratorio', kwargs={'pk': pk})}?orden={orden.pk}")
-        return redirect("clinitens_simulacion:solicitud_laboratorio", pk=pk)
+            return redirect(f"{url}?orden={orden.pk}")
+        raise Http404("Paso de laboratorio no encontrado.")
 
 
 class HistorialLaboratorioView(EstudianteMixin, TemplateView):
@@ -437,7 +522,7 @@ class HistorialLaboratorioView(EstudianteMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        casos = CasoSimulacion.objects.filter(curso__estudiantes=self.request.user, publicado=True)
+        casos = casos_visibles_para_alumno(self.request)
         context["ordenes"] = SolicitudLaboratorioSimulada.objects.filter(estudiante=self.request.user, caso__in=casos).select_related("caso")[:100]
         return context
 
@@ -450,7 +535,7 @@ def grupos_tubos_snapshot(examenes):
 
 class OrdenLaboratorioPDFView(EstudianteMixin, View):
     def get(self, request, pk):
-        orden = get_object_or_404(SolicitudLaboratorioSimulada.objects.select_related("caso"), pk=pk, estudiante=request.user, caso__curso__estudiantes=request.user, caso__publicado=True)
+        orden = get_object_or_404(SolicitudLaboratorioSimulada.objects.select_related("caso"), pk=pk, estudiante=request.user, caso__in=casos_visibles_para_alumno(request))
         output = BytesIO()
         doc = SimpleDocTemplate(output, pagesize=A4, title=f"Orden {orden.codigo}")
         styles = getSampleStyleSheet()
@@ -475,7 +560,7 @@ class EtiquetasOrdenLaboratorioView(EstudianteMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        orden = get_object_or_404(SolicitudLaboratorioSimulada.objects.select_related("caso"), pk=self.kwargs["pk"], estudiante=self.request.user, caso__curso__estudiantes=self.request.user, caso__publicado=True)
+        orden = get_object_or_404(SolicitudLaboratorioSimulada.objects.select_related("caso"), pk=self.kwargs["pk"], estudiante=self.request.user, caso__in=casos_visibles_para_alumno(self.request))
         context.update({"orden": orden, "caso": orden.caso, "tubos": grupos_tubos_snapshot(orden.examenes)})
         return context
 
@@ -505,35 +590,34 @@ class DocenteResultadosView(DocenteMixin, TemplateView):
         return context
 
 
-def casos_dau_del_alumno(user):
-    return CasoSimulacion.objects.filter(
-        curso__estudiantes=user, publicado=True
-    ).exclude(paciente_codigo="").select_related("curso")
+def pacientes_sim_del_alumno(request):
+    return casos_visibles_para_alumno(request).exclude(paciente_codigo="").select_related("curso")
 
 
-def atenciones_enfermeria_del_alumno(user):
+def atenciones_enfermeria_del_alumno(request):
     return AtencionEnfermeria.objects.filter(
-        estudiante=user, caso__curso__estudiantes=user, caso__publicado=True,
+        estudiante=request.user, caso__in=casos_visibles_para_alumno(request),
     ).select_related("caso", "caso__curso")
+
+
+def atenciones_enfermeria_del_docente(cursos):
+    return AtencionEnfermeria.objects.filter(caso__curso__in=cursos).select_related(
+        "caso", "caso__curso", "estudiante",
+    )
 
 
 class EnfermeriaInicioView(EstudianteMixin, FormView):
     template_name = "pages/clinitens/simulacion/enfermeria_inicio.html"
-    form_class = BuscarPacienteDAUForm
-
-    def get_form(self, form_class=None):
-        form = super().get_form(form_class)
-        form.fields["codigo"].widget.attrs["class"] = "input"
-        return form
+    form_class = BuscarPacienteEnfermeriaForm
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["casos"] = casos_dau_del_alumno(self.request.user)
+        context["casos"] = pacientes_sim_del_alumno(self.request)
         context["funcionario"] = self.request.user.get_full_name().strip() or self.request.user.get_username()
         return context
 
     def form_valid(self, form):
-        caso = casos_dau_del_alumno(self.request.user).filter(
+        caso = pacientes_sim_del_alumno(self.request).filter(
             paciente_codigo__iexact=form.cleaned_data["codigo"],
         ).first()
         if not caso:
@@ -551,7 +635,7 @@ class EnfermeriaHistorialView(EstudianteMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["page_obj"] = Paginator(
-            atenciones_enfermeria_del_alumno(self.request.user), 20,
+            atenciones_enfermeria_del_alumno(self.request), 20,
         ).get_page(self.request.GET.get("page"))
         return context
 
@@ -561,7 +645,7 @@ class EnfermeriaRegistroView(EstudianteMixin, TemplateView):
 
     def get_atencion(self):
         return get_object_or_404(
-            atenciones_enfermeria_del_alumno(self.request.user), pk=self.kwargs["pk"],
+            atenciones_enfermeria_del_alumno(self.request), pk=self.kwargs["pk"],
         )
 
     def get_context_data(self, **kwargs):
@@ -588,7 +672,7 @@ class EnfermeriaRegistroView(EstudianteMixin, TemplateView):
         data = form.cleaned_data
         finalizada = data["accion"] == "finalizar"
         now = timezone.now()
-        updated = atenciones_enfermeria_del_alumno(request.user).filter(
+        updated = atenciones_enfermeria_del_alumno(request).filter(
             pk=pk, finalizada=False, version=data["version"],
         ).update(
             cuidados=data["cuidados"], observaciones=data["observaciones"],
@@ -602,9 +686,90 @@ class EnfermeriaRegistroView(EstudianteMixin, TemplateView):
         return redirect("clinitens_simulacion:enfermeria_registro", pk=pk)
 
 
-def atenciones_dau_del_alumno(user):
+class DocenteEnfermeriaMixin(LoginRequiredMixin, UserPassesTestMixin):
+    def test_func(self):
+        return es_docente_de_area(self.request.user, AreaDocente.ENFERMERIA)
+
+    def cursos(self):
+        return objetos_del_docente(Curso.objects.all(), self.request.user)
+
+    def atenciones(self):
+        return atenciones_enfermeria_del_docente(self.cursos())
+
+
+class DocenteEnfermeriaSeguimientoView(DocenteEnfermeriaMixin, TemplateView):
+    template_name = "pages/clinitens/simulacion/enfermeria_seguimiento.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        filtros = SeguimientoEnfermeriaForm(self.request.GET or None, cursos=self.cursos())
+        atenciones = self.atenciones()
+        if filtros.is_valid():
+            curso = filtros.cleaned_data["curso"]
+            estudiante = filtros.cleaned_data["estudiante"]
+            estado = filtros.cleaned_data["estado"]
+            if curso:
+                atenciones = atenciones.filter(caso__curso=curso)
+            if estudiante:
+                atenciones = atenciones.alias(
+                    nombre_estudiante=Concat("estudiante__first_name", Value(" "), "estudiante__last_name"),
+                ).filter(Q(nombre_estudiante__icontains=estudiante) | Q(estudiante__username__icontains=estudiante))
+            if estado:
+                atenciones = atenciones.filter(finalizada=estado == "finalizada")
+        elif filtros.is_bound:
+            atenciones = atenciones.none()
+        context.update({
+            "filtros": filtros,
+            "page_obj": Paginator(atenciones, 20).get_page(self.request.GET.get("page")),
+        })
+        return context
+
+
+class DocenteEnfermeriaDetalleView(DocenteEnfermeriaMixin, TemplateView):
+    template_name = EnfermeriaRegistroView.template_name
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        atencion = get_object_or_404(self.atenciones(), pk=self.kwargs["pk"])
+        context.update({
+            "atencion": atencion, "caso": atencion.caso, "modo_docente": True,
+            "funcionario": atencion.estudiante.get_full_name().strip() or atencion.estudiante.get_username(),
+        })
+        return context
+
+
+@method_decorator(never_cache, name="dispatch")
+class EnfermeriaImpresionView(LoginRequiredMixin, TemplateView):
+    template_name = "pages/clinitens/simulacion/enfermeria_impresion.html"
+    descargar_pdf = False
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        actor = self.request.user
+        if es_docente_de_area(actor, AreaDocente.ENFERMERIA):
+            atenciones = atenciones_enfermeria_del_docente(objetos_del_docente(Curso.objects.all(), actor))
+            detalle = "clinitens_simulacion:docente_enfermeria_detalle"
+        elif cargo(actor) == "RESTRICTED" or taller_de_sesion(self.request) is not None:
+            atenciones = atenciones_enfermeria_del_alumno(self.request).select_related("estudiante")
+            detalle = "clinitens_simulacion:enfermeria_registro"
+        else:
+            raise PermissionDenied
+        context["atencion"] = get_object_or_404(atenciones, pk=self.kwargs["pk"])
+        context["volver_url"] = reverse(detalle, args=[context["atencion"].pk])
+        return context
+
+    def render_to_response(self, context, **response_kwargs):
+        if not self.descargar_pdf:
+            return super().render_to_response(context, **response_kwargs)
+        atencion = context["atencion"]
+        response = HttpResponse(pdf_registro_enfermeria(atencion), content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="registro-enfermeria-{atencion.pk}.pdf"'
+        return response
+
+
+def atenciones_dau_del_alumno(request):
     return AtencionDAU.objects.filter(
-        estudiante=user, caso__curso__estudiantes=user, caso__publicado=True
+        estudiante=request.user, caso__in=casos_visibles_para_alumno(request),
     ).select_related("caso", "caso__curso")
 
 
@@ -614,12 +779,12 @@ class DAUInicioView(EstudianteMixin, FormView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["casos"] = casos_dau_del_alumno(self.request.user)
+        context["casos"] = pacientes_sim_del_alumno(self.request)
         context["historial_url"] = reverse("clinitens_simulacion:dau_historial")
         return context
 
     def form_valid(self, form):
-        caso = casos_dau_del_alumno(self.request.user).filter(
+        caso = pacientes_sim_del_alumno(self.request).filter(
             paciente_codigo__iexact=form.cleaned_data["codigo"]
         ).first()
         if not caso:
@@ -638,7 +803,7 @@ class DAUHistorialView(EstudianteMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["atenciones"] = atenciones_dau_del_alumno(self.request.user)
+        context["atenciones"] = atenciones_dau_del_alumno(self.request)
         return context
 
 
@@ -647,7 +812,7 @@ class DAURegistroView(EstudianteMixin, TemplateView):
 
     def get_atencion(self):
         return get_object_or_404(
-            atenciones_dau_del_alumno(self.request.user), pk=self.kwargs["pk"]
+            atenciones_dau_del_alumno(self.request), pk=self.kwargs["pk"]
         )
 
     @staticmethod
@@ -693,6 +858,7 @@ class DAURegistroView(EstudianteMixin, TemplateView):
             messages.error(request, "Este DAU está cerrado y se conserva en modo lectura.")
             return redirect("clinitens_simulacion:dau_registro", pk=pk)
         action = request.POST.get("action")
+        editable = atenciones_dau_del_alumno(request).filter(pk=pk, finalizada=False)
         if action == "guardar_signos":
             form = DatosDAUForm(request.POST)
             if form.is_valid():
@@ -703,8 +869,9 @@ class DAURegistroView(EstudianteMixin, TemplateView):
                 pam, imc = self.calcular(signos)
                 signos["pam"] = str(pam) if pam is not None else ""
                 signos["imc"] = str(imc) if imc is not None else ""
-                atencion.signos_vitales = signos
-                atencion.save(update_fields=["signos_vitales", "actualizada_en"])
+                if not editable.update(signos_vitales=signos, actualizada_en=timezone.now()):
+                    messages.error(request, "El DAU se cerró antes de guardar los signos vitales.")
+                    return redirect("clinitens_simulacion:dau_registro", pk=pk)
                 messages.success(request, "Signos del escenario guardados.")
                 return redirect("clinitens_simulacion:dau_registro", pk=pk)
             return self.render_to_response(self.get_context_data(signos_form=form))
@@ -712,11 +879,15 @@ class DAURegistroView(EstudianteMixin, TemplateView):
         if action == "agregar_procedimiento":
             form = ProcedimientoDAUForm(request.POST)
             if form.is_valid():
-                ProcedimientoDAU.objects.create(
-                    atencion=atencion,
-                    registrado_por=request.user,
-                    **form.cleaned_data,
-                )
+                with transaction.atomic():
+                    if not editable.update(actualizada_en=timezone.now()):
+                        messages.error(request, "El DAU se cerró antes de agregar el procedimiento.")
+                        return redirect("clinitens_simulacion:dau_registro", pk=pk)
+                    ProcedimientoDAU.objects.create(
+                        atencion=atencion,
+                        registrado_por=request.user,
+                        **form.cleaned_data,
+                    )
                 messages.success(request, "Procedimiento agregado al historial educativo.")
                 return redirect("clinitens_simulacion:dau_registro", pk=pk)
             return self.render_to_response(self.get_context_data(procedimiento_form=form))
@@ -724,12 +895,21 @@ class DAURegistroView(EstudianteMixin, TemplateView):
         if action in {"guardar_cierre", "finalizar"}:
             form = CierreDAUForm(request.POST)
             if form.is_valid():
-                atencion.cierre = form.cleaned_data
-                if action == "finalizar":
-                    atencion.finalizada = True
-                    atencion.finalizada_en = timezone.now()
-                atencion.save(update_fields=["cierre", "finalizada", "finalizada_en", "actualizada_en"])
-                if atencion.finalizada:
+                finaliza = action == "finalizar"
+                if finaliza and not (
+                    any(form.cleaned_data.values())
+                    or any(valor not in ("", None) for valor in atencion.signos_vitales.values())
+                    or atencion.procedimientos.exists()
+                ):
+                    form.add_error(None, "Registra algún dato de cierre, un procedimiento o signos vitales antes de finalizar.")
+                    return self.render_to_response(self.get_context_data(cierre_form=form))
+                ahora = timezone.now()
+                if not editable.update(
+                    cierre=form.cleaned_data, finalizada=finaliza, finalizada_en=ahora if finaliza else None, actualizada_en=ahora,
+                ):
+                    messages.error(request, "El DAU se cerró antes de guardar estos cambios.")
+                    return redirect("clinitens_simulacion:dau_registro", pk=pk)
+                if finaliza:
                     messages.success(request, "DAU simulado finalizado y disponible en tu historial.")
                 else:
                     messages.success(request, "Borrador de cierre guardado.")
@@ -743,10 +923,10 @@ def descargar_dau_pdf(request, pk):
     if not request.user.is_authenticated:
         from django.contrib.auth.views import redirect_to_login
         return redirect_to_login(request.get_full_path())
-    if not request.user.is_active or cargo(request.user) != "RESTRICTED":
+    if taller_de_sesion(request) is None and cargo(request.user) != "RESTRICTED":
         raise PermissionDenied("Este documento corresponde a la práctica del estudiante.")
     atencion = get_object_or_404(
-        atenciones_dau_del_alumno(request.user).filter(finalizada=True), pk=pk
+        atenciones_dau_del_alumno(request).filter(finalizada=True), pk=pk
     )
     buffer = BytesIO()
     styles = getSampleStyleSheet()

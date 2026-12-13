@@ -101,6 +101,7 @@
 
 <section class="panel dau-section" id="dau-cierre" aria-labelledby="dau-finish-title" tabindex="-1">
   <h2 id="dau-finish-title" class="dau-heading">Cierre de la atención</h2>
+  {% if not atencion.finalizada %}<p class="section-description">Completa lo que corresponda al taller. Puedes finalizar si ya guardaste signos vitales o agregaste un procedimiento.</p>{% endif %}
   <form method="post" action="#dau-cierre" class="dau-form">
     {% csrf_token %}
     {% include 'components/design/form_errors.html' with form=cierre_form %}

@@ -43,12 +43,14 @@ def archivo_privado(request, nombre):
         raise Http404
     if caso:
         authorized = objetos_del_docente(CasoMultimedia.objects.filter(pk=caso.pk), user, "caso__creado_por").exists()
-        authorized |= fichas_propias(user).filter(codigo_actividad__caso_clinico=caso.caso).exists()
+        authorized |= fichas_propias(user).filter(codigo_actividad__caso_clinico=caso.caso, codigo_actividad__activo=True).exists()
     elif paciente:
         authorized = objetos_del_docente(PacienteMultimedia.objects.filter(pk=paciente.pk), user, "paciente__creado_por").exists()
     elif resultado:
         authorized = objetos_del_docente(ResultadoDiagnostico.objects.filter(pk=resultado.pk), user).exists()
-        authorized |= resultados_visibles(ResultadoDiagnostico.objects.filter(pk=resultado.pk)).exists() and fichas_propias(user).filter(codigo_actividad__caso_clinico_id=resultado.caso_clinico_id).exists()
+        authorized |= resultados_visibles(ResultadoDiagnostico.objects.filter(pk=resultado.pk)).exists() and fichas_propias(user).filter(
+            codigo_actividad__caso_clinico_id=resultado.caso_clinico_id, codigo_actividad__activo=True,
+        ).exists()
     elif nombre != "profile.webp":
         profile = Profile.objects.filter(image=nombre).first()
         if profile:

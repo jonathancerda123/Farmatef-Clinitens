@@ -1,0 +1,12 @@
+{% extends 'components/Layout/base_extendido.html' %}
+{% block head_title %}Actividad cerrada | CliniTENS{% endblock %}
+{% block page_title %}Actividad cerrada{% endblock %}
+{% block content_main %}
+<section class="panel">
+  <p>El docente cerró el código de actividad. Podrás volver a abrir el caso si lo reactiva.</p>
+  <div class="intro-actions">
+    <a class="btn-primary" href="{% url 'clinitensficha:ingreso' %}">Volver a Ingresar a una actividad</a>
+    {% if ficha.bloqueada %}<a class="btn-secondary" href="{% url 'clinitensficha:resultado' ficha.pk %}">Ver estado de mi ficha</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

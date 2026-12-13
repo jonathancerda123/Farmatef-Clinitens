@@ -1032,7 +1032,7 @@
 
     <div class="mt-4 grid gap-2 md:grid-cols-2">
       {% for necesidad in henderson %}
-        <label class="check bg-white">
+        <label class="check">
           <input type="checkbox"
                 value="{{ necesidad }}"
                 data-campo="necesidades.henderson"
@@ -1044,27 +1044,27 @@
     </div>
   </div>
 
-  <div class="mt-8 rounded-xl border border-violet-200 bg-violet-50/70 p-4">
-    <div class="flex items-center gap-3 border-b border-violet-200 pb-3">
-      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-600 text-sm font-bold text-white">
+  <div class="mt-8 rounded-xl border border-brand-200 bg-brand-50/70 p-4">
+    <div class="flex items-center gap-3 border-b border-brand-200 pb-3">
+      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-bold text-white">
         M
       </div>
 
       <div>
-        <h3 class="font-bold text-violet-800">Modelo de Maslow</h3>
-        <p class="text-xs text-violet-600">
+        <h3 class="font-bold text-brand-800">Modelo de Maslow</h3>
+        <p class="text-xs text-brand-600">
           Necesidades organizadas según su nivel de prioridad.
         </p>
       </div>
     </div>
 
     {% for grupo, opciones in maslow.items %}
-      <div class="mt-4 rounded-lg border border-violet-200 bg-white p-3">
-        <h4 class="font-semibold text-violet-700">{{ grupo }}</h4>
+      <div class="mt-4 rounded-lg border border-brand-200 bg-white p-3">
+        <h4 class="font-semibold text-brand-700">{{ grupo }}</h4>
 
         <div class="mt-3 grid gap-2 md:grid-cols-2">
           {% for necesidad in opciones %}
-            <label class="check bg-violet-50/40">
+            <label class="check">
               <input type="checkbox"
                     value="{{ necesidad }}"
                     data-campo="necesidades.maslow"
@@ -1092,7 +1092,7 @@
         <span x-text="conteoNecesidades('necesidades.henderson')"></span>
       </span>
 
-      <span class="rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
+      <span class="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-700">
         Maslow:
         <span x-text="conteoNecesidades('necesidades.maslow')"></span>
       </span>
@@ -1276,9 +1276,9 @@
   </div>
 
   {# GLASGOW #}
-  <article class="rounded-xl border border-violet-200 bg-violet-50/50 p-5">
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-violet-200 pb-3">
-      <h3 class="font-semibold text-violet-800">Escala de Glasgow</h3>
+  <article class="rounded-xl border border-brand-200 bg-brand-50/50 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-brand-200 pb-3">
+      <h3 class="font-semibold text-brand-800">Escala de Glasgow</h3>
 
       <div class="rounded-full border px-3 py-1 text-sm font-semibold"
            :class="estadoGlasgow().clase">
@@ -1295,14 +1295,14 @@
           {% for opcion, puntos in grupos %}
             <label class="cursor-pointer">
               <input type="radio"
-                     class="peer sr-only"
+                     class="sr-only"
                      name="glasgow_{{ forloop.parentloop.counter }}"
                      value="{{ opcion }}"
                      data-puntos="{{ puntos }}"
                      data-campo="riesgos.glasgow_{{ forloop.parentloop.counter }}"
                      x-init="$el.checked=valor('riesgos.glasgow_{{ forloop.parentloop.counter }}')==='{{ opcion|escapejs }}'">
 
-              <span class="block rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 transition peer-checked:border-violet-700 peer-checked:bg-violet-700 peer-checked:text-white">
+              <span class="scale-choice">
                 {{ opcion }} ({{ puntos }})
               </span>
             </label>
@@ -1313,9 +1313,9 @@
   </article>
 
   {# DOWNTON #}
-  <article class="rounded-xl border border-amber-200 bg-amber-50/50 p-5">
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-200 pb-3">
-      <h3 class="font-semibold text-amber-800">Escala de Downton</h3>
+  <article class="rounded-xl border border-brand-200 bg-brand-50/50 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-brand-200 pb-3">
+      <h3 class="font-semibold text-brand-800">Escala de Downton</h3>
 
       <div class="rounded-full border px-3 py-1 text-sm font-semibold"
            :class="estadoDownton().clase">
@@ -1332,14 +1332,14 @@
           {% for opcion, puntos in grupos %}
             <label class="cursor-pointer">
               <input type="radio"
-                     class="peer sr-only"
+                     class="sr-only"
                      name="downton_{{ forloop.parentloop.counter }}"
                      value="{{ opcion }}"
                      data-puntos="{{ puntos }}"
                      data-campo="riesgos.downton_{{ forloop.parentloop.counter }}"
                      x-init="$el.checked=valor('riesgos.downton_{{ forloop.parentloop.counter }}')==='{{ opcion|escapejs }}'">
 
-              <span class="block rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 transition peer-checked:border-amber-600 peer-checked:bg-amber-600 peer-checked:text-white">
+              <span class="scale-choice">
                 {{ opcion }} ({{ puntos }})
               </span>
             </label>
@@ -1350,9 +1350,9 @@
   </article>
 
   {# BRADEN #}
-  <article class="rounded-xl border border-rose-200 bg-rose-50/50 p-5">
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-rose-200 pb-3">
-      <h3 class="font-semibold text-rose-800">Escala de Braden · Riesgo de LPP</h3>
+  <article class="rounded-xl border border-brand-200 bg-brand-50/50 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-brand-200 pb-3">
+      <h3 class="font-semibold text-brand-800">Escala de Braden · Riesgo de LPP</h3>
 
       <div class="rounded-full border px-3 py-1 text-sm font-semibold"
            :class="estadoBraden().clase">
@@ -1369,14 +1369,14 @@
           {% for opcion, puntos in grupos %}
             <label class="cursor-pointer">
               <input type="radio"
-                     class="peer sr-only"
+                     class="sr-only"
                      name="braden_{{ forloop.parentloop.counter }}"
                      value="{{ opcion }}"
                      data-puntos="{{ puntos }}"
                      data-campo="riesgos.braden_{{ forloop.parentloop.counter }}"
                      x-init="$el.checked=valor('riesgos.braden_{{ forloop.parentloop.counter }}')==='{{ opcion|escapejs }}'">
 
-              <span class="block rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 transition peer-checked:border-rose-700 peer-checked:bg-rose-700 peer-checked:text-white">
+              <span class="scale-choice">
                 {{ opcion }} ({{ puntos }})
               </span>
             </label>
@@ -1387,9 +1387,9 @@
   </article>
 
   {# PRECAUCIONES #}
-  <article class="rounded-xl border border-cyan-200 bg-cyan-50/50 p-5">
-    <div class="border-b border-cyan-200 pb-3">
-      <h3 class="font-semibold text-cyan-800">Precauciones de aislamiento y entorno</h3>
+  <article class="rounded-xl border border-brand-200 bg-brand-50/50 p-5">
+    <div class="border-b border-brand-200 pb-3">
+      <h3 class="font-semibold text-brand-800">Precauciones de aislamiento y entorno</h3>
       <p class="mt-1 text-sm text-slate-500">
         Selecciona las precauciones y elementos requeridos para la atención.
       </p>
@@ -1499,8 +1499,8 @@
       </div>
     </article>
 
-    <article class="rounded-xl border border-orange-200 bg-orange-50/40 p-4">
-      <h3 class="font-semibold text-orange-700">− Egresos (ml)</h3>
+    <article class="rounded-xl border border-brand-200 bg-brand-50/40 p-4">
+      <h3 class="font-semibold text-brand-700">− Egresos (ml)</h3>
 
       <div class="mt-4 grid gap-4 md:grid-cols-3">
         <div><label>Diuresis</label><input type="number" min="0" data-campo="balance.egresos_diuresis" x-init="$el.value=valor('balance.egresos_diuresis')" class="input" placeholder="ml"></div>
@@ -1516,14 +1516,14 @@
         </div>
       </div>
 
-      <div class="mt-4 rounded-lg bg-orange-100/60 px-4 py-3 text-right text-sm font-semibold text-orange-800">
+      <div class="mt-4 rounded-lg bg-brand-100/60 px-4 py-3 text-right text-sm font-semibold text-brand-800">
         Egresos totales:
         <span x-text="egresosBalance().toFixed(1)"></span> ml
       </div>
     </article>
 
-    <article class="rounded-xl border border-cyan-200 bg-cyan-50/40 p-4">
-      <h3 class="font-semibold text-cyan-700">💧 Pérdidas insensibles</h3>
+    <article class="rounded-xl border border-brand-200 bg-brand-50/40 p-4">
+      <h3 class="font-semibold text-brand-700">💧 Pérdidas insensibles</h3>
 
       <div class="mt-4 grid gap-4 md:grid-cols-3">
         <div>
@@ -1551,9 +1551,9 @@
         </div>
       </div>
 
-      <div class="mt-4 rounded-lg border border-cyan-200 bg-white p-4">
+      <div class="mt-4 rounded-lg border border-brand-200 bg-white p-4">
         <p class="text-xs font-medium text-slate-600">Pérdidas insensibles totales (automático)</p>
-        <p class="mt-1 text-xl font-bold text-cyan-700">
+        <p class="mt-1 text-xl font-bold text-brand-700">
           <span x-text="perdidasInsensibles().toFixed(1)"></span> ml
         </p>
         <p class="mt-1 text-xs text-slate-500">

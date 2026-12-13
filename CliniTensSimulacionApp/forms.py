@@ -6,7 +6,15 @@ from uuid import uuid4
 import re
 from CliniTensDocenteApp.models import Curso
 from core.permissions import cursos_visibles_para_docente
+from .catalogo_laboratorio import clave_tubo
 from .models import CasoSimulacion
+
+
+def normalizar_codigo_sim(codigo):
+    codigo = codigo.strip().upper()
+    if re.fullmatch(r"SIM-[0-9]{1,2}\.[0-9]{3}\.[0-9]{3}-[0-9K]", codigo):
+        return codigo.replace(".", "")
+    return codigo
 
 
 class SolicitudLaboratorioForm(forms.Form):
@@ -16,18 +24,55 @@ class SolicitudLaboratorioForm(forms.Form):
 
     def __init__(self, *args, catalogo, **kwargs):
         self.catalogo = catalogo
-        choices = [(str(row.get("id", "")), f"{row.get('examen', '')} · {row.get('muestra', '')} · {row.get('tubo', '')}") for row in catalogo if row.get("id")]
+        choices = [(str(row["id"]), row["examen"]) for row in catalogo]
         super().__init__(*args, **kwargs)
         self.fields["examenes"].choices = choices
 
     def clean_examenes(self):
         values = self.cleaned_data["examenes"]
-        if len(values) > 30:
-            raise ValidationError("Selecciona hasta 30 exámenes por solicitud.")
+        if len(values) > 30 or len(values) != len(set(values)):
+            raise ValidationError("Selecciona hasta 30 exámenes distintos por solicitud.")
         available = {str(row.get("id")) for row in self.catalogo}
         if not set(values).issubset(available):
             raise ValidationError("La selección contiene exámenes que no están en el catálogo de este caso.")
         return values
+
+
+class SeleccionTubosLaboratorioForm(forms.Form):
+    def __init__(self, *args, examenes, catalogo, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.examenes = examenes
+        opciones = sorted({examen["tubo"] for examen in catalogo}, key=str.casefold)
+        for examen in examenes:
+            self.fields[str(examen["id"])] = forms.ChoiceField(
+                label=f'Tubo para {examen["examen"]}',
+                choices=[("", "Selecciona un tubo"), *((tubo, tubo) for tubo in opciones)],
+            )
+
+    def clean(self):
+        datos = super().clean()
+        for examen in self.examenes:
+            clave = str(examen["id"])
+            if clave in datos and datos[clave] != examen["tubo"]:
+                self.add_error(clave, "Revisa la elección del tubo para este examen de práctica.")
+        return datos
+
+
+class OrdenTubosLaboratorioForm(forms.Form):
+    def __init__(self, *args, tubos, **kwargs):
+        super().__init__(*args, **kwargs)
+        opciones = [("", "Selecciona una posición"), *((i, str(i)) for i in range(1, len(tubos) + 1))]
+        if len(tubos) > 1:
+            for tubo in tubos:
+                self.fields[tubo["id"]] = forms.TypedChoiceField(
+                    label=f'{tubo["tubo"]} · {tubo["muestra"]}', choices=opciones, coerce=int,
+                )
+
+    def clean(self):
+        datos = super().clean()
+        if not self.errors and len(set(datos.values())) != len(datos):
+            raise ValidationError("Asigna una posición distinta a cada tubo.")
+        return datos
 
 
 class CasoSimulacionForm(forms.ModelForm):
@@ -80,7 +125,7 @@ class ContenidoDAUDocenteForm(forms.ModelForm):
             self.fields["escenario_dau"].help_text = "Describe el escenario educativo que verá el estudiante."
 
     def clean_paciente_codigo(self):
-        codigo = self.cleaned_data["paciente_codigo"].strip().upper()
+        codigo = normalizar_codigo_sim(self.cleaned_data["paciente_codigo"])
         if not re.fullmatch(r"SIM-[A-Z0-9-]{3,20}", codigo):
             raise ValidationError("Usa un código ficticio que comience con SIM-, por ejemplo SIM-PAC-001.")
         duplicado = CasoSimulacion.objects.filter(paciente_codigo__iexact=codigo).exclude(pk=self.instance.pk)
@@ -100,6 +145,9 @@ class PacienteEnfermeriaDocenteForm(ContenidoDAUDocenteForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["paciente_codigo"].help_text = (
+            "Usa un código inventado que empiece por SIM-, por ejemplo SIM-00000482-0."
+        )
         self.fields["paciente_fecha_nacimiento"].widget.format = "%Y-%m-%d"
         self.fields["paciente_antecedentes"].label = "Antecedentes disponibles para el estudiante"
         self.fields["paciente_antecedentes"].help_text = "Describe los antecedentes ficticios que el estudiante conocerá al abrir el paciente."
@@ -123,7 +171,7 @@ class RegistroEnfermeriaForm(forms.Form):
     accion = forms.ChoiceField(choices=[("guardar", "Guardar borrador"), ("finalizar", "Finalizar atención")])
     cuidados = forms.CharField(
         label="Cuidados realizados", max_length=5000, required=False,
-        help_text="Describe los cuidados realizados en el ejercicio. Obligatorio al finalizar.",
+        help_text="Describe los cuidados o procedimientos que realizaste en el taller.",
         widget=forms.Textarea(attrs={"rows": 7, "class": "input", "placeholder": "Registra lo que realizaste en la simulación"}),
     )
     observaciones = forms.CharField(
@@ -134,9 +182,21 @@ class RegistroEnfermeriaForm(forms.Form):
 
     def clean(self):
         data = super().clean()
-        if data.get("accion") == "finalizar" and not data.get("cuidados") and "cuidados" not in self.errors:
-            self.add_error("cuidados", "Registra los cuidados realizados antes de finalizar la atención.")
+        if data.get("accion") == "finalizar" and not self.errors and not (data["cuidados"] or data["observaciones"]):
+            raise ValidationError("Escribe al menos un cuidado o una observación antes de finalizar.")
         return data
+
+
+class SeguimientoEnfermeriaForm(forms.Form):
+    curso = forms.ModelChoiceField(queryset=Curso.objects.none(), required=False, empty_label="Todos los cursos")
+    estudiante = forms.CharField(label="Estudiante", required=False, max_length=150)
+    estado = forms.ChoiceField(required=False, choices=[
+        ("", "Todos los estados"), ("borrador", "Borrador"), ("finalizada", "Finalizada"),
+    ])
+
+    def __init__(self, *args, cursos, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["curso"].queryset = cursos.order_by("nombre", "pk")
 
 
 class ContenidoLaboratorioDocenteForm(forms.ModelForm):
@@ -145,6 +205,16 @@ class ContenidoLaboratorioDocenteForm(forms.ModelForm):
         max_length=12000,
         widget=forms.Textarea(attrs={"rows": 7, "placeholder": "Hemograma ficticio | Sangre total | Tubo morado\nPerfil de demostración | Suero | Tubo amarillo"}),
         help_text="Una orden por línea: examen | muestra | tubo. Órdenes del mismo tubo se agrupan en una etiqueta.",
+    )
+    examenes_esperados = forms.CharField(
+        required=False, max_length=4000, label="Exámenes esperados",
+        help_text="Para corregir este caso, escribe un nombre exacto del catálogo por línea.",
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+    orden_esperado = forms.CharField(
+        required=False, max_length=8000, label="Orden esperado de los tubos",
+        help_text="Escribe un par muestra | tubo por línea en el orden de la pauta. Deja ambos campos vacíos si el ejercicio no tiene pauta.",
+        widget=forms.Textarea(attrs={"rows": 3}),
     )
 
     class Meta:
@@ -160,6 +230,11 @@ class ContenidoLaboratorioDocenteForm(forms.ModelForm):
             f"{row.get('examen', '')} | {row.get('muestra', '')} | {row.get('tubo', '')}"
             for row in (self.instance.ordenes_laboratorio or [])
         )
+        pauta = self.instance.pauta_laboratorio
+        if pauta:
+            nombres = {str(row["id"]): row.get("examen", "") for row in self.instance.ordenes_laboratorio if row.get("id")}
+            self.fields["examenes_esperados"].initial = "\n".join(nombres.get(clave, "") for clave in pauta["examenes"])
+            self.fields["orden_esperado"].initial = "\n".join(f'{row["muestra"]} | {row["tubo"]}' for row in pauta["tubos"])
 
     def clean_ordenes(self):
         lines = [line.strip() for line in self.cleaned_data["ordenes"].splitlines() if line.strip()]
@@ -185,10 +260,47 @@ class ContenidoLaboratorioDocenteForm(forms.ModelForm):
             parsed.append({"id": old_id or uuid4().hex, "examen": examen, "muestra": muestra, "tubo": tubo})
         return parsed
 
+    def clean(self):
+        datos = super().clean()
+        if self.errors:
+            return datos
+        nombres = [line.strip().casefold() for line in datos["examenes_esperados"].splitlines() if line.strip()]
+        tubos = [line.strip() for line in datos["orden_esperado"].splitlines() if line.strip()]
+        if not nombres and not tubos:
+            datos["pauta"] = {}
+            return datos
+        if not nombres or not tubos or len(nombres) != len(set(nombres)):
+            raise ValidationError("Indica los exámenes esperados sin repetir y el orden de sus tubos, o deja ambos campos vacíos.")
+        filas = {
+            nombre: [row for row in datos["ordenes"] if row["examen"].casefold() == nombre]
+            for nombre in nombres
+        }
+        if any(len(coincidencias) != 1 for coincidencias in filas.values()):
+            self.add_error("examenes_esperados", "Cada nombre debe corresponder a un solo examen del catálogo.")
+            return datos
+        esperados = [filas[nombre][0] for nombre in nombres]
+        grupos = {clave_tubo(row["muestra"], row["tubo"]): row for row in esperados}
+        secuencia = []
+        for tubo in tubos:
+            partes = tubo.split("|")
+            if len(partes) != 2:
+                self.add_error("orden_esperado", "Usa el formato muestra | tubo en cada línea.")
+                return datos
+            secuencia.append(clave_tubo(*partes))
+        if len(secuencia) != len(grupos) or set(secuencia) != set(grupos):
+            self.add_error("orden_esperado", "Incluye cada tubo de los exámenes esperados exactamente una vez.")
+            return datos
+        datos["pauta"] = {
+            "examenes": [str(row["id"]) for row in esperados],
+            "tubos": [{"muestra": grupos[clave]["muestra"], "tubo": grupos[clave]["tubo"]} for clave in secuencia],
+        }
+        return datos
+
     def save(self):
         self.instance.escenario_laboratorio = self.cleaned_data["escenario_laboratorio"]
         self.instance.ordenes_laboratorio = self.cleaned_data["ordenes"]
-        self.instance.save(update_fields=["escenario_laboratorio", "ordenes_laboratorio", "actualizado_en"])
+        self.instance.pauta_laboratorio = self.cleaned_data["pauta"]
+        self.instance.save(update_fields=["escenario_laboratorio", "ordenes_laboratorio", "pauta_laboratorio", "actualizado_en"])
         return self.instance
 
 
@@ -263,7 +375,36 @@ class BuscarPacienteDAUForm(forms.Form):
     )
 
     def clean_codigo(self):
-        return self.cleaned_data["codigo"].strip().upper()
+        return normalizar_codigo_sim(self.cleaned_data["codigo"])
+
+
+class BuscarPacienteEnfermeriaForm(BuscarPacienteDAUForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        field = self.fields["codigo"]
+        field.label = "Identificador SIM del paciente"
+        field.help_text = "Escribe el código que entregó tu docente, incluido el prefijo SIM-."
+        field.widget.attrs["placeholder"] = "Ej.: SIM-00000482-0 o SIM-PAC-001"
+
+    def clean_codigo(self):
+        codigo = super().clean_codigo()
+        if not re.fullmatch(r"SIM-[A-Z0-9-]{3,20}", codigo):
+            raise ValidationError("Escribe un identificador de práctica que empiece por SIM-.")
+        return codigo
+
+
+class BuscarPacienteClinicoForm(BuscarPacienteEnfermeriaForm):
+    destino = forms.ChoiceField(label="Abrir en", choices=[
+        ("laboratorio", "Laboratorio Clínico"), ("diagnostico", "Centro de Apoyo Diagnóstico"),
+    ])
+
+    def __init__(self, *args, destino=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if destino:
+            field = self.fields["destino"]
+            field.choices = [(valor, texto) for valor, texto in field.choices if valor == destino]
+            field.initial = destino
+            field.widget = forms.HiddenInput()
 
 
 class ProcedimientoDAUForm(forms.Form):
@@ -273,9 +414,9 @@ class ProcedimientoDAUForm(forms.Form):
 
 
 class CierreDAUForm(forms.Form):
-    motivo_consulta = forms.CharField(label="Motivo de consulta", max_length=1000, widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Describe el motivo dentro del escenario ficticio"}))
+    motivo_consulta = forms.CharField(label="Motivo de consulta", required=False, max_length=1000, widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Describe el motivo dentro del escenario ficticio"}))
     antecedentes_relevantes = forms.CharField(label="Antecedentes relevantes", required=False, max_length=1500, widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Antecedentes ficticios del escenario"}))
-    evaluacion_realizada = forms.CharField(label="Evaluación realizada", max_length=3000, widget=forms.Textarea(attrs={"rows": 4, "placeholder": "Registra lo observado en la simulación"}))
+    evaluacion_realizada = forms.CharField(label="Evaluación realizada", required=False, max_length=3000, widget=forms.Textarea(attrs={"rows": 4, "placeholder": "Registra lo observado en la simulación"}))
     observaciones = forms.CharField(label="Observaciones", required=False, max_length=1500, widget=forms.Textarea(attrs={"rows": 3}))
     indicaciones_alta = forms.CharField(label="Indicaciones educativas de cierre", required=False, max_length=1500, widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Solo contenido ficticio preparado para esta práctica"}))
 

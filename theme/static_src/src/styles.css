@@ -91,6 +91,9 @@
   .table-scroll { max-width: 100%; overflow-x: auto; border-radius: .5rem; }
   .subheading { margin-top: 1.25rem; border-left: 3px solid rgb(var(--color-primary)); background: rgb(var(--color-primary-soft)); padding: .8rem 1rem; font-size: 1rem; font-weight: 650; }
   .scale-card { margin-top: 1rem; border: 1px solid rgb(var(--color-border)); border-radius: .5rem; padding: 1rem; }
+  .scale-choice { display: block; padding: .5rem .75rem; border: 1px solid rgb(var(--color-control-border)); border-radius: var(--radius-control); background: rgb(var(--color-surface)); color: rgb(var(--color-ink)); font-size: .75rem; }
+  input:checked + .scale-choice { border-color: rgb(var(--color-primary-hover)); background: rgb(var(--color-primary-hover)); color: white; }
+  input:focus-visible + .scale-choice { outline: 2px solid rgb(var(--color-focus)); outline-offset: 2px; }
   .scale-card h3 { font-weight: 650; }
   .muted,.section-description { color: rgb(var(--color-muted)); font-size: .9rem; line-height: 1.65; }
   .section-description { max-width: 65ch; margin-top: .5rem; }

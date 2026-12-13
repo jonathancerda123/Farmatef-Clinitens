@@ -2,10 +2,18 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import os
+import re
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "clave-ficticia-exclusiva-de-pruebas-no-para-produccion"
 DEBUG = False
+CLINITENS_TALLER_INVITADOS = True
+_cookie_scope = os.environ.get("CLINITENS_TEST_COOKIE_SCOPE")
+if _cookie_scope:
+    if not re.fullmatch(r"[a-z0-9_]{1,32}", _cookie_scope):
+        raise ValueError("El ámbito de cookies de la demo debe ser un identificador simple.")
+    SESSION_COOKIE_NAME = f"clinitens_{_cookie_scope}_session"
+    CSRF_COOKIE_NAME = f"clinitens_{_cookie_scope}_csrf"
 ALLOWED_HOSTS = ["testserver", "localhost", "127.0.0.1"]
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",

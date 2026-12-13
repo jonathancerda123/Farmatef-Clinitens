@@ -26,6 +26,7 @@ class CasoSimulacion(models.Model):
     paciente_comuna = models.CharField(max_length=100, blank=True)
     paciente_antecedentes = models.TextField(max_length=1000, blank=True)
     escenario_laboratorio = models.TextField(max_length=5000)
+    pauta_laboratorio = models.JSONField(default=dict, blank=True)
     indicaciones_kardex = models.JSONField(default=list)
     ordenes_laboratorio = models.JSONField(default=list, blank=True)
     documentos_diagnosticos = models.JSONField(default=list, blank=True)
@@ -75,6 +76,7 @@ class SolicitudLaboratorioSimulada(models.Model):
     estudiante = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="solicitudes_laboratorio_simuladas")
     codigo = models.CharField(max_length=40, unique=True, editable=False)
     examenes = models.JSONField(default=list)
+    retroalimentacion = models.JSONField(default=dict, blank=True)
     prioridad = models.CharField(max_length=12, choices=[("RUTINA", "Rutina"), ("URGENTE", "Urgente"), ("STAT", "Prioritaria (STAT)")], default="RUTINA")
     observaciones = models.CharField(max_length=1000, blank=True)
     emitida_en = models.DateTimeField(default=timezone.now)
@@ -87,6 +89,29 @@ class SolicitudLaboratorioSimulada(models.Model):
             from django.utils import timezone as dj_timezone
             self.codigo = f"LAB-SIM-{dj_timezone.localdate():%Y%m%d}-{uuid4().hex[:8].upper()}"
         super().save(*args, **kwargs)
+
+
+class TallerClinico(models.Model):
+    caso = models.ForeignKey(CasoSimulacion, on_delete=models.PROTECT, related_name="talleres_clinicos")
+    creado_por = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    huella_codigo = models.CharField(max_length=64, unique=True, editable=False)
+    creado_en = models.DateTimeField(auto_now_add=True)
+    vence_en = models.DateTimeField()
+    cerrado_en = models.DateTimeField(null=True, blank=True)
+    ingresos = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-creado_en", "-pk"]
+
+    @property
+    def abierto(self):
+        return self.cerrado_en is None and self.vence_en > timezone.now() and self.caso.publicado
+
+
+class ParticipanteTaller(models.Model):
+    taller = models.ForeignKey(TallerClinico, on_delete=models.PROTECT)
+    usuario = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    ingreso_en = models.DateTimeField(auto_now_add=True)
 
 
 class AtencionDAU(models.Model):

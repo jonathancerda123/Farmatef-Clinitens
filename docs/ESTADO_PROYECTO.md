@@ -1,5 +1,34 @@
 # Estado y punto de reanudación — CliniTENS
 
+## Taller clínico, pauta y acceso de Ficha — 051 / 2026-12-10
+
+Vista previa aislada en 8051. El docente genera y cierra invitaciones para un caso SIM; el alumno entra con alias y sin matrícula previa. Laboratorio compara exámenes y secuencia con la pauta después de emitir. En Ficha se escribe el código y la desactivación bloquea el caso y editor. Migración 0008 ensayada solo en copias ficticias y memoria. Próximo paso: revisión supervisada con Victoria. [Validación](../specs/051-taller-clinico-victoria/validation.md).
+
+
+## Práctica clínica a partir de la revisión de Victoria — 050 / 2026-12-10
+
+La demo 8025 ofrece búsqueda SIM en Laboratorio Clínico y Apoyo Diagnóstico. El alumno selecciona exámenes, tubos y secuencia antes de emitir. La orden y las etiquetas conservan la secuencia. Desactivar el código deja la ficha en solo lectura y bloquea cambios en servidor. Próximo paso: revisión del equipo con perfiles ficticios. [Validación](../specs/050-practica-clinica-victoria/validation.md).
+
+
+## Descarga directa del RAE — 049 / 2026-12-10
+
+**Descargar PDF** está disponible en 8025 desde el detalle y la vista de impresión de Enfermería. La usuaria confirmó el guardado del alumno. Se verificó la descarga con permisos y se revisó visualmente el PDF de una y tres páginas. Próximo paso: revisar la descarga desde 8025. [Validación](../specs/049-impresion-rae-cierre-dau/validation.md).
+
+
+## Impresión de Enfermería y cierre flexible de Urgencia — 049 / 2026-12-10
+
+La demo 8025 permite imprimir el RAE guardado y finalizar un DAU con un dato de cierre, un procedimiento o signos vitales. Chrome comprobó los flujos de alumno y docente sobre una copia de la demo y la suite registró 148 pruebas aprobadas y una omitida. Próximo paso: revisión del uso en 8025. [Validación](../specs/049-impresion-rae-cierre-dau/validation.md).
+
+
+## Registro rápido de Enfermería — 048 / 2026-12-10
+
+El prototipo RAE acepta códigos de práctica con prefijo SIM, permite cerrar con cuidados u observaciones y ofrece seguimiento docente por curso, estudiante y estado. Detalle de solo lectura con autor y fechas. La vista previa 8048 usa una copia ficticia con el caso `SIM-00000482-0`. Chrome verificó alumno y docente, 145 pruebas Django aprobadas y una omitida. Próximo paso: revisar con la usuaria y Victoria. [Validación](../specs/048-registro-rapido-enfermeria/validation.md).
+
+
+## Paleta común de CliniTENS — 047 / 2026-12-10
+
+Ficha, escalas, Balance hídrico, Apoyo diagnóstico y simuladores clínicos comparten los tokens de CliniTENS. Se conservaron los estados de riesgo y la identidad de FarmaTEF. Chrome verificó la ficha de Necesidades a 1440, 768 y 390 px y el foco de teclado en las escalas. La demo 8025 entrega el CSS nuevo. Próximo paso: revisar la ficha en la demo. [Validación](../specs/047-paleta-clinitens/validation.md).
+
 ## Formularios de movimientos — 046 / 2026-12-09
 
 Registro y filtros rediseñados con paneles alineados, etiquetas superiores y cuadrícula adaptable. IDs únicos entre formularios. Nueve pruebas correctas y navegador de escritorio/móvil revisado. Prototipo 8021 actualizado. Ver specs/046-movimientos-presentacion/validation.md.

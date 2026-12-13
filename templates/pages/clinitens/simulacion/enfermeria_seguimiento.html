@@ -1,0 +1,55 @@
+{% extends 'components/Layout/base_extendido.html' %}
+{% block head_title %}Seguimiento de Enfermería | CliniTENS{% endblock %}
+{% block workspace_name %}Área clínica · Enfermería{% endblock %}
+{% block page_title %}Seguimiento de Enfermería{% endblock %}
+{% block content_main %}
+<div class="rae-heading">
+  <p class="section-description">Consulta borradores y atenciones finalizadas de los cursos a los que tienes acceso.</p>
+  <a class="btn-secondary" href="{% url 'clinitens_simulacion:docente_enfermeria' %}">Volver a Enfermería</a>
+</div>
+<section class="panel" aria-labelledby="filtros-rae">
+  <h2 id="filtros-rae" class="mb-4 text-lg font-semibold">Filtrar registros</h2>
+  <form method="get">
+    {% include 'components/design/form_errors.html' with form=filtros %}
+    <div class="grid gap-4 md:grid-cols-3">
+      {% for field in filtros %}
+        {% include 'components/design/field.html' with field=field %}
+      {% endfor %}
+    </div>
+    <div class="intro-actions">
+      <button class="btn-primary" type="submit">Aplicar filtros</button>
+      <a class="btn-secondary" href="{% url 'clinitens_simulacion:docente_enfermeria_seguimiento' %}">Limpiar filtros</a>
+    </div>
+  </form>
+</section>
+<section class="mt-6" aria-labelledby="registros-rae">
+  <h2 id="registros-rae" class="mb-4 text-xl font-bold">Registros del taller</h2>
+  {% if page_obj %}
+    <div class="table-scroll" role="region" aria-label="Registros de enfermería" tabindex="0">
+      <table class="table">
+        <thead><tr><th scope="col">Estudiante</th><th scope="col">Curso y caso</th><th scope="col">Estado</th><th scope="col">Último guardado</th><th scope="col">Registro</th></tr></thead>
+        <tbody>
+          {% for atencion in page_obj %}
+            <tr>
+              <td><strong>{{ atencion.estudiante.get_full_name|default:atencion.estudiante.username }}</strong></td>
+              <td>{{ atencion.caso.curso }}<br><span class="section-description">{{ atencion.caso.titulo }}</span></td>
+              <td>{% if atencion.finalizada %}Finalizada{% else %}Borrador{% endif %}</td>
+              <td><time datetime="{{ atencion.actualizada_en|date:'c' }}">{{ atencion.actualizada_en|date:'d/m/Y H:i' }}</time></td>
+              <td><a class="btn-secondary" href="{% url 'clinitens_simulacion:docente_enfermeria_detalle' atencion.pk %}">Ver RAE #{{ atencion.pk }}</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if page_obj.has_other_pages %}
+      <nav class="intro-actions" aria-label="Paginación de registros">
+        {% if page_obj.has_previous %}<a class="btn-secondary" href="{% querystring page=page_obj.previous_page_number %}">Anterior</a>{% endif %}
+        <span class="section-description">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a class="btn-secondary" href="{% querystring page=page_obj.next_page_number %}">Siguiente</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <p class="pending-note">No hay registros para los filtros seleccionados.</p>
+  {% endif %}
+</section>
+{% endblock %}

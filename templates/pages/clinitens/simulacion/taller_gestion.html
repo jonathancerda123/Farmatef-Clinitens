@@ -1,0 +1,42 @@
+{% extends 'components/Layout/base_extendido.html' %}
+{% block head_title %}Gestionar códigos de taller | CliniTENS{% endblock %}
+{% block page_title %}Gestionar códigos de taller{% endblock %}
+{% block content_main %}
+{% if codigo_generado %}
+  <section class="clinical-guide mb-5" aria-labelledby="taller-codigo">
+    <h2 id="taller-codigo">Código del taller</h2>
+    <p class="text-xl font-bold" id="codigo-taller-generado">{{ codigo_generado }}</p>
+    <p class="section-description">Cópialo para compartirlo con tu grupo. Se muestra una vez y vence en dos horas.</p>
+  </section>
+{% endif %}
+<section class="panel" aria-labelledby="generar-taller">
+  <h2 id="generar-taller" class="font-bold">Generar código de taller</h2>
+  <p class="section-description">Elige un caso publicado de tus cursos. Cada código admite hasta 40 participantes y se puede cerrar antes de vencer.</p>
+  <form method="post" class="mt-4 space-y-4">
+    {% csrf_token %}{% include 'components/design/form_errors.html' %}
+    {% include 'components/design/field.html' with field=form.caso %}
+    <button class="btn-primary" type="submit">Generar código</button>
+  </form>
+</section>
+<section class="mt-6" aria-labelledby="talleres-recientes">
+  <h2 id="talleres-recientes" class="mb-4 text-xl font-bold">Talleres recientes</h2>
+  {% if talleres %}
+    <div class="table-scroll" role="region" aria-label="Talleres recientes" tabindex="0">
+      <table class="table">
+        <thead><tr><th scope="col">Caso</th><th scope="col">Estado</th><th scope="col">Ingresos</th><th scope="col">Vencimiento</th><th scope="col">Acción</th></tr></thead>
+        <tbody>
+          {% for taller in talleres %}
+            <tr>
+              <td>{{ taller.caso }}</td><td>{% if taller.abierto %}Abierto{% else %}Cerrado{% endif %}</td>
+              <td>{{ taller.ingresos }} / 40</td><td>{{ taller.vence_en|date:'d/m/Y H:i' }}</td>
+              <td>{% if taller.abierto %}<form action="{% url 'clinitens_simulacion:taller_cerrar' taller.pk %}" method="post">{% csrf_token %}<button class="btn-secondary" type="submit">Cerrar taller</button></form>{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="pending-note">Todavía no has generado códigos de taller para estos cursos.</p>
+  {% endif %}
+</section>
+{% endblock %}

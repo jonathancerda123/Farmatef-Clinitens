@@ -1,5 +1,19 @@
 # Especificaciones SDD — CliniTENS
 
+051 — [Taller clínico, pauta y acceso de Ficha](051-taller-clinico-victoria/spec.md). Vista previa 8051 con copia ficticia y migración aditiva 0008.
+
+
+050 — [Práctica clínica a partir de la revisión de Victoria](050-practica-clinica-victoria/spec.md). Laboratorio, Apoyo Diagnóstico y cierre de Ficha Clínica, verificados en la demo.
+
+
+049 — [Impresión de Enfermería y cierre flexible de Urgencia](049-impresion-rae-cierre-dau/spec.md). Ambos recorridos disponibles en 8025.
+
+
+048 — [Registro rápido de Enfermería](048-registro-rapido-enfermeria/spec.md). Cierre flexible y seguimiento docente con vista previa en 8048. Aceptación docente pendiente.
+
+
+047 — [Paleta común de CliniTENS](047-paleta-clinitens/spec.md). Ficha y módulos clínicos alineados a los tokens compartidos. [Validación](047-paleta-clinitens/validation.md).
+
 046 — [Presentación de movimientos](046-movimientos-presentacion/spec.md). Formularios alineados y adaptables, nueve regresiones correctas y revisión visual.
 
 045 — [Barra de acciones del inventario](045-barra-inventario/spec.md). Acciones alineadas, registro principal y adaptación móvil revisados visualmente.

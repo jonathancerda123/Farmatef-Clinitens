@@ -1,4 +1,5 @@
 from django.urls import path
+from .taller_views import TallerCerrarView, TallerGestionView, TallerIngresoView
 from .views import (
     DAUHistorialView, DAUInicioView, DAURegistroView, DocenteCasosView,
     DocenteModuloView,
@@ -6,17 +7,26 @@ from .views import (
     EtiquetasLaboratorioView, EtiquetasOrdenLaboratorioView, HistorialLaboratorioView,
     LaboratorioSolicitudView, OrdenLaboratorioPDFView, descargar_dau_pdf,
     EnfermeriaInicioView, EnfermeriaRegistroView, EnfermeriaHistorialView,
+    EnfermeriaImpresionView,
+    DocenteEnfermeriaSeguimientoView, DocenteEnfermeriaDetalleView,
     PrepararCasoView,
 )
 
 app_name = "clinitens_simulacion"
 
 urlpatterns = [
+    path("taller/ingreso/", TallerIngresoView.as_view(), name="taller_ingreso"),
+    path("docente/talleres/", TallerGestionView.as_view(), name="taller_gestion"),
+    path("docente/talleres/<int:pk>/cerrar/", TallerCerrarView.as_view(), name="taller_cerrar"),
     path("docente/casos/<int:pk>/preparar/", PrepararCasoView.as_view(), name="preparar_caso"),
     path("docente/enfermeria/", DocenteModuloView.as_view(modulo="enfermeria"), name="docente_enfermeria"),
+    path("docente/enfermeria/seguimiento/", DocenteEnfermeriaSeguimientoView.as_view(), name="docente_enfermeria_seguimiento"),
+    path("docente/enfermeria/seguimiento/<int:pk>/", DocenteEnfermeriaDetalleView.as_view(), name="docente_enfermeria_detalle"),
     path("enfermeria/", EnfermeriaInicioView.as_view(), name="enfermeria_inicio"),
     path("enfermeria/historial/", EnfermeriaHistorialView.as_view(), name="enfermeria_historial"),
     path("enfermeria/<int:pk>/", EnfermeriaRegistroView.as_view(), name="enfermeria_registro"),
+    path("enfermeria/<int:pk>/imprimir/", EnfermeriaImpresionView.as_view(), name="enfermeria_imprimir"),
+    path("enfermeria/<int:pk>/pdf/", EnfermeriaImpresionView.as_view(descargar_pdf=True), name="enfermeria_pdf"),
     path("docente/casos/", DocenteCasosView.as_view(), name="docente_casos"),
     path("docente/dau/", DocenteModuloView.as_view(modulo="dau"), name="docente_dau"),
     path("docente/laboratorio/", DocenteModuloView.as_view(modulo="laboratorio"), name="docente_laboratorio"),

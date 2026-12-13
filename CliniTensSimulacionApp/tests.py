@@ -27,7 +27,7 @@ class DAUPresentationTests(TestCase):
         casos = (
             ("guardar_signos", "signos_form", "pa_sistolica", "-1", "pa_sistolica"),
             ("agregar_procedimiento", "procedimiento_form", "observaciones", "Dato conservado", "procedimiento"),
-            ("finalizar", "cierre_form", "motivo_consulta", "Motivo conservado", "evaluacion_realizada"),
+            ("finalizar", "cierre_form", "evaluacion_realizada", "x" * 3001, "evaluacion_realizada"),
         )
         for accion, form_key, campo, valor, campo_error in casos:
             with self.subTest(accion=accion):
@@ -42,6 +42,39 @@ class DAUPresentationTests(TestCase):
         self.assertFalse(self.registro.finalizada)
         self.assertEqual(self.registro.signos_vitales, {})
         self.assertFalse(self.registro.procedimientos.exists())
+
+    def test_cierre_solo_con_observaciones_y_congelacion_del_registro(self):
+        self.client.force_login(self.alumno)
+        url = reverse("clinitens_simulacion:dau_registro", args=[self.registro.pk])
+        vacio = self.client.post(url, {"action": "finalizar"})
+        self.assertContains(vacio, "Registra algún dato de cierre")
+        self.assertEqual(self.client.post(url, {"action": "guardar_cierre", "observaciones": "Borrador SIM"}).status_code, 302)
+        self.registro.refresh_from_db()
+        self.assertFalse(self.registro.finalizada)
+        self.assertEqual(self.registro.cierre["observaciones"], "Borrador SIM")
+        self.assertEqual(self.client.post(url, {"action": "finalizar", "observaciones": "Cierre SIM"}).status_code, 302)
+        self.client.post(url, {"action": "guardar_signos", "temperatura": "37"})
+        self.registro.refresh_from_db()
+        self.assertTrue(self.registro.finalizada)
+        self.assertIsNotNone(self.registro.finalizada_en)
+        self.assertEqual(self.registro.cierre["observaciones"], "Cierre SIM")
+        self.assertEqual(self.registro.signos_vitales, {})
+
+    def test_cierre_con_datos_guardados_en_otra_seccion(self):
+        self.client.force_login(self.alumno)
+        ejemplos = (
+            {"action": "guardar_signos", "temperatura": "37"},
+            {"action": "agregar_procedimiento", "procedimiento": "Procedimiento SIM", "responsable": "ESTUDIANTE"},
+        )
+        for datos in ejemplos:
+            with self.subTest(accion=datos["action"]):
+                registro = AtencionDAU.objects.create(caso=self.registro.caso, estudiante=self.alumno)
+                url = reverse("clinitens_simulacion:dau_registro", args=[registro.pk])
+                self.assertEqual(self.client.post(url, datos).status_code, 302)
+                self.assertEqual(self.client.post(url, {"action": "finalizar"}).status_code, 302)
+                registro.refresh_from_db()
+                self.assertTrue(registro.finalizada)
+                self.assertFalse(any(registro.cierre.values()))
 
 
 class PreparacionGuiadaTests(TestCase):
@@ -181,14 +214,97 @@ class EnfermeriaTests(TestCase):
         self.assertNotEqual(nueva.pk, atencion.pk)
         self.assertEqual(nueva.cuidados, "")
 
-    def test_finalizar_exige_cuidados_y_conserva_texto(self):
+    def test_finalizar_solo_con_observaciones(self):
         atencion = self.abrir()
         response = self.client.post(self.url(atencion), self.payload(accion="finalizar", cuidados="  ", observaciones="Texto conservado"))
-        self.assertContains(response, "Texto conservado", status_code=400)
-        self.assertContains(response, "Registra los cuidados", status_code=400)
+        self.assertEqual(response.status_code, 302)
+        atencion.refresh_from_db()
+        self.assertTrue(atencion.finalizada)
+        self.assertEqual(atencion.estudiante, self.alumno)
+        self.assertEqual(atencion.observaciones, "Texto conservado")
+        self.assertIsNotNone(atencion.finalizada_en)
+
+    def test_finalizar_rechaza_registro_vacio(self):
+        atencion = self.abrir()
+        response = self.client.post(self.url(atencion), self.payload(accion="finalizar", cuidados="  ", observaciones=""))
+        self.assertContains(response, "Escribe al menos un cuidado o una observación", status_code=400)
         atencion.refresh_from_db()
         self.assertFalse(atencion.finalizada)
         self.assertEqual(atencion.version, 1)
+
+    def test_busqueda_acepta_identificador_sim_en_formato_rut(self):
+        self.caso.paciente_codigo = "SIM-00000482-0"
+        self.caso.save(update_fields=["paciente_codigo"])
+        self.assertContains(self.client.post(self.inicio, {"codigo": "00000482-0"}), "empiece por SIM-")
+        self.assertFalse(AtencionEnfermeria.objects.exists())
+        self.assertEqual(self.client.post(self.inicio, {"codigo": " sim-00000482-0 "}).status_code, 302)
+        self.assertEqual(AtencionEnfermeria.objects.get().caso, self.caso)
+
+    def test_seguimiento_filtra_y_muestra_detalle_solo_lectura(self):
+        atencion = self.abrir()
+        self.client.post(self.url(atencion), self.payload(cuidados="Registro del taller"))
+        AtencionEnfermeria.objects.create(caso=self.caso, estudiante=self.otro_alumno, finalizada=True)
+        self.client.force_login(self.docente)
+        listado = reverse("clinitens_simulacion:docente_enfermeria_seguimiento")
+        detalle = reverse("clinitens_simulacion:docente_enfermeria_detalle", args=[atencion.pk])
+        response = self.client.get(listado, {"curso": self.curso.pk, "estudiante": self.alumno.username, "estado": "borrador"})
+        self.assertContains(response, self.alumno.username)
+        self.assertEqual(list(response.context["page_obj"]), [atencion])
+        self.assertContains(self.client.get(listado, {"estado": "invalidado"}), "No hay registros")
+        response = self.client.get(detalle)
+        self.assertContains(response, "Registro del taller")
+        self.assertContains(response, "Registrado por")
+        self.assertContains(response, "Último guardado")
+        self.assertNotContains(response, 'name="cuidados"')
+        self.assertEqual(self.client.post(detalle, self.payload()).status_code, 405)
+
+    def test_seguimiento_docente_respeta_area_y_propiedad_incluso_por_url(self):
+        atencion = self.abrir()
+        listado = reverse("clinitens_simulacion:docente_enfermeria_seguimiento")
+        detalle = reverse("clinitens_simulacion:docente_enfermeria_detalle", args=[atencion.pk])
+        farmacia = usuario("farmacia-rae", "MANAGER", area_docente="FARMACIA")
+        self.curso.docentes_colaboradores.add(self.otro_docente, farmacia)
+        for actor in (self.alumno, farmacia, self.sin_perfil):
+            self.client.force_login(actor)
+            self.assertEqual(self.client.get(listado).status_code, 403)
+            self.assertEqual(self.client.get(detalle).status_code, 403)
+        self.client.force_login(self.otro_docente)
+        self.assertFalse(self.client.get(listado).context["page_obj"].object_list)
+        self.assertEqual(self.client.get(detalle).status_code, 404)
+        for actor in (self.admin, self.superusuario):
+            self.client.force_login(actor)
+            self.assertEqual(self.client.get(detalle).status_code, 200)
+        self.client.force_login(self.inactivo)
+        self.assertEqual(self.client.get(detalle).status_code, 302)
+        self.client.logout()
+        self.assertEqual(self.client.get(detalle).status_code, 302)
+
+    def test_impresion_aplica_propiedad_y_muestra_version_guardada(self):
+        atencion = self.abrir()
+        self.client.post(self.url(atencion), self.payload(cuidados="", observaciones="Nota guardada para impresión."))
+        url = reverse("clinitens_simulacion:enfermeria_imprimir", args=[atencion.pk])
+        pdf_url = reverse("clinitens_simulacion:enfermeria_pdf", args=[atencion.pk])
+        for actor in (self.alumno, self.docente, self.admin):
+            self.client.force_login(actor)
+            response = self.client.get(url)
+            self.assertContains(response, "Nota guardada para impresión.")
+            self.assertContains(response, "Borrador")
+            self.assertContains(response, self.alumno.username)
+            self.assertContains(response, "Imprimir registro")
+            self.assertContains(response, "Descargar PDF")
+            pdf = self.client.get(pdf_url)
+            self.assertEqual(pdf.status_code, 200)
+            self.assertEqual(pdf["Content-Type"], "application/pdf")
+            self.assertEqual(pdf["Content-Disposition"], f'attachment; filename="registro-enfermeria-{atencion.pk}.pdf"')
+            self.assertTrue(pdf.content.startswith(b"%PDF-"))
+        self.curso.docentes_colaboradores.add(self.otro_docente)
+        for actor in (self.otro_alumno, self.otro_docente):
+            self.client.force_login(actor)
+            self.assertEqual(self.client.get(url).status_code, 404)
+            self.assertEqual(self.client.get(pdf_url).status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.assertEqual(self.client.get(pdf_url).status_code, 302)
 
     def test_dos_pestanas_no_sobrescriben_y_no_pueden_cerrar_version_antigua(self):
         atencion = self.abrir()

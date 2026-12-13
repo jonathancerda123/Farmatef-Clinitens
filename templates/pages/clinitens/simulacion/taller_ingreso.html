@@ -1,0 +1,20 @@
+{% extends 'components/Layout/base.html' %}
+{% block head_title %}Ingresar con código de taller | CliniTENS{% endblock %}
+{% block content %}
+<main class="auth-layout" id="contenido-principal">
+  <section class="auth-story">
+    {% include 'components/design/brand.html' %}
+    <h1>Ingresa a tu taller clínico</h1>
+    <p>Usa el código que entregó tu docente y un alias ficticio para identificar tu registro.</p>
+  </section>
+  <div class="auth-main"><section class="auth-panel">
+    <h2>Ingresar con código de taller</h2>
+    <form method="post" class="mt-4 space-y-4">
+      {% csrf_token %}{% include 'components/design/form_errors.html' %}
+      {% for field in form %}{% include 'components/design/field.html' with field=field %}{% endfor %}
+      <button class="btn-primary w-full" type="submit">Entrar al taller</button>
+    </form>
+    <a class="btn-secondary mt-4 w-full" href="{% url 'account_login' %}">Volver a Iniciar sesión</a>
+  </section></div>
+</main>
+{% endblock %}

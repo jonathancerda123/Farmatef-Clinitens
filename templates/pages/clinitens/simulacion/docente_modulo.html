@@ -1,7 +1,7 @@
 {% extends 'components/Layout/base_extendido.html' %}
 {% load static %}
 {% block head_title %}{{ config.titulo }} | CliniTENS{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/simulacion-docente.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/simulacion-docente.css' %}?v=047">{% endblock %}
 {% block page_title %}{{ config.titulo }}{% endblock %}
 {% block content_main %}
 {% if not preparacion %}
@@ -15,6 +15,8 @@
   {% if not preparacion %}
     <div class="sim-module-actions">
       <a class="btn-primary" href="{{ crear_caso_url }}">Crear caso para mi curso</a>
+      {% if modulo == 'enfermeria' %}<a class="btn-secondary" href="{% url 'clinitens_simulacion:docente_enfermeria_seguimiento' %}">Ver registros de enfermería</a>{% endif %}
+      {% if modulo == 'enfermeria' and taller_invitados_habilitado %}<a class="btn-secondary" href="{% url 'clinitens_simulacion:taller_gestion' %}">Gestionar códigos de taller</a>{% endif %}
       {% if filas %}<a class="btn-secondary" href="{% url 'clinitens_simulacion:docente_casos' %}#casos-titulo">Gestionar y publicar casos</a>{% endif %}
     </div>
   {% endif %}

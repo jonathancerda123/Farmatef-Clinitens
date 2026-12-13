@@ -9,7 +9,7 @@
   <p class="section-description">Funcionario: <strong>{{ funcionario }}</strong>. Usamos la identidad de tu cuenta.</p>
   <form method="post" class="space-y-5 mt-6">{% csrf_token %}{% include 'components/design/form_errors.html' %}
     {% include 'components/design/field.html' with field=form.codigo %}
-    <p class="section-description">Tu docente prepara los pacientes de tus cursos. Busca su código SIM; no ingreses RUT ni datos de personas reales.</p>
+    <p class="section-description">Tu docente prepara los pacientes de tus cursos. Usa únicamente identificadores ficticios.</p>
     <button class="btn-primary w-full" type="submit">Buscar paciente y abrir atención</button>
   </form>
 </section>

@@ -1,5 +1,19 @@
 # Trazabilidad de requisitos, tareas y pruebas
 
+RF-051-01/02/03/04 → acceso temporal por caso, normalización SIM, pauta de Laboratorio y cierre de caso/editor en Ficha Clínica. [Pruebas y alcance](../specs/051-taller-clinico-victoria/validation.md).
+
+
+RF-050-01/02/03/04/05 → entrada clínica por paciente SIM con matrícula, selección y emisión de laboratorio, consulta diagnóstica y guardado de ficha condicionado a código activo. [Validación](../specs/050-practica-clinica-victoria/validation.md).
+
+
+RF-049-01/02 → vista imprimible RAE con permisos de consulta y DAU que acepta un cierre parcial con contenido, bloqueando escrituras después de finalizar. [Verificación de permisos y navegador](../specs/049-impresion-rae-cierre-dau/validation.md).
+
+
+RF-048-01/02/03 → búsqueda SIM y cierre flexible RAE, listado paginado docente y detalle de solo lectura con propiedad del curso. [Validación y permisos](../specs/048-registro-rapido-enfermeria/validation.md).
+
+
+RF-047-01/02/03 → plantilla compartida de Ficha, Apoyo diagnóstico, estilos de simulación y control de escala con tokens existentes. [Pruebas en Chrome y regresión automática](../specs/047-paleta-clinitens/validation.md).
+
 ## Consulta de sala accesible — 039
 
 Corrección posterior RF-039-01/02: consulta con frontal ampliado, contenido debajo y editor oculto; edición recupera plano/editor lado a lado y frontal en fila siguiente. CSS específico versionado 039-2. Validación posterior: 27 regresiones/build correctos; navegador fixture a 1440/1920/390, SVG 680×620.86px en escritorio amplio y controles laterales confirmados. Preferencia posterior sustituye ubicación siempre inferior del editor descrita inicialmente.

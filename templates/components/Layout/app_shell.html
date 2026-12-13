@@ -8,6 +8,12 @@
     <details class="app-navigation" data-disclosure open>
       <summary>Menú de navegación <span aria-hidden="true">☰</span></summary>
       <div class="navigation-content">
+        {% if en_taller_clinico %}
+          <nav aria-label="Taller clínico" class="nav-group">
+            {% url 'clinitens_simulacion:estudiante_casos' as nav_href %}
+            {% include 'components/design/nav_link.html' with href=nav_href label='Mi taller clínico' icon='case' exact=True %}
+          </nav>
+        {% else %}
         <nav aria-label="Plataforma" class="nav-group">
           {% url 'Home' as nav_href %}{% include 'components/design/nav_link.html' with href=nav_href label='Inicio' icon='home' exact=True %}
           {% if acceso_enfermeria %}{% url 'clinitens' as nav_href %}{% include 'components/design/nav_link.html' with href=nav_href label='Área clínica' icon='case' exact=True %}{% endif %}
@@ -38,6 +44,7 @@
           {% url 'account_change_password' as nav_href %}{% include 'components/design/nav_link.html' with href=nav_href label='Contraseña' icon='lock' %}
           {% url 'mfa_index' as nav_href %}{% include 'components/design/nav_link.html' with href=nav_href label='Seguridad de acceso' icon='lock' %}
         </nav>
+        {% endif %}
         <p class="sidebar-note">Entorno educativo<br>Simulación de atención clínica</p>
       </div>
     </details>
@@ -45,7 +52,11 @@
   <div class="app-workspace">
     <header class="app-header">
       <div class="workspace-heading"><p>{% block workspace_name %}Aprendizaje clínico{% endblock workspace_name %}</p><h1>{% block page_title %}Inicio{% endblock page_title %}</h1></div>
-      {% include 'components/header/components/profile.html' %}
+      {% if en_taller_clinico %}
+        <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="btn-secondary" type="submit">Salir del taller</button></form>
+      {% else %}
+        {% include 'components/header/components/profile.html' %}
+      {% endif %}
     </header>
     <main id="contenido-principal" class="workspace-content" tabindex="-1">
       {% include 'components/mensajes.html' %}

@@ -1,4 +1,46 @@
-{% extends 'components/Layout/base_extendido.html' %}
-{% block page_title %}Etiquetas de laboratorio{% endblock %}
-{% block extra_css %}<style>@page{size:60mm 40mm;margin:0}.lab-label{width:60mm;height:40mm;padding:3mm;border:1px solid #345;box-sizing:border-box;page-break-after:always;font:9pt Arial}.lab-label h2{font-size:11pt}.lab-actions{margin:1rem}@media print{body *{visibility:hidden}.lab-print,.lab-print *{visibility:visible}.lab-print{position:absolute;left:0;top:0}.lab-actions{display:none}}</style>{% endblock %}
-{% block content_main %}<div class="lab-actions"><a class="btn-primary" href="{% url 'clinitens_simulacion:solicitud_laboratorio' caso.pk %}?orden={{ orden.pk }}">← Volver a la orden</a> <button onclick="window.print()">Imprimir etiquetas</button></div><main class="lab-print">{% for tubo in tubos %}<article class="lab-label"><b>SIMULACIÓN EDUCATIVA</b><h2>{{ caso.paciente_codigo }}</h2><p><b>{{ tubo.tubo }}</b> · {{ tubo.muestra }}</p><p>{{ tubo.examenes|join:'; ' }}</p><small>{{ orden.codigo }} · No usar en atención real</small></article>{% endfor %}</main>{% endblock %}
+{% extends 'components/Layout/base.html' %}
+{% block head_title %}Etiquetas de laboratorio | CliniTENS{% endblock %}
+{% block extra_css %}
+<style>
+  .lab-label-page { max-width: 50rem; margin: 2rem auto; padding: 0 1rem; }
+  .lab-print { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .lab-label { width: 60mm; min-height: 40mm; padding: 2.5mm; border: 1px solid rgb(var(--color-control-border)); background: white; color: rgb(var(--color-ink)); font: 9pt/1.2 Arial, sans-serif; overflow-wrap: anywhere; }
+  .lab-label p { margin: .7mm 0; }
+  .lab-label h2 { margin: .8mm 0; font: bold 10pt/1.1 Arial, sans-serif; }
+  .lab-label small { font-size: 7pt; }
+  @page { size: 60mm 40mm; margin: 0; }
+  @media print {
+    body { background: white; }
+    .lab-label-page { margin: 0; padding: 0; }
+    .lab-label-tools { display: none; }
+    .lab-print { display: block; }
+    .lab-label { height: 40mm; border: 0; break-inside: avoid; }
+    .lab-label:not(:last-child) { break-after: page; }
+  }
+</style>
+{% endblock %}
+{% block content %}
+<main class="lab-label-page">
+  <header class="lab-label-tools mb-4">
+    <h1 class="text-xl font-bold">Etiquetas de laboratorio</h1>
+    <div class="intro-actions">
+      <a class="btn-secondary" href="{% url 'clinitens_simulacion:solicitud_laboratorio' caso.pk %}?orden={{ orden.pk }}">Volver a la orden</a>
+      {% if tubos %}<button class="btn-primary" type="button" onclick="window.print()">Imprimir etiquetas</button>{% endif %}
+    </div>
+  </header>
+  <div class="lab-print">
+    {% for tubo in tubos %}
+      <article class="lab-label">
+        <small>SIMULACIÓN EDUCATIVA · Tubo {{ forloop.counter }} de {{ tubos|length }}</small>
+        <h2>{{ caso.paciente_codigo }}</h2>
+        <p><strong title="{{ tubo.tubo }}">{{ tubo.tubo|truncatechars:45 }}</strong></p>
+        <p title="{{ tubo.muestra }}">{{ tubo.muestra|truncatechars:38 }}</p>
+        <p title="{{ tubo.examenes|join:'; ' }}">{{ tubo.examenes.0|truncatechars:25 }}{% if tubo.examenes|length > 1 %} + {{ tubo.examenes|length|add:"-1" }} en la orden{% endif %}</p>
+        <small>{{ orden.codigo }}<br>Uso exclusivo en simulación</small>
+      </article>
+    {% empty %}
+      <p>Esta orden no contiene etiquetas.</p>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

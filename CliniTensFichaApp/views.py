@@ -8,7 +8,7 @@ from django.db import transaction
 from django.db.models import F
 from core.permissions import es_administrador
 from .validation import validar_datos, pendientes
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.generic import FormView, TemplateView
@@ -98,33 +98,45 @@ class IngresoFichaView(EstudianteMixin, FormView):
         return kwargs
 
     def form_valid(self, form):
-        codigo = form.cleaned_data["codigo_actividad"]
-        perfil_docente = form.cleaned_data["docente"]
+        codigo = form.cleaned_data["codigo"]
         ficha, creada = FichaClinica.objects.get_or_create(
             codigo_actividad=codigo,
             estudiante=self.request.user,
-            defaults={"docente": perfil_docente},
+            defaults={"docente": codigo.creado_por},
         )
         return redirect("clinitensficha:caso", pk=ficha.pk)
 
 
-class CasoAsignadoView(EstudianteMixin, TemplateView):
+class ActividadAbiertaMixin:
+    def dispatch(self, request, *args, **kwargs):
+        self.ficha_en_edicion = self.ficha_actual()
+        if not self.ficha_en_edicion.codigo_actividad.activo:
+            return self.actividad_cerrada()
+        return super().dispatch(request, *args, **kwargs)
+
+    def actividad_cerrada(self):
+        return render(self.request, "pages/clinitens/ficha/actividad_cerrada.html", {
+            "ficha": self.ficha_en_edicion,
+        }, status=403)
+
+
+class CasoAsignadoView(EstudianteMixin, ActividadAbiertaMixin, TemplateView):
     template_name = "pages/clinitens/ficha/caso.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["ficha"] = self.ficha_actual()
+        context["ficha"] = self.ficha_en_edicion
         from core.media import resultados_visibles
         context["resultados"] = resultados_visibles(context["ficha"].codigo_actividad.caso_clinico.resultados.all())
         return context
 
 
-class FichaEditorView(EstudianteMixin, TemplateView):
+class FichaEditorView(EstudianteMixin, ActividadAbiertaMixin, TemplateView):
     template_name = "pages/clinitens/ficha/editor.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        ficha = self.ficha_actual()
+        ficha = self.ficha_en_edicion
         clave = self.kwargs.get("seccion", "identidad")
         secciones_dict = {item[0]: item for item in SECCIONES}
         if clave not in secciones_dict:
@@ -172,7 +184,7 @@ class FichaEditorView(EstudianteMixin, TemplateView):
     def post(self, request, *args, **kwargs):
         if self.kwargs["seccion"] not in {s[0] for s in SECCIONES}:
             raise Http404("Sección no encontrada.")
-        ficha = self.ficha_actual()
+        ficha = self.ficha_en_edicion
         if ficha.bloqueada:
             messages.error(
                 request, "Esta ficha ya fue enviada y no puede ser modificada."
@@ -206,14 +218,15 @@ class FichaEditorView(EstudianteMixin, TemplateView):
                     return HttpResponse(str(error), status=400)
                 ficha.estado = FichaClinica.Estado.ENVIADA
                 ficha.enviada_en = timezone.now()
-        else:
-            messages.success(request, "Avance de ficha guardado correctamente.")
         with transaction.atomic():
             updated = FichaClinica.objects.filter(pk=ficha.pk, estudiante=request.user,
-                estado=FichaClinica.Estado.BORRADOR, version=version).update(
+                estado=FichaClinica.Estado.BORRADOR, version=version, codigo_actividad__activo=True).update(
                     datos=ficha.datos, estado=ficha.estado, enviada_en=ficha.enviada_en,
                     version=F("version") + 1, actualizado_en=timezone.now())
         if not updated:
+            self.ficha_en_edicion = self.ficha_actual()
+            if not self.ficha_en_edicion.codigo_actividad.activo:
+                return self.actividad_cerrada()
             context = self.get_context_data(**kwargs)
             current = context["ficha"]
             current.datos = fusionar_diccionarios(current.datos, datos)
@@ -222,6 +235,8 @@ class FichaEditorView(EstudianteMixin, TemplateView):
         if ficha.bloqueada:
             messages.success(request, "Ficha enviada correctamente. Quedó pendiente de calificación.")
             return redirect("clinitensficha:resultado", pk=ficha.pk)
+        if accion == "guardar":
+            messages.success(request, "Avance de ficha guardado correctamente.")
         return redirect(
             "clinitensficha:editor", pk=ficha.pk, seccion=self.kwargs["seccion"]
         )
@@ -230,7 +245,8 @@ class FichaEditorView(EstudianteMixin, TemplateView):
 class ResultadoFichaView(EstudianteMixin, TemplateView):
     template_name = "pages/clinitens/ficha/resultado.html"
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["ficha"] = self.ficha_actual()
-        return context
+    def get(self, request, *args, **kwargs):
+        ficha = self.ficha_actual()
+        if not ficha.codigo_actividad.activo and not ficha.bloqueada:
+            return render(request, "pages/clinitens/ficha/actividad_cerrada.html", {"ficha": ficha}, status=403)
+        return self.render_to_response(self.get_context_data(ficha=ficha, **kwargs))

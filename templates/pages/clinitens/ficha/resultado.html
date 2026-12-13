@@ -97,6 +97,7 @@
           </span>
         </p>
 
+        {% if ficha.codigo_actividad.activo %}
         <div class="mt-6">
           <a href="{% url 'clinitensficha:editor' ficha.pk 'identidad' %}"
              class="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-brand-200 bg-white px-4 text-sm font-medium text-brand-700 transition hover:bg-brand-50">
@@ -114,6 +115,7 @@
             Previsualizar ficha enviada
           </a>
         </div>
+        {% endif %}
 
       {% else %}
         <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-600">

@@ -1,9 +1,10 @@
 {% extends 'components/Layout/base_extendido.html' %}
 {% load static %}
 {% block head_title %}Preparar simulaciones | CliniTENS{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/simulacion-docente.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/simulacion-docente.css' %}?v=047">{% endblock %}
 {% block page_title %}Preparar simulaciones educativas{% endblock %}
 {% block content_main %}
+{% if taller_invitados_habilitado %}<div class="intro-actions"><a class="btn-secondary" href="{% url 'clinitens_simulacion:taller_gestion' %}">Gestionar códigos de taller</a></div>{% endif %}
 <div class="page-intro sim-page-intro">
   <p>Prepara casos ficticios para tus cursos. Los contenidos no son indicaciones clínicas reales.</p>
 </div>

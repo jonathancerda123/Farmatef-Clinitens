@@ -33,6 +33,23 @@ class IntegridadFichaTests(TestCase):
     def test_post_seccion_invalida(self):
         self.assertEqual(self.post({}, seccion="inventada").status_code, 404)
 
+    def test_codigo_cerrado_protege_edicion_y_reactivado_recupera_borrador(self):
+        url = reverse("clinitensficha:editor", args=[self.ficha.pk, "identidad"])
+        self.assertEqual(self.post({"identidad": {"nombre": "Versión guardada"}}).status_code, 302)
+        CodigoActividad.objects.filter(pk=self.codigo.pk).update(activo=False)
+        self.assertContains(self.client.get(url), "El docente cerró el código de actividad", status_code=403)
+        self.assertNotContains(self.client.get(url), "Guardar ficha", status_code=403)
+        caso_url = reverse("clinitensficha:caso", args=[self.ficha.pk])
+        self.assertEqual(self.client.get(caso_url).status_code, 403)
+        for accion in ("guardar", "finalizar"):
+            self.assertEqual(self.post({"identidad": {"nombre": "Cambio rechazado"}}, accion, version=1).status_code, 403)
+        self.ficha.refresh_from_db()
+        self.assertEqual(self.ficha.datos["identidad"]["nombre"], "Versión guardada")
+        self.assertEqual(self.ficha.version, 1)
+        CodigoActividad.objects.filter(pk=self.codigo.pk).update(activo=True)
+        self.assertContains(self.client.get(url), "Guardar ficha")
+        self.assertEqual(self.post({"identidad": {"nombre": "Cambio autorizado"}}, version=1).status_code, 302)
+
     def test_guardado_obsoleto_no_sobrescribe(self):
         self.post({"identidad": {"nombre": "Primero"}})
         response = self.post({"identidad": {"nombre": "Obsoleto"}})
@@ -86,21 +103,24 @@ class IntegridadFichaTests(TestCase):
         curso = Curso.objects.create(nombre="Curso ficticio", creado_por=self.docente)
         self.codigo.curso = curso
         self.codigo.save()
-        self.assertNotIn(self.codigo, IngresoFichaForm(actor=self.alumno).fields["codigo_actividad"].queryset)
+        self.assertFalse(IngresoFichaForm({"codigo": "prueba"}, actor=self.alumno).is_valid())
         self.assertEqual(self.client.get(reverse("clinitensficha:caso", args=[self.ficha.pk])).status_code, 404)
         curso.estudiantes.add(self.alumno)
-        self.assertIn(self.codigo, IngresoFichaForm(actor=self.alumno).fields["codigo_actividad"].queryset)
+        form = IngresoFichaForm({"codigo": "prueba"}, actor=self.alumno)
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["codigo"], self.codigo)
         self.assertEqual(self.client.get(reverse("clinitensficha:caso", args=[self.ficha.pk])).status_code, 200)
 
-    def test_docente_del_codigo_es_obligatorio_y_super_sin_perfil_valido(self):
+    def test_docente_resuelto_desde_el_codigo_y_super_sin_perfil_valido(self):
         from .forms import IngresoFichaForm
         otro = usuario("otro_docente", "MANAGER")
-        form = IngresoFichaForm({"codigo_actividad": self.codigo.pk, "docente": otro.pk}, actor=self.alumno)
-        self.assertFalse(form.is_valid())
+        formulario = IngresoFichaForm({"codigo": self.codigo.codigo, "docente": otro.pk}, actor=self.alumno)
+        self.assertTrue(formulario.is_valid())
+        self.assertEqual(formulario.cleaned_data["codigo"].creado_por, self.docente)
         root = usuario("root", None, is_superuser=True)
         self.codigo.creado_por = root
         self.codigo.save()
-        form = IngresoFichaForm({"codigo_actividad": self.codigo.pk, "docente": root.pk}, actor=self.alumno)
+        form = IngresoFichaForm({"codigo": self.codigo.codigo}, actor=self.alumno)
         self.assertTrue(form.is_valid(), form.errors)
 
     def test_docente_no_crea_ficha_de_curso_sin_matricula(self):
@@ -108,13 +128,13 @@ class IntegridadFichaTests(TestCase):
 
         self.client.force_login(self.docente)
         ingreso = reverse("clinitensficha:ingreso")
-        datos = {"codigo_actividad": self.codigo.pk, "docente": self.docente.pk}
+        datos = {"codigo": self.codigo.codigo}
         self.codigo.curso = Curso.objects.create(nombre="Curso ficticio", creado_por=self.docente)
         self.codigo.save(update_fields=["curso"])
 
         response = self.client.post(ingreso, datos)
         self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.context["form"].errors["codigo_actividad"])
+        self.assertTrue(response.context["form"].errors["codigo"])
         self.assertFalse(FichaClinica.objects.filter(estudiante=self.docente).exists())
 
         self.codigo.curso = None

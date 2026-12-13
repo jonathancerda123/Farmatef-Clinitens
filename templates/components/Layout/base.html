@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
     <link rel="icon" href="{% if request.resolver_match.namespace == 'farmatef' or request.resolver_match.url_name == 'farmatef' %}{% static 'img/farmatef-mark.png' %}{% elif request.resolver_match.namespace == 'clinitensdocente' or request.resolver_match.namespace == 'clinitensficha' or request.resolver_match.namespace == 'clinitens_simulacion' or request.resolver_match.url_name == 'clinitens' %}{% static 'img/clinitens-mark.png' %}{% else %}{% static 'img/inacap-mark.svg' %}{% endif %}">
 
-    {% tailwind_css %}
+    {% tailwind_css "047" %}
     <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=042-2">
     <link rel="stylesheet" href="{% static 'css/mensajes.css' %}">
     {% block extra_css %} {% endblock extra_css %}
