@@ -24,3 +24,13 @@ La copia original de 8025 permite repetir el ensayo creando otra copia consisten
 ## Revisión manual de la pauta docente en la demo 8051
 
 Se preparó y publicó el caso ficticio **Prueba de pauta docente SIM** (`SIM-PAUTA-051`). En dos órdenes, el estudiante comprobó que la retroalimentación señala los exámenes faltantes y adicionales cuando difieren de la pauta, y que muestra **Coincide con la pauta** en **Selección de exámenes** y **Orden de los tubos** cuando selecciona **Panel de pauta A** y **Panel de pauta B**, con **Tubo SIM A** antes de **Tubo SIM B**. Ambas órdenes quedaron en el historial.
+
+## Activación local autorizada — 2026-12-15
+
+Valentina autorizó el push de su rama y la aplicación respaldada de la migración para revisar el prototipo. origin/valentina se actualizó de 21ed296 a f8ac2ef. La suite integrada ejecutó 157 pruebas Django, una omitida, y 17 JavaScript correctas. makemigrations --check --dry-run no detectó cambios.
+
+La migración CliniTensSimulacionApp.0008 se ensayó en una copia consistente y luego se aplicó a la base local con core.local_runtime. Respaldo privado mediante SQLite Backup API en .test-artifacts/activacion051/20261215T195311293232Z/db.sqlite3.before, 1105920 bytes, SHA-256 9eb64d143fd9887c071fcb8401500d41bbe59735118119842eb366b7e69ad5b3. quick_check, foreign_key_check y verificación del esquema correctos en ensayo y destino. Registro de la operación en respaldo.json, aplicada=true.
+
+El prototipo arranca en 127.0.0.1:8021 con core.local_runtime y la opción CLINITENS_TALLER_INVITADOS habilitada en el proceso local de revisión. HTTP 200 en acceso y entrada de talleres, check Django sin incidencias y ninguna migración pendiente. No se crearon casos, invitaciones o participantes durante esta activación.
+
+Recuperación. Antes de restaurar el respaldo, detener escritores y preservar/evaluar operaciones posteriores a la migración. Una restauración completa perdería esas operaciones si no se recuperan previamente. Se conservan respaldo, copia de ensayo y código para una recuperación coordinada.
