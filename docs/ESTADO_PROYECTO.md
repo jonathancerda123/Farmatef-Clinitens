@@ -1,5 +1,11 @@
 # Estado y punto de reanudación — CliniTENS
 
+## Ingreso con código de taller habilitado en Render — 035 / 2026-12-16
+
+Por solicitud explícita se corrigió la opción que estaba habilitada solo en el proceso local. core/render_demo_settings.py lee CLINITENS_TALLER_INVITADOS como booleano; se configuró 1 en el servicio Free y se desplegó 24b76df desde codex/pruebas-render. Live en 1m 22s. Login público muestra «Ingresar con código de taller» y el enlace abre el formulario de código/alias, revisado visualmente. Once regresiones Render y ocho de talleres/DAU correctas. Se confirmó que el código clínico de Jonathan f8ac2ef ya está incluido; main no se modificó.
+
+No se crearon casos, talleres ni participantes en la comprobación pública. Para probar un código válido hay que generar un taller desde un caso publicado de la nueva base. Conserva los límites Free y los pendientes de recorrido de negocio, capacidad y restauración. [Evidencia](../specs/035-demo-render-gratuita/validation.md).
+
 ## Administrador y limpieza de credenciales iniciales — 035 / 2026-12-16
 
 La usuaria ingresó username admin, su correo y contraseña directamente en Render. Cuenta creada y primer login confirmado. Después autorizó retirar DJANGO_SUPERUSER_USERNAME, DJANGO_SUPERUSER_EMAIL y DJANGO_SUPERUSER_PASSWORD: se eliminaron las tres, se verificaron las cinco claves de funcionamiento restantes y se guardó con Save and deploy. Despliegue dep-dchf0ruc6qcc738ffmmg Live en 42,6 s. La sesión persistió tras recarga; logout y nuevo login con admin/Superusuario también correctos, sin leer su contraseña. Cuenta y sesión conservadas en PostgreSQL.
