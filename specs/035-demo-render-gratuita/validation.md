@@ -1,0 +1,60 @@
+# Validación — 035
+
+## Reanudación — 2026-12-16
+
+- Preparación preservada en el worktree de codex/pruebas-render, antes en 5085059; actualización fast-forward autorizada por el comando hasta valentina 817a5f0. main permanece en 8d7f547 y carpeta principal en valentina con cambios del manual preservados. Sin commit/push.
+- Resguardadas las tres adiciones documentales propias de noviembre antes de retirar esas adiciones del worktree para permitir el avance. Respaldo en .test-artifacts/render035-docs-noviembre de la carpeta principal. No se descartó trabajo de la usuaria.
+- Entorno: `.test-artifacts/venv-demo/Scripts/python.exe`, Python 3.11.1/Django 5.2.18; dependencias adicionales en `.test-artifacts/render035-deps` mediante PYTHONPATH. No se instaló en este turno ni se modificó el entorno.
+- `python -m unittest discover -s deploy/render -p test_*.py -v`: diez correctas en 32,159 s. Incluye ausencia de apertura .env/SQLite en configuración Render, bootstrap idempotente, WSGI, collectstatic y CSS 200/medio anónimo protegido.
+- `manage.py check --settings=core.test_settings`: sin incidencias. `makemigrations --check --dry-run`: sin cambios.
+- Suite de seis apps con core.test_settings: 157 pruebas, 156 correctas y una omitida por PostgreSQL, 12,437 s. Solo SQLite en memoria.
+- Node 22.23.5 `--test` en mensajes, paciente-modal, sala-modelo, sala-isometrica y build: 17 correctas. `theme/static_src/build.cjs`: Tailwind 4.3.3 correcto. El build volvió a escribir artefactos de CSS/vendor en esta copia aislada; no forman parte de la preparación a publicar.
+- Documentación oficial Render Free/Django consultada otra vez: PostgreSQL Free conserva límite de 30 días; no se inicia el plazo hasta crear el recurso. Si se crea el 16/12 vencería aproximadamente el 15/01/2027, por confirmar en el panel.
+- Inventario de navegador integrado sin pestañas abiertas: no se comprobó sesión Render vigente en esta reanudación. La sesión comprobada el 24/11 es evidencia histórica.
+- No se leyó .env, contenido de db.sqlite3/media ni credenciales. Sin recursos externos creados. Linux/Gunicorn real, PostgreSQL, capacidad, HTTP público y exportación/restauración siguen pendientes. Los resultados históricos siguientes no sustituyen estas limitaciones.
+
+Fecha: 2026-11-24. HEAD inspeccionado: 5085059; árbol con cambios locales previos. Fase: preparación y comprobación inicial. Sin despliegue.
+
+## Evidencia ejecutada
+
+| Comando / revisión | Resultado | Límite |
+|---|---|---|
+| git status --short; git branch -vv | valentina actual, main local, modificaciones y archivos sin seguimiento preservados | Sin fetch; no confirma contenido remoto actual |
+| Test-Path .test-artifacts/dependencias-004/target/Scripts/python.exe | False | Target indicado en AGENTS no está disponible |
+| .venv/Scripts/python.exe --version; -m django --version | Python 3.11.1 / Django 5.2.18 | Se usa el intérprete disponible, coincidente con la evidencia reciente de 034; no verifica runtime Linux |
+| .venv/Scripts/python.exe manage.py check --settings=core.test_settings | Código 0; sin incidencias | Configuración ficticia; no comprueba producción |
+| .venv/Scripts/python.exe manage.py makemigrations --check --dry-run --settings=core.test_settings | Código 0; No changes detected | No se aplican migraciones a base habitual |
+| .venv/Scripts/python.exe manage.py test homeApp UsuarioApp CliniTensDocenteApp CliniTensFichaApp FarmaTEFApp CliniTensSimulacionApp --settings=core.test_settings | Código 0; 119 pruebas, 118 correctas y una omitida; 4,795 s | SQLite en memoria; una requiere PostgreSQL; no es prueba de carga |
+| Get-Command docker -ErrorAction SilentlyContinue | Sin comando disponible en PATH | No se ejecuta qa/postgres/compose.yaml |
+| Documentación oficial https://render.com/docs/free | Consultada: vencimiento 30 días, 1 GB, suspensión, cuotas, sin respaldos ni discos persistentes Free | Condiciones se deben reconfirmar en el panel al crear recursos |
+
+## Aceptación por requisito
+
+RF-035-01/02: planificación documentada; recursos, rama temporal y despliegue todavía no creados. RF-035-03/04/05/06/07: pendientes de validación en el destino; las pruebas locales solo establecen una línea de partida.
+
+En la revisión inicial no se modificó configuración. La preparación posterior de configuración y dependencias se detalla abajo. No se inspeccionaron .env, filas de db.sqlite3, credenciales ni contenido de media/. Sin gasto, commit/push ni publicación.
+
+## Preparación posterior tras inicio de sesión
+
+Panel Render autenticado verificado con navegador integrado; visible formulario New Web Service con Git Provider / Public Git Repository. No se conectó proveedor, concedieron permisos ni crearon recursos. La cuenta atrás PostgreSQL no ha empezado.
+
+`git worktree add -b codex/pruebas-render .test-artifacts/render035-worktree main` creó una copia aislada de 5085059 después de la aprobación del comando. El primer intento de escritura en .git fue denegado por sandbox; se repitió con autorización. La carpeta principal conserva valentina y los trabajos locales. Esta copia no incluye las áreas docentes ni la sala de farmacia locales sin publicar.
+
+| Comando / entorno | Resultado real | Límite |
+|---|---|---|
+| Consultas pip index a PyPI | WhiteNoise 6.12.0, Gunicorn 27.0.1 y psycopg 3.3.9 disponibles | Intento inicial sin red falló por DNS; repetido con autorización |
+| pip install --target .test-artifacts/render035-deps --no-deps de los cuatro paquetes y typing_extensions 4.15.0 | Instalación aislada correcta | No se altera .venv ni se valida instalación completa en Linux |
+| Python .venv, PYTHONPATH=render035-deps; unittest discover -s deploy/render -p test_*.py -v | Diez pruebas correctas en 12,918 s | Primera pasada detectó dependencia typing_extensions ausente; se agregó y repitió. Fixture de bootstrap solo SQLite en memoria |
+| Suite Django de seis apps en worktree con core.test_settings | 95 pruebas, 94 correctas y una omitida; 3,176 s | Cubre main 5085059; no las modificaciones locales de la carpeta principal ni PostgreSQL |
+| npm ci --prefix theme/static_src --no-audit --no-fund | 38 paquetes instalados en worktree | Node del equipo 20.15.0 produjo aviso de engines; no se usó para declarar válido el build |
+| npm exec --yes --package=node@22 -- node --version | v22.23.5 | Runtime temporal, sin cambiar Node instalado |
+| Node 22.23.5, theme/static_src/build.cjs | Tailwind 4.3.3, código 0 | Build Windows; los cuatro artefactos regenerados por esta prueba se restauraron solo en worktree con autorización |
+| Node 22.23.5 --test static/js/mensajes.test.cjs theme/static_src/build.test.cjs | Cuatro pruebas correctas | Sin UI nueva en este cambio |
+| Prueba WSGI con collectstatic y Client HTTPS | CSS 200; medio privado anónimo 302 a login; conexión DB prohibida por el test | No es HTTP público ni prueba de medios con todos los perfiles |
+| Checks de despliegue | Solo avisos deliberados security.W005/W021 por HSTS sin subdominios/preload | No es auditoría de producción |
+
+No se ejecutaron Gunicorn/Bash en Linux, conexión PostgreSQL, navegador de aplicación pública, carga, exportación/restauración ni entrega real de correo. El build no aplica migraciones; el arranque propuesto sí las aplica únicamente al destino PostgreSQL de demo.
+
+## Próximo paso
+
+Preparación local lista para revisión y autorización de commit/push de codex/pruebas-render. Después, comprobar build Linux y PostgreSQL en recursos Free; las exclusiones de correo y adjuntos temporales deben quedar visibles en la revisión. No se declara aceptación ni preparación para producción.

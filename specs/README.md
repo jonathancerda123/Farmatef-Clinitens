@@ -106,4 +106,6 @@ Los paquetes 026–028 se numeraron independientemente en las dos ramas. Se cons
 
 034 — [Áreas docentes](034-areas-docentes/spec.md). Farmacia, Enfermería y Ambos; edición administrativa, navegación y autorización en servidor. 17 regresiones nuevas correctas y revisión visual con datos ficticios. Migración de docentes anteriores a Ambos ensayada en memoria y aplicada a la base local con respaldo y autorización explícita; aceptación final pendiente.
 
+035 — [Demo gratuita en Render](035-demo-render-gratuita/spec.md). Reanudada el 16/12; preparación actualizada a 817a5f0 en codex/pruebas-render. Diez regresiones Render, 156 Django correctas/una omitida, 17 JS y build Node 22 correctos. Guía en deploy/render; publicación Git y recursos Free pendientes, sin gasto ni datos originales transferidos.
+
 036 — [Sala de farmacia y localización después de dispensar](036-sala-farmacia/spec.md). Reemplaza 033 con configuración docente y localizador estudiantil conectado al inventario. 128 Django (una omitida), nueve JS, build y navegador ficticio verificados. Migración 0011 aplicada a la base local con respaldo/autorización; configuración de sala y aceptación docente pendientes. 035-demo-render-gratuita conserva su identificador.

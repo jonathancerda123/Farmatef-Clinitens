@@ -1,5 +1,13 @@
 # Estado y punto de reanudación — CliniTENS
 
+## Preparación actualizada para Render — 035 / 2026-12-16
+
+Se retomó la demo gratuita y se actualizó codex/pruebas-render por fast-forward a valentina 817a5f0, que incluye main y los avances de Jonathan. La carpeta principal conserva valentina y los cambios locales del manual. Configuración y guía en core/render_demo_settings.py y deploy/render, aún sin commit/push. La guía exige Web Service y PostgreSQL Free, datos ficticios nuevos, secretos solo en el panel y actualizaciones manuales.
+
+Pruebas con venv-demo/Python 3.11.1/Django 5.2.18: diez regresiones Render correctas, check/cotejo sin incidencias, suite de seis apps con 156 correctas y una omitida por PostgreSQL, 17 JS y build Node 22.23.5 correctos. No se ha validado Linux/Gunicorn, PostgreSQL real, HTTP público ni recuperación. Correo desactivado y adjuntos temporales explícitos. [Evidencia y límites](../specs/035-demo-render-gratuita/validation.md).
+
+Próximo paso: autorización explícita de commit/push de la preparación en codex/pruebas-render, luego crear recursos Free y comprobarlos. No se crearon servicios ni base, no se inició el plazo de 30 días y no se abrió la base habitual ni .env/media. Confirmar acceso actual a Render: la sesión de noviembre es evidencia histórica.
+
 ## Taller clínico, pauta y acceso de Ficha — 051 / 2026-12-10
 
 Vista previa aislada en 8051. El docente genera y cierra invitaciones para un caso SIM; el alumno entra con alias y sin matrícula previa. Laboratorio compara exámenes y secuencia con la pauta después de emitir. En Ficha se escribe el código y la desactivación bloquea el caso y editor. Migración 0008 ensayada solo en copias ficticias y memoria. Próximo paso: revisión supervisada con Victoria. [Validación](../specs/051-taller-clinico-victoria/validation.md).
