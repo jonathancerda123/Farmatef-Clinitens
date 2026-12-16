@@ -1,5 +1,19 @@
 # Validación — 035
 
+## Publicación y recursos Free — 2026-12-16
+
+La usuaria autorizó expresamente commit/push y continuación del despliegue gratuito, con main intacta. Commit de preparación a7389be, publicado en origin/codex/pruebas-render. Incluye 16 archivos de preparación/documentación; los artefactos regenerados por pruebas no se incluyeron. main sigue en 8d7f547.
+
+Panel autenticado comprobado después del inicio de sesión de la usuaria. Se creó PostgreSQL 17 Free `clinitens-demo-db` en Oregon, ID `dpg-dchen2lg1s2s73deb0k0-a`, 1 GB, autoscaling desactivado; total mostrado $0/mes. Estado Available, PostgreSQL 17.12, vencimiento mostrado 15/01/2027. Al cambiar región el panel restableció inicialmente un plan de pago: se volvió a seleccionar Free y se verificó $0 antes de crear. No se agregó medio de pago.
+
+Web Service Free `clinitens-farmatef-demo`, ID `srv-dcheof9ksfps739ufeng`, misma región y rama codex/pruebas-render. Se comprobaron Free seleccionado, rama correcta, DATABASE_URL PostgreSQL y SECRET_KEY de longitud suficiente mediante booleanos sin mostrar sus valores. Conexión interna transferida solo entre controles Render, sin guardarla en archivos ni Git. Auto-Deploy Off; healthcheck /accounts/login/.
+
+Primer despliegue `dep-dcheofhksfps739ufisg` iniciado para a7389be a las 16:53:34 GMT-3; estado inicial Building. Luego Render mostró Deploy succeeded/Live, duración 1m 48s. La secuencia configurada de build y arranque terminó y la aplicación respondió; los logs de este panel permanecieron sin entradas visibles, por lo que no se transcriben ni se inventan versiones Linux exactas ni pasos individuales de migración. No se transfirió la base ni los medios locales.
+
+URL pública: https://clinitens-farmatef-demo.onrender.com/accounts/login/ . Navegador integrado mostró «Iniciar sesión | CliniTENS», formulario y estilos; captura visual revisada. Petición directa anónima a /farmatef/inventario/ redirigió a /accounts/login/?next=/farmatef/inventario/ . /media/archivo-inexistente.pdf también redirigió al login con next correspondiente. Esto comprueba protección anónima de esas dos rutas; no es una matriz autenticada ni prueba de descargas con archivos reales.
+
+Administrador todavía no activado. Próximo paso: ingresar personalmente una contraseña nueva en las variables iniciales de Render, desplegar esa configuración y comprobar login; retirar después las tres variables iniciales. Persistencia tras segundo arranque, pruebas por perfiles, dispensación, PDF/Excel, capacidad y restauración siguen pendientes. No se declara aceptación funcional completa ni producción.
+
 ## Reanudación — 2026-12-16
 
 - Preparación preservada en el worktree de codex/pruebas-render, antes en 5085059; actualización fast-forward autorizada por el comando hasta valentina 817a5f0. main permanece en 8d7f547 y carpeta principal en valentina con cambios del manual preservados. Sin commit/push.

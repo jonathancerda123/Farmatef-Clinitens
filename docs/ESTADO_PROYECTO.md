@@ -1,5 +1,11 @@
 # Estado y punto de reanudación — CliniTENS
 
+## Primera demo pública Free — 035 / 2026-12-16
+
+Con autorización explícita, preparación publicada en codex/pruebas-render (a7389be); main conserva 8d7f547. Render creó PostgreSQL 17.12 Free/1 GB y Web Service Free en Oregon, sin añadir medio de pago. Auto-Deploy Off. Base con vencimiento mostrado 15/01/2027. Primer despliegue exitoso (1m 48s) y pantalla de login pública/estilos revisados en https://clinitens-farmatef-demo.onrender.com/accounts/login/ . Inventario y medio inexistente consultados sin sesión redirigen a login.
+
+No se copiaron base/medios locales. Administrador aún pendiente de contraseña ingresada por la usuaria en Render; después comprobar acceso, retirar variables iniciales y validar persistencia/funciones autenticadas. Correo desactivado, medios efímeros; carga y restauración pendientes. No se declara aceptación completa ni producción. [Evidencia](../specs/035-demo-render-gratuita/validation.md).
+
 ## Preparación actualizada para Render — 035 / 2026-12-16
 
 Se retomó la demo gratuita y se actualizó codex/pruebas-render por fast-forward a valentina 817a5f0, que incluye main y los avances de Jonathan. La carpeta principal conserva valentina y los cambios locales del manual. Configuración y guía en core/render_demo_settings.py y deploy/render, aún sin commit/push. La guía exige Web Service y PostgreSQL Free, datos ficticios nuevos, secretos solo en el panel y actualizaciones manuales.

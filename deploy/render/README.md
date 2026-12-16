@@ -1,6 +1,8 @@
 # Demo temporal gratuita en Render
 
-Preparación local, todavía sin publicación. Solo datos ficticios. No usar core.test_settings, core.local_runtime ni SQLite para el servidor público.
+Demo publicada el 2026-12-16: https://clinitens-farmatef-demo.onrender.com/accounts/login/ . Primer deploy exitoso de a7389be, con PostgreSQL y Web Service Free. Activación del administrador y pruebas autenticadas pendientes. Solo datos ficticios; correo desactivado y adjuntos temporales. No usar core.test_settings, core.local_runtime ni SQLite para el servidor público.
+
+PostgreSQL 17.12 en Oregon, Free/1 GB, vencimiento mostrado 15/01/2027. Servicio web Python 3/Free, actualizaciones manuales, rama codex/pruebas-render; main sin cambios. Las cuentas y datos locales no se transfirieron. Los pasos siguientes documentan la configuración usada y las verificaciones pendientes.
 
 Revisado el 2026-12-16: la rama de prueba se actualizó a valentina 817a5f0, que ya reúne main y los cambios clínicos de Jonathan. Incluye la versión guardada de sala 2D/3D, movimientos, métricas y talleres. No incluye el manual 047 sin commit ni los datos de la base local.
 
