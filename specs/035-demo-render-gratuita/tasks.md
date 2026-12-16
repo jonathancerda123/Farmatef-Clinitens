@@ -11,6 +11,7 @@ Spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 - [ ] T-035-07 — Demo Free, HTTPS y administrador comprobados; cuenta y sesión persisten tras despliegue sin variables iniciales y nuevo login correcto. Vence PostgreSQL el 15/01/2027. Pendientes recorrido de negocio autenticado y persistencia de sus registros. RF-035-01/03/04/07.
 - [ ] T-035-08 — Medir carga acordada, ensayar recuperación y preparar contingencia local para la defensa probable del 21/12. RF-035-05/06.
 - [x] T-035-09 — Retirar exclusivamente las tres variables iniciales y comprobar acceso. RF-035-02/03/04. Cinco claves de funcionamiento conservadas; despliegue Live, sesión persistente y logout/login como admin correctos el 16/12. No se consultó su contraseña.
+- [ ] T-035-10 — Leer y habilitar la opción de talleres en Render; probar login y ruta de taller en ambos estados y revisar en el servicio público. RF-035-08. Autorizado expresamente el 16/12 tras diagnosticar la omisión de configuración; no cambia main ni las reglas clínicas.
 
 ## Autorización y reanudación
 

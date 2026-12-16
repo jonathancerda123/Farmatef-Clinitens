@@ -1,5 +1,19 @@
 # Validación — 035
 
+## Corrección de activación de talleres — 2026-12-16
+
+La usuaria pidió explícitamente hacer los cambios para habilitar en Render lo realizado por Jonathan. Se añadió env.bool("CLINITENS_TALLER_INVITADOS", default=False) solo a core/render_demo_settings.py. La regresión nueva importa esa configuración real y comprueba GET del login y la entrada al taller con opción ausente, false y 1, prohibiendo conexión de base. Desactivado: botón ausente y entrada 404; habilitado: botón visible y formulario 200.
+
+venv-demo/Python 3.11.1/Django 5.2.18, PYTHONPATH=render035-deps: unittest discover de deploy/render ejecutó once pruebas correctas en 20,043 s. TallerClinicoTests y DAUPresentationTests con core.test_settings: ocho pruebas correctas en 0,501 s, SQLite en memoria. git diff --check correcto con reconocimiento de CRLF. Sin cambios de dependencias, migraciones ni código de negocio; no se regeneró CSS para este ajuste. Publicación y validación pública de la nueva opción aún pendientes al registrar estas pruebas locales.
+
+## Diagnóstico de taller oculto y DAU parcial — 2026-12-16
+
+Por consulta de la usuaria, se comparó el origen del código servido (a7389be) con las ramas del equipo. `git ls-remote origin refs/heads/jonathan refs/heads/valentina refs/heads/codex/pruebas-render` confirmó f8ac2ef, 817a5f0 y abd23ab, respectivamente. El primer intento sin red falló por DNS y se repitió con autorización. `git merge-base origin/jonathan a7389be` devolvió f8ac2ef, igual al head de Jonathan; diff de CliniTensSimulacionApp, login, context processor y middleware sin diferencias. Por tanto el despliegue sí incluye esa integración clínica de Jonathan.
+
+El botón de login depende de `taller_invitados_habilitado`, derivado de `getattr(settings, "CLINITENS_TALLER_INVITADOS", False)`. La configuración pública no define esa opción: en local se había habilitado expresamente en el proceso de revisión (validación 051). Esa activación no se trasladó a Render. No basta agregar una variable de entorno sin leerla/asignarla en settings. No se cambió el acceso público ni la configuración del servicio durante este diagnóstico.
+
+El guardado y cierre DAU flexibles de RF-049-02 sí están en el código servido: signos opcionales, borrador parcial y finalización con algún dato de cierre, procedimiento o signos ya guardados; registro completamente vacío rechazado. Con venv-demo/Python 3.11.1 y core.test_settings se ejecutó `manage.py test CliniTensSimulacionApp.tests.DAUPresentationTests --settings=core.test_settings`: tres correctas, 0,195 s, SQLite en memoria. Cubren cierre con solo observaciones y con temperatura guardada, entre otros casos. No se reprodujo un fallo DAU en el servicio público ni se alteraron datos allí.
+
 ## Publicación y recursos Free — 2026-12-16
 
 ### Administrador y retirada de variables iniciales

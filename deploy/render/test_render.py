@@ -18,7 +18,7 @@ FICTITIOUS = {
 class RenderSettingsTests(unittest.TestCase):
     def child(self, script, changes=None):
         environment = dict(os.environ)
-        for key in (*FICTITIOUS, "DJANGO_SETTINGS_MODULE", "CLINITENS_TEST_DATABASE",
+        for key in (*FICTITIOUS, "DJANGO_SETTINGS_MODULE", "CLINITENS_TEST_DATABASE", "CLINITENS_TALLER_INVITADOS",
                     "DJANGO_SUPERUSER_USERNAME", "DJANGO_SUPERUSER_EMAIL", "DJANGO_SUPERUSER_PASSWORD"):
             environment.pop(key, None)
         environment.update(FICTITIOUS)
@@ -80,6 +80,34 @@ assert s.MIDDLEWARE[1] == "whitenoise.middleware.WhiteNoiseMiddleware"
         for host in (None, "*", "https://demo.onrender.com", "demo.onrender.com.evil.test"):
             with self.subTest(host=host):
                 self.assertNotEqual(self.settings_child({"RENDER_EXTERNAL_HOSTNAME": host}).returncode, 0)
+
+    def test_taller_flag_controls_public_login_and_entry_without_database(self):
+        for value, enabled in ((None, False), ("false", False), ("1", True)):
+            with self.subTest(flag=value):
+                result = self.child('''
+import os
+os.environ["DJANGO_SETTINGS_MODULE"] = "core.render_demo_settings"
+import django
+django.setup()
+from django.conf import settings
+from django.db.backends.base.base import BaseDatabaseWrapper
+from django.test import Client
+from django.urls import reverse
+def forbidden(*args, **kwargs):
+    raise AssertionError("No conectar PostgreSQL para comprobar la entrada pública")
+BaseDatabaseWrapper.connect = forbidden
+client = Client(HTTP_HOST="clinitens-qa-ficticio.onrender.com", HTTP_X_FORWARDED_PROTO="https")
+response = client.get("/accounts/login/")
+assert response.status_code == 200, response.status_code
+enabled = settings.CLINITENS_TALLER_INVITADOS
+assert enabled is EXPECTED
+assert ("Ingresar con código de taller" in response.content.decode()) is enabled
+response = client.get(reverse("clinitens_simulacion:taller_ingreso"))
+assert response.status_code == (200 if enabled else 404), response.status_code
+if enabled:
+    assert "Entrar al taller" in response.content.decode()
+'''.replace("EXPECTED", repr(enabled)), {"CLINITENS_TALLER_INVITADOS": value})
+                self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_wsgi_loads_without_database_connection(self):
         result = self.child('''

@@ -35,6 +35,7 @@ Variables del servicio:
 | Variable | Valor / origen |
 |---|---|
 | CLINITENS_RENDER_DEMO | 1 |
+| CLINITENS_TALLER_INVITADOS | 1 para mostrar y habilitar el ingreso con código de taller de 051; desactivado por defecto |
 | DJANGO_SETTINGS_MODULE | core.render_demo_settings |
 | SECRET_KEY | Generado aleatoriamente en Render, al menos 50 caracteres; nunca en Git ni capturas |
 | DATABASE_URL | Conexión interna de PostgreSQL ficticio; no compartir por chat |

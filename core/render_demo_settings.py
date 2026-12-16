@@ -71,6 +71,7 @@ WHITENOISE_AUTOREFRESH = False
 # No enviar recuperación ni credenciales a logs; SMTP Free no está disponible.
 EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
 ACCOUNT_EMAIL_VERIFICATION = "none"
+CLINITENS_TALLER_INVITADOS = env.bool("CLINITENS_TALLER_INVITADOS", default=False)
 NPM_BIN_PATH = "npm"
 CACHES = {"default": {
     "BACKEND": "django.core.cache.backends.locmem.LocMemCache",

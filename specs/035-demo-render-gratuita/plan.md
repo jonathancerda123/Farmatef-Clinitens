@@ -2,6 +2,8 @@
 
 ## Reanudación — 2026-12-16
 
+Corrección posterior autorizada: definir CLINITENS_TALLER_INVITADOS mediante env.bool en core/render_demo_settings.py, con default False. Añadir regresión que importe la configuración pública y consulte login/entrada de taller con la opción habilitada y deshabilitada, sin conectar ninguna base. Ejecutar también TallerClinicoTests y DAUPresentationTests existentes. Publicar la corrección solo en codex/pruebas-render, añadir CLINITENS_TALLER_INVITADOS=1 en el servicio Free y desplegar el commit nuevo. Comprobar enlace visible y formulario público sin generar participantes ni tocar la sesión admin de la usuaria.
+
 La solicitud de retomar el despliegue conserva presupuesto cero y datos ficticios. La preparación continúa sin commit en codex/pruebas-render, avanzada mediante fast-forward desde 5085059 hasta valentina 817a5f0, que ya incluye main 8d7f547 y la integración clínica de Jonathan del 15/12; no se modificaron las ramas principales ni los cambios locales del manual 047. Antes del avance se resguardaron las tres adiciones documentales propias de noviembre; la configuración nueva sin seguimiento se conservó. Se repitieron diez regresiones de Render, 157 Django (una omitida), 17 JS y build, con resultados correctos. La publicación Git sigue pendiente de autorización explícita; no se crearon recursos externos. Si se crea PostgreSQL el 16/12, sus 30 días alcanzarían aproximadamente hasta el 15/01/2027, según la hora exacta del proveedor.
 
 Spec: [spec.md](spec.md). Preparación/pruebas gratuitas autorizadas; sin publicación realizada.

@@ -25,6 +25,8 @@ Observado: Django 5.2.18, SQLite local, adjuntos privados y trabajo local pendie
 
 ## Requisitos y aceptación
 
+Ampliación autorizada el 2026-12-16: habilitar en Render el acceso por código de taller que ya implementó Jonathan. RF-035-08: la configuración de demo lee CLINITENS_TALLER_INVITADOS como booleano (desactivado por defecto); al habilitarlo, el login público muestra «Ingresar con código de taller» y su destino responde con formulario de código/alias. Se conservan límites, caducidad, cupos y permisos de 051. No requiere pull/merge en main, modelos nuevos ni migraciones. La autorización de publicación/despliegue en codex/pruebas-render y el presupuesto cero se conservan.
+
 | RF | Resultado verificable | Límite / caso negativo |
 |---|---|---|
 | RF-035-01 | Solo recursos Free; registrar fecha de creación y vencimiento exactos mostrados en el panel | Detener cualquier selección que implique costo; límites pueden suspender el servicio |
