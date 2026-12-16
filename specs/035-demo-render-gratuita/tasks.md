@@ -8,8 +8,9 @@ Spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 - [x] T-035-04 — Documentar las exclusiones del recorrido demostrable: adjuntos temporales y correo desactivado. RF-035-07. No resuelve adjuntos persistentes ni acredita aceptación de estas limitaciones.
 - [ ] T-035-05 — Ensayar PostgreSQL, migraciones, permisos, dispensación concurrente y exportación/restauración con datos ficticios. RF-035-03/04/05/06.
 - [x] T-035-06 — Confirmar acceso a la cuenta, revisar recursos Free y publicar archivos autorizados en codex/pruebas-render. RF-035-01/02. Commit a7389be publicado; no integración en main.
-- [ ] T-035-07 — Demo Free creada y HTTPS/login anónimo comprobados; vence PostgreSQL el 15/01/2027. Pendientes administrador, segundo arranque/persistencia y recorrido autenticado. RF-035-01/03/04/07.
+- [ ] T-035-07 — Demo Free, HTTPS y administrador comprobados; cuenta y sesión persisten tras despliegue sin variables iniciales y nuevo login correcto. Vence PostgreSQL el 15/01/2027. Pendientes recorrido de negocio autenticado y persistencia de sus registros. RF-035-01/03/04/07.
 - [ ] T-035-08 — Medir carga acordada, ensayar recuperación y preparar contingencia local para la defensa probable del 21/12. RF-035-05/06.
+- [x] T-035-09 — Retirar exclusivamente las tres variables iniciales y comprobar acceso. RF-035-02/03/04. Cinco claves de funcionamiento conservadas; despliegue Live, sesión persistente y logout/login como admin correctos el 16/12. No se consultó su contraseña.
 
 ## Autorización y reanudación
 
@@ -19,4 +20,4 @@ Autorización explícita posterior del 16/12: commit/push de la preparación a c
 
 El 2026-11-24 Valentina acepta empezar pruebas siempre que no haya gasto. Se consideran autorizadas la preparación y pruebas aisladas dentro de ese límite. Confirmó el inicio de sesión; panel Render autenticado comprobado y formulario New Web Service abierto, sin crear recursos. Rama temporal y worktree creados; no se hicieron commits/push. No solicitar contraseñas ni tokens por el chat; usar acceso interactivo si se necesita.
 
-Publicación y primer despliegue gratuitos realizados el 16/12: aplicación visible por HTTPS; detalles e identificadores en validation.md. Próximo paso: activar administrador mediante ingreso privado de contraseña en Render, comprobar login y persistencia tras despliegue, retirar variables iniciales y recorrer las funciones con datos ficticios. No integrar en main en este alcance.
+Publicación, despliegue gratuito, activación admin, retirada de variables iniciales y nuevo ingreso realizados el 16/12; detalles e identificadores en validation.md. Próximo paso: recorrer las funciones docentes/estudiantiles con datos ficticios y ensayar exportación/restauración antes de depender de la demo. No integrar en main en este alcance.

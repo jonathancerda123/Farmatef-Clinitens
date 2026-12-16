@@ -2,6 +2,16 @@
 
 ## Publicación y recursos Free — 2026-12-16
 
+### Administrador y retirada de variables iniciales
+
+La usuaria eligió username `admin` y su correo e ingresó su contraseña directamente en Render; no se solicitó ni copió esa contraseña. Despliegue de Environment updated `dep-dcheto2jnfac73d45rdg`, 17:04:48 GMT-3, exitoso en 32,9 s. En los logs se observaron `No migrations to apply`, confirmación de creación del administrador, Gunicorn 27.0.1 con worker sync y healthcheck de login 200. La usuaria confirmó el ingreso; navegador mostró Inicio autenticado y cargo Superusuario. No se reproduce su correo en la evidencia.
+
+Después la usuaria autorizó retirar las variables iniciales y comprobar el acceso. Se marcaron exclusivamente DJANGO_SUPERUSER_PASSWORD, DJANGO_SUPERUSER_EMAIL y DJANGO_SUPERUSER_USERNAME para eliminar. La captura del formulario mostró las tres filas tachadas; DATABASE_URL, SECRET_KEY y las otras variables de funcionamiento quedaron intactas. Se guardó con Save and deploy, creando `dep-dchf0ruc6qcc738ffmmg` a las 17:11:27 GMT-3. Render mostró Deploy succeeded | Live, duración 42,6 s. Se volvió a consultar la tabla guardada y quedaron solo CLINITENS_RENDER_DEMO, DATABASE_URL, DJANGO_SETTINGS_MODULE, NODE_VERSION y SECRET_KEY; no se leyeron sus valores.
+
+Tras el despliegue se recargó la página pública: conservó la sesión y mostró admin/Superusuario. Para verificar la contraseña además de la sesión, se abrió la confirmación de logout, se confirmó Cerrar sesión y apareció el login. Se rellenó el username admin; el formulario tenía la contraseña rellenada y se envió sin leer ni copiar su valor. El navegador volvió a Inicio autenticado con admin/Superusuario. Se confirma un ingreso nuevo después de retirar las variables, no solo la conservación de una cookie. La cuenta permanece en PostgreSQL con su contraseña. No se cambiaron main, planes ni datos de la instalación local.
+
+Esta prueba verifica persistencia de cuenta y sesión y autenticación después del reinicio. No demuestra por sí sola persistencia del inventario/fichas, capacidad de curso, todos los permisos, restauración o conservación de adjuntos. Esos límites de la demo Free permanecen.
+
 La usuaria autorizó expresamente commit/push y continuación del despliegue gratuito, con main intacta. Commit de preparación a7389be, publicado en origin/codex/pruebas-render. Incluye 16 archivos de preparación/documentación; los artefactos regenerados por pruebas no se incluyeron. main sigue en 8d7f547.
 
 Panel autenticado comprobado después del inicio de sesión de la usuaria. Se creó PostgreSQL 17 Free `clinitens-demo-db` en Oregon, ID `dpg-dchen2lg1s2s73deb0k0-a`, 1 GB, autoscaling desactivado; total mostrado $0/mes. Estado Available, PostgreSQL 17.12, vencimiento mostrado 15/01/2027. Al cambiar región el panel restableció inicialmente un plan de pago: se volvió a seleccionar Free y se verificó $0 antes de crear. No se agregó medio de pago.

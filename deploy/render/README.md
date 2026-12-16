@@ -1,6 +1,6 @@
 # Demo temporal gratuita en Render
 
-Demo publicada el 2026-12-16: https://clinitens-farmatef-demo.onrender.com/accounts/login/ . Primer deploy exitoso de a7389be, con PostgreSQL y Web Service Free. Activación del administrador y pruebas autenticadas pendientes. Solo datos ficticios; correo desactivado y adjuntos temporales. No usar core.test_settings, core.local_runtime ni SQLite para el servidor público.
+Demo publicada el 2026-12-16: https://clinitens-farmatef-demo.onrender.com/accounts/login/ . Primer deploy exitoso de a7389be, con PostgreSQL y Web Service Free. Administrador `admin` activado; tres variables iniciales retiradas y nuevo ingreso comprobado después del despliegue. Contraseña ingresada por la usuaria directamente, no incluida en código ni documentación. Pruebas autenticadas de negocio pendientes. Solo datos ficticios; correo desactivado y adjuntos temporales. No usar core.test_settings, core.local_runtime ni SQLite para el servidor público.
 
 PostgreSQL 17.12 en Oregon, Free/1 GB, vencimiento mostrado 15/01/2027. Servicio web Python 3/Free, actualizaciones manuales, rama codex/pruebas-render; main sin cambios. Las cuentas y datos locales no se transfirieron. Los pasos siguientes documentan la configuración usada y las verificaciones pendientes.
 
@@ -43,6 +43,8 @@ Variables del servicio:
 | DJANGO_SUPERUSER_USERNAME / EMAIL / PASSWORD | Alta opcional inicial; ingresar personalmente en Render; retirar las tres tras comprobar acceso |
 
 La cuenta inicial solo se crea si el nombre no existe; no restablece cuentas. No hay una contraseña predefinida en el código. No usar credenciales de la instalación local. El administrador puede crear docentes y alumnos ficticios desde la aplicación.
+
+En la demo publicada ya se retiraron DJANGO_SUPERUSER_USERNAME, DJANGO_SUPERUSER_EMAIL y DJANGO_SUPERUSER_PASSWORD. El administrador permanece en PostgreSQL: no volver a agregar esas variables para entrar. Se verificaron cierre de sesión y nuevo ingreso el 16/12 tras un despliegue sin ellas.
 
 ## Límites explícitos de esta primera demo
 

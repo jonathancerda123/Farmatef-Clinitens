@@ -1,5 +1,11 @@
 # Estado y punto de reanudación — CliniTENS
 
+## Administrador y limpieza de credenciales iniciales — 035 / 2026-12-16
+
+La usuaria ingresó username admin, su correo y contraseña directamente en Render. Cuenta creada y primer login confirmado. Después autorizó retirar DJANGO_SUPERUSER_USERNAME, DJANGO_SUPERUSER_EMAIL y DJANGO_SUPERUSER_PASSWORD: se eliminaron las tres, se verificaron las cinco claves de funcionamiento restantes y se guardó con Save and deploy. Despliegue dep-dchf0ruc6qcc738ffmmg Live en 42,6 s. La sesión persistió tras recarga; logout y nuevo login con admin/Superusuario también correctos, sin leer su contraseña. Cuenta y sesión conservadas en PostgreSQL.
+
+Main sigue en 8d7f547 y la publicación se limita a codex/pruebas-render, con recursos Free. Próximo paso: recorrido docente/estudiante, persistencia de registros de negocio y restauración con datos ficticios. Correo desactivado y adjuntos efímeros continúan como límites; no se declara aceptación completa. [Evidencia](../specs/035-demo-render-gratuita/validation.md).
+
 ## Primera demo pública Free — 035 / 2026-12-16
 
 Con autorización explícita, preparación publicada en codex/pruebas-render (a7389be); main conserva 8d7f547. Render creó PostgreSQL 17.12 Free/1 GB y Web Service Free en Oregon, sin añadir medio de pago. Auto-Deploy Off. Base con vencimiento mostrado 15/01/2027. Primer despliegue exitoso (1m 48s) y pantalla de login pública/estilos revisados en https://clinitens-farmatef-demo.onrender.com/accounts/login/ . Inventario y medio inexistente consultados sin sesión redirigen a login.
