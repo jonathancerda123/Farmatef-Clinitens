@@ -13,7 +13,7 @@ Spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 - [x] T-035-09 — Retirar exclusivamente las tres variables iniciales y comprobar acceso. RF-035-02/03/04. Cinco claves de funcionamiento conservadas; despliegue Live, sesión persistente y logout/login como admin correctos el 16/12. No se consultó su contraseña.
 - [x] T-035-10 — Leer y habilitar la opción de talleres en Render; probar login y ruta de taller en ambos estados y revisar en el servicio público. RF-035-08. Commit 24b76df desplegado Live el 16/12 con CLINITENS_TALLER_INVITADOS=1; once regresiones Render y ocho de talleres/DAU correctas. Enlace visible y navegación al formulario público comprobados. Sin cambios en main ni reglas clínicas.
 T-035-11 — **Cancelada por la usuaria el 16/12**. No se creó servicio nuevo ni se suspendió el anterior. Conservar el enlace con -demo; no retomar el cambio de URL salvo nueva solicitud.
-- [ ] T-035-12 — Integrar y desplegar los cambios nuevos de valentina 2766cfc en el servicio existente; suite, build y verificación de login/taller/recursos de sala. Autorizado el 17/12; sin cambios en main, datos locales ni planes Free.
+- [x] T-035-12 — Integrar y desplegar los cambios nuevos de valentina 2766cfc en el servicio existente; suite, build y verificación de login/taller/recursos de sala. Autorizado y completado el 17/12: e976863 Live en 1m 37s; login/taller y cuatro recursos estáticos 200 con contenido cotejado. Sin cambios en main, datos locales ni planes Free. Recorrido funcional docente público pendiente de aceptación.
 
 ## Autorización y reanudación
 

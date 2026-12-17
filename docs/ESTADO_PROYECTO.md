@@ -4,7 +4,7 @@
 
 Por solicitud de la usuaria se integraron en codex/pruebas-render fa56db6 y 2766cfc de valentina (052): ubicación desde el inventario y giro/inclinación/arrastre del plano 3D. Merge sin conflictos y sin migraciones nuevas. Conservadas configuración de Render y activación de talleres. Main partió en 2766cfc y no se modificó; trabajo local del manual preservado.
 
-Check/cotejo correctos; 157 pruebas Django correctas y una omitida, once de Render, 17 JS y build Node 22.23.5 correctos. Pendientes publicación y verificación del despliegue en el servicio Free existente. La solicitud de retirar -demo fue cancelada: no se creó otro servicio ni se suspenderá el actual. [Evidencia](../specs/035-demo-render-gratuita/validation.md).
+Check/cotejo correctos; 157 pruebas Django correctas y una omitida, once de Render, 17 JS y build Node 22.23.5 correctos. Publicado e976863 en la rama Render y desplegado en el servicio Free existente: Live en 1m 37s, dep-dchujfhksfps73ahv1pg. Login/taller públicos disponibles y cuatro recursos de sala/inventario 200 con SHA-256 cotejado. Próximo paso: aceptación del inventario/localizador/arrastre con cuenta docente; no se realizó ese recorrido autenticado en público. La solicitud de retirar -demo fue cancelada: no se creó otro servicio ni se suspenderá el actual. [Evidencia](../specs/035-demo-render-gratuita/validation.md).
 
 ## Ingreso con código de taller habilitado en Render — 035 / 2026-12-16
 
