@@ -71,3 +71,6 @@ Agregar script operativo explícito, sin endpoint ni ejecución automática norm
 
 ## Reubicación autorizada entre cuatro estantes
 Solicitud explícita: distribuir las 363 presentaciones APS alfabéticamente entre E1–E4 (91/91/91/90). Script operativo aditivo solo actualiza ubicaciones mediante servicio/CAS en transacción, conserva candado, geometría, lotes y precios. Vista previa por defecto; ensayo aislado y ejecución única con Start Command temporal, restauración y comprobación UI. Reintento idempotente. Ante fallo revierte transacción; guardar ubicación anterior en resumen privado para recuperación.
+
+## Cargos iniciales autorizados
+Solicitud explícita: cargar Alumno/RESTRICTED, Docente/MANAGER y Administrador/ADMIN solo en catálogo Position de Render. No asignar cargos a cuentas, no crear superusuarios ni modificar inventario. Script transaccional e idempotente; aborta ante nombres/códigos incompatibles. Ensayo aislado antes de aplicar mediante Start Command temporal; restaurar arranque normal y verificar formulario sin crear cuentas.
