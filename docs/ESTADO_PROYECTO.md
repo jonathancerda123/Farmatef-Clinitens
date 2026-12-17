@@ -1,5 +1,9 @@
 # Estado y punto de reanudación — CliniTENS
 
+## Arsenal APS cargado en Render — 035 / 2026-12-17
+
+Solicitud explícita completada solo para admin de la demo: 363 presentaciones del PDF cotejado, precios/lotes/44184 unidades y ubicaciones ficticios, orden alfabético en 35 compartimentos del estante existente. Registro previo y geometría conservados. Carga atómica y ensayo de rollback/reintento correctos. 35264a2 desplegado Live; Start Command temporal retirado y segundo despliegue con arranque normal Live. Navegador confirmó 363 lotes/ubicaciones y persistencia tras segundo despliegue; localizador Zopiclona revisado visualmente. Sin cambios en main/esquema/plan Free. [Validación](../specs/035-demo-render-gratuita/validation.md). Próximo: revisión humana del catálogo y distribución; no prueba de capacidad concurrente.
+
 ## Actualización de Render desde valentina — 035 / 2026-12-17
 
 Por solicitud de la usuaria se integraron en codex/pruebas-render fa56db6 y 2766cfc de valentina (052): ubicación desde el inventario y giro/inclinación/arrastre del plano 3D. Merge sin conflictos y sin migraciones nuevas. Conservadas configuración de Render y activación de talleres. Main partió en 2766cfc y no se modificó; trabajo local del manual preservado.

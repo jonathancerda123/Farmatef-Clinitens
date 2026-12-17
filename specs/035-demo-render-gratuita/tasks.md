@@ -25,4 +25,4 @@ El 2026-11-24 Valentina acepta empezar pruebas siempre que no haya gasto. Se con
 
 Publicación, despliegue gratuito, activación admin, retirada de variables iniciales y nuevo ingreso realizados el 16/12; detalles e identificadores en validation.md. Próximo paso: recorrer las funciones docentes/estudiantiles con datos ficticios y ensayar exportación/restauración antes de depender de la demo. No integrar en main en este alcance.
 
-- [ ] T-035-13 — Cotejar PDF, preparar/ensayar carga APS aditiva e idempotente, aplicar solo a admin Render y revisar inventario/localizador; restaurar Start Command. RF-035-09.
+- [x] T-035-13 — Cotejar PDF, preparar/ensayar carga APS aditiva e idempotente, aplicar solo a admin Render y revisar inventario/localizador; restaurar Start Command. RF-035-09.
