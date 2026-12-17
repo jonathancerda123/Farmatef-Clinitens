@@ -74,3 +74,6 @@ Solicitud explícita: distribuir las 363 presentaciones APS alfabéticamente ent
 
 ## Cargos iniciales autorizados
 Solicitud explícita: cargar Alumno/RESTRICTED, Docente/MANAGER y Administrador/ADMIN solo en catálogo Position de Render. No asignar cargos a cuentas, no crear superusuarios ni modificar inventario. Script transaccional e idempotente; aborta ante nombres/códigos incompatibles. Ensayo aislado antes de aplicar mediante Start Command temporal; restaurar arranque normal y verificar formulario sin crear cuentas.
+
+## Integración 70f561b autorizada en main y Render
+Solicitud explícita de integrar y publicar ambas ramas. Fast-forward de main a valentina 70f561b; Render conserva sus scripts. Migraciones 0014/0015/0016 aditivas revisadas. Antes de migrate, copia transaccional PostgreSQL de tablas FarmaTEF en esquema privado backup_035_70f561b, verificando conteos, sin exportar credenciales/cuentas. No equivale respaldo completo ni recuperación probada: conserva filas preexistentes para revisión selectiva, sin restaurar sobre escrituras posteriores. Ensayo de migraciones/suite en memoria; arranque temporal copia+start.sh, restaurar comando normal; verificar rutas públicas y estado Live.
