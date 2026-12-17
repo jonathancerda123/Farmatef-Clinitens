@@ -1,5 +1,11 @@
 # Estado y punto de reanudación — CliniTENS
 
+## Actualización de Render desde valentina — 035 / 2026-12-17
+
+Por solicitud de la usuaria se integraron en codex/pruebas-render fa56db6 y 2766cfc de valentina (052): ubicación desde el inventario y giro/inclinación/arrastre del plano 3D. Merge sin conflictos y sin migraciones nuevas. Conservadas configuración de Render y activación de talleres. Main partió en 2766cfc y no se modificó; trabajo local del manual preservado.
+
+Check/cotejo correctos; 157 pruebas Django correctas y una omitida, once de Render, 17 JS y build Node 22.23.5 correctos. Pendientes publicación y verificación del despliegue en el servicio Free existente. La solicitud de retirar -demo fue cancelada: no se creó otro servicio ni se suspenderá el actual. [Evidencia](../specs/035-demo-render-gratuita/validation.md).
+
 ## Ingreso con código de taller habilitado en Render — 035 / 2026-12-16
 
 Por solicitud explícita se corrigió la opción que estaba habilitada solo en el proceso local. core/render_demo_settings.py lee CLINITENS_TALLER_INVITADOS como booleano; se configuró 1 en el servicio Free y se desplegó 24b76df desde codex/pruebas-render. Live en 1m 22s. Login público muestra «Ingresar con código de taller» y el enlace abre el formulario de código/alias, revisado visualmente. Once regresiones Render y ocho de talleres/DAU correctas. Se confirmó que el código clínico de Jonathan f8ac2ef ya está incluido; main no se modificó.

@@ -1,4 +1,4 @@
-import {boxCorners, fitProjection, iso, pathOf} from '../vendor/anatomy/iso-kit.js';
+import {boxCorners, depthOf, fitProjection, iso, pathOf} from '../vendor/anatomy/iso-kit.js';
 import {escapeHTML, huella} from './sala-modelo.js';
 
 // Coordenadas locales del mueble. La planta y la perspectiva giran sobre el mismo centro.
@@ -28,8 +28,7 @@ function drawFurniture(m, projection, selected) {
   }
   const parts = [];
   function part(x,y,svg) {
-    const [a,b] = puntoSala(m,x,y,0);
-    parts.push({depth:a+b, svg});
+    parts.push({depth:depthOf(puntoSala(m,x,y,0), projection), svg});
   }
   if (m.tipo === 'entrance') {
     part(w/2,d/2,block(0,0,0,w,d,1,'entry'));
@@ -76,23 +75,24 @@ function drawFurniture(m, projection, selected) {
     + parts.sort((a,b)=>a.depth-b.depth).map(p=>p.svg).join('') + '</a>';
 }
 
-export function planoIsometrico(sala, selected) {
+export function planoIsometrico(sala, selected, {azimuth=45, elevation=34}={}) {
   const {ancho_cm:w, largo_cm:d, muebles} = sala;
   const bounds = boxCorners({x:0,y:0,w,d},-8,0);
   const objects = muebles.map(m => {
     const [width,depth] = huella(m);
     const height = m.tipo==='entrance'?1:m.alto_cm+(m.tipo==='counter'?40:0);
     bounds.push(...boxCorners({x:m.x_cm,y:m.y_cm,w:width,d:depth},0,Math.max(height,m.tipo==='studentTable'?73:0)));
-    return {m, depth:m.x_cm+m.y_cm+(width+depth)/2};
+    return {m, center:[m.x_cm+width/2,m.y_cm+depth/2,0]};
   });
-  const projection = fitProjection(bounds,800,560,{pad:22,azimuth:45,elevation:34});
+  const projection = fitProjection(bounds,800,560,{pad:22,azimuth,elevation:Math.max(15,Math.min(75,elevation))});
   const project = (x,y,z=0) => iso([x,y,z],projection);
   const floor = [[0,0],[w,0],[w,d],[0,d]].map(([x,y])=>project(x,y));
-  const edge = [floor[1],floor[2],floor[3],project(0,d,-8),project(w,d,-8),project(w,0,-8)];
+  const edge = [[0,0],[w,0],[w,d],[0,d]].map(([x,y])=>project(x,y,-8));
   let grid = '';
   for (let x=100;x<w;x+=100) grid += pathOf([project(x,0),project(x,d)]);
   for (let y=100;y<d;y+=100) grid += pathOf([project(0,y),project(w,y)]);
-  const scene = objects.sort((a,b)=>a.depth-b.depth).map(({m})=>drawFurniture(m,projection,selected)).join('');
+  const scene = objects.sort((a,b)=>depthOf(a.center,projection)-depthOf(b.center,projection))
+    .map(({m})=>drawFurniture(m,projection,selected)).join('');
   return '<svg class="sala-iso" viewBox="0 0 800 560" role="group" aria-label="Sala de farmacia en 3D">'
     + '<path class="iso-base" d="'+pathOf(edge,true)+'"/><path class="iso-floor" d="'+pathOf(floor,true)+'"/>'
     + '<path class="iso-tile" d="'+grid+'"/>'+scene+'</svg>';

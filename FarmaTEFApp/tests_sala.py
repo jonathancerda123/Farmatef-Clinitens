@@ -51,6 +51,27 @@ class SalaTests(TestCase):
         sala = guardar_sala(self.docente, self.docente, json.dumps(plano()), 0)
         return sala, sala.muebles.get()
 
+    def test_ubicacion_inventario_abre_sala_contextual_autorizada(self):
+        sala, mueble = self.crear()
+        asignar_ubicacion(self.docente, self.docente, self.med.pk, mueble.pk, "F2-4", sala.version)
+        self.client.force_login(self.docente)
+        inventario = self.client.get(reverse("farmatef:inventario"))
+        self.assertContains(inventario, "Ubicación")
+        self.assertContains(inventario, "Ubicación pendiente")
+        self.assertContains(inventario, 'target="_blank"')
+        self.assertContains(inventario, "Estante 1")
+        pagina = self.client.get(self.gestion, {"docente": self.docente.pk, "medicamento": self.med.pk})
+        self.assertEqual(pagina.context["datos_sala"]["localizar"], self.med.pk)
+        self.assertContains(pagina, 'id="sala-ubicacion"', count=1)
+        self.assertContains(pagina, 'id="sala-stock"', count=1)
+        producto = next(p for p in pagina.context["datos_sala"]["productos"] if p["id"] == self.med.pk)
+        self.assertEqual(producto["compartimento"], "F2-4")
+        self.assertEqual(self.client.get(self.gestion, {"medicamento": self.privado.pk}).status_code, 404)
+        self.client.force_login(self.otro)
+        self.assertEqual(self.client.get(self.gestion, {"docente": self.docente.pk, "medicamento": self.med.pk}).status_code, 403)
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(self.gestion, {"docente": self.docente.pk, "medicamento": self.med.pk}).status_code, 200)
+
     def guardar_actual(self, sala, datos, version=None):
         return guardar_sala(self.docente, self.docente, json.dumps(datos), sala.version if version is None else version)
 

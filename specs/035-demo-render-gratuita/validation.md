@@ -1,5 +1,15 @@
 # Validación — 035
 
+## Integración de valentina — 2026-12-17
+
+La usuaria solicitó incluir en Render los nuevos cambios de valentina. git fetch origin valentina confirmó 2766cfc, con fa56db6: localizador del inventario y giro/inclinación del plano 3D, incluido arrastre con mouse (052). Se integró origin/valentina mediante merge --no-commit --no-ff en codex/pruebas-render, sin conflictos. Catorce archivos de la funcionalidad, 145 líneas agregadas/16 retiradas. Sin cambios de modelos, migraciones o dependencias. Configuración Render, activación de talleres y scripts conservados.
+
+Antes de integrar se registró en 9c7bf72 la cancelación explícita del cambio de URL y el plan de actualización. Solo se restauraron cuatro artefactos generados por nuestras pruebas en este worktree; los cambios locales del manual en la carpeta principal permanecieron intactos. No crear otro servicio ni suspender el actual.
+
+Entorno venv-demo Python 3.11.1/Django 5.2.18, core.test_settings: check sin incidencias, makemigrations --check --dry-run sin cambios; 158 pruebas Django, 157 correctas y una omitida por PostgreSQL, 9,114 s. Regresiones deploy/render con PYTHONPATH=render035-deps: once correctas en 41,293 s. Node 22.23.5: 17 pruebas de mensajes, modal, modelos/sala isométrica y build correctas; build Tailwind 4.3.3 correcto. Bases de las pruebas en memoria/medios temporales. No se leyeron .env, db.sqlite3 ni medios habituales. Pendiente registrar commit integrado, despliegue y verificación pública de los recursos nuevos.
+
+Main se encontró en 2766cfc antes de empezar; esta actualización no lo modifica. Se preserva la URL con -demo, servicio srv-dcheof9ksfps739ufeng y presupuesto cero. Las pruebas SQLite no acreditan carga ni concurrencia PostgreSQL, y no sustituyen el recorrido docente de aceptación.
+
 ## Corrección de activación de talleres — 2026-12-16
 
 La usuaria pidió explícitamente hacer los cambios para habilitar en Render lo realizado por Jonathan. Se añadió env.bool("CLINITENS_TALLER_INVITADOS", default=False) solo a core/render_demo_settings.py. La regresión nueva importa esa configuración real y comprueba GET del login y la entrada al taller con opción ausente, false y 1, prohibiendo conexión de base. Desactivado: botón ausente y entrada 404; habilitado: botón visible y formulario 200.

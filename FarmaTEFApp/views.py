@@ -24,6 +24,7 @@ from .forms import (
     RecetaLineaFormSet,
     RespuestaRecetaForm,
 )
+from .geometria_sala import compartimentos, nombre_compartimento
 from .inventario import TIPOS_ALERTA, filtrar_inventario, inventario_visible
 from .models import Dispensacion, DispensacionLote, LoteInventario, Medicamento, Receta, RecetaLinea, RespuestaReceta
 from .services import eliminar_receta, entregar_receta, lotes_de_practica, responder_receta
@@ -96,13 +97,19 @@ class InventarioView(PermitsPositionMixin, TemplateView):
         if clasificacion:
             medicamentos = medicamentos.filter(clasificacion="" if clasificacion == "__sin_clasificar__" else clasificacion)
         context.update(
-            medicamentos=list(filtrar_inventario(medicamentos.prefetch_related("lotes"), busqueda, alerta)),
+            medicamentos=list(filtrar_inventario(medicamentos.select_related("ubicacion_farmacia__mueble__sala").prefetch_related("lotes"), busqueda, alerta)),
             busqueda=busqueda,
             clasificacion=clasificacion,
             clasificaciones=clasificaciones,
             alerta=alerta if alerta in TIPOS_ALERTA else "",
             titulo_alerta=TIPOS_ALERTA.get(alerta, ("", None))[0],
         )
+        for medicamento in context["medicamentos"]:
+            ubicacion = getattr(medicamento, "ubicacion_farmacia", None)
+            medicamento.ubicacion_texto = ""
+            if (ubicacion and ubicacion.mueble.sala.propietario_id == medicamento.creado_por_id
+                    and ubicacion.compartimento in compartimentos(ubicacion.mueble)):
+                medicamento.ubicacion_texto = f"{ubicacion.mueble.nombre} · {nombre_compartimento(ubicacion.compartimento)}"
         return context
 
     def post(self, request, *args, **kwargs):

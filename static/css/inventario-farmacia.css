@@ -7,3 +7,5 @@
 .inventario-acciones nav a:hover{background:rgb(var(--color-primary-soft));border-color:rgb(var(--color-border));color:rgb(var(--color-primary))}
 .inventario-acciones a:focus-visible,.inventario-regreso:focus-visible{outline:2px solid rgb(var(--color-primary));outline-offset:3px}
 @media(max-width:640px){.inventario-acciones{align-items:stretch;gap:.75rem}.inventario-acciones>.btn-primary,.inventario-acciones nav{width:100%}.inventario-acciones nav{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem}.inventario-acciones nav a{justify-content:flex-start;border-color:rgb(var(--color-border))}}
+
+.inventario-ubicacion{color:rgb(var(--color-primary));font-weight:600;text-decoration:underline;text-underline-offset:3px}.inventario-ubicacion:focus-visible{outline:2px solid rgb(var(--color-primary));outline-offset:3px}
