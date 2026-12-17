@@ -35,3 +35,6 @@
 .sala-iso .iso-drawer{fill:#e4ecee}.sala-iso .iso-grip{fill:#718791}
 .sala-iso a[aria-current="true"]{--lid:#89d9c2;--front:#8ac9bb;--side:#61af9e}
 .sala-iso a[aria-current="true"] path,.sala-iso a:focus-visible path{stroke:#006c58;stroke-width:1.15}
+
+.sala-camera{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.5rem 1rem;margin-bottom:.75rem}
+.sala-camera input[type=range]{width:100%;accent-color:rgb(var(--color-primary));min-height:32px}

@@ -45,6 +45,9 @@ class ConfigurarSalaView(PermitsPositionMixin, View):
     def contexto(self, request, propietario):
         propietarios = get_user_model().objects.filter(pk__in=Medicamento.objects.values("creado_por_id")).order_by("username") if es_administrador(request.user) else []
         datos = datos_sala(propietario, docente=True)
+        if "medicamento" in request.GET:
+            producto = seleccionar(Medicamento.objects.filter(creado_por=propietario), request.GET["medicamento"])
+            datos["localizar"] = producto.pk
         return {"datos_sala": datos, "productos_sala": datos["productos"], "propietario": propietario,
                 "propietarios": propietarios, "gestion_sala": True}
 

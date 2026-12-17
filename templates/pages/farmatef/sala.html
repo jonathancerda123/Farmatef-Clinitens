@@ -2,8 +2,8 @@
 {% load static %}
 {% block head_title %}Sala de farmacia | FarmaTEF{% endblock %}
 {% block page_title %}Sala de farmacia{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/sala-farmacia.css' %}?v=040-2">{% endblock %}
-{% block javascript %}<script type="module" src="{% static 'js/sala-farmacia.js' %}?v=040-2"></script>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/sala-farmacia.css' %}?v=052-2">{% endblock %}
+{% block javascript %}<script type="module" src="{% static 'js/sala-farmacia.js' %}?v=052-2"></script>{% endblock %}
 {% block content_main %}
 <div id="sala-farmacia"{% if gestion_sala %} data-gestion="true"{% endif %} data-bloqueado="{{ datos_sala.plano_bloqueado|yesno:'true,false' }}">
  <div class="sala-toolbar"><a class="btn-primary" href="{% if volver %}{{ volver }}{% else %}{% url 'farmatef' %}{% endif %}">{% if dispensacion %}Volver al resultado{% elif gestion_sala %}Volver a FarmaTEF{% else %}Volver a mis recetas{% endif %}</a>{% if gestion_sala %}<a class="btn-secondary" href="{% url 'farmatef:inventario' %}">Inventario</a>{% endif %}</div>
@@ -22,6 +22,7 @@
  {% else %}<p class="section-description">Aún no tienes cursos asignados para consultar una sala de farmacia.</p>{% endif %}
  {% if error_sala %}<p class="error-summary" role="alert">{{ error_sala }}</p>{% endif %}
  {% if gestion_sala %}<form method="post" action="?docente={{ propietario.pk }}" class="sala-toolbar">{% csrf_token %}<input type="hidden" name="accion" value="candado"><input type="hidden" name="version" value="{{ datos_sala.version }}"><button class="btn-secondary" type="submit" aria-pressed="{{ datos_sala.plano_bloqueado|yesno:'true,false' }}">{% if datos_sala.plano_bloqueado %}🔒 Desbloquear plano{% else %}🔓 Bloquear plano{% endif %}</button><span>{% if datos_sala.plano_bloqueado %}Plano bloqueado. Selecciona un mueble para consultar su contenido.{% else %}Plano editable. Guarda la distribución antes de bloquear.{% endif %}</span></form>{% endif %}
+ {% if gestion_sala and datos_sala.localizar %}<p id="sala-ubicacion" class="sala-location" aria-live="polite"></p><p id="sala-stock" class="sala-muted"></p>{% endif %}
  <p id="sala-status" class="sala-status" role="status"></p>
  {% if not gestion_sala %}<aside class="sala-panel sala-consulta">
    <h2>{% if dispensacion %}Medicamentos entregados{% else %}Consultar medicamento{% endif %}</h2><label for="sala-buscar-producto">Medicamento<select id="sala-buscar-producto"></select></label><p id="sala-ubicacion" class="sala-location" aria-live="polite"></p><p id="sala-stock" class="sala-muted"></p>
@@ -29,6 +30,10 @@
    </aside>{% endif %}
  <div class="sala-layout">
   <section class="sala-mapa" aria-labelledby="sala-plano-titulo"><h2 id="sala-plano-titulo">Plano de la sala</h2>
+   <div id="sala-camara" class="sala-camera" hidden>
+     <label>Giro horizontal <input type="range" name="azimuth" min="0" max="360" value="45"></label>
+     <label>Inclinación vertical <input type="range" name="elevation" min="15" max="75" value="34"></label>
+   </div>
    <div id="sala-plano"></div><p class="sala-muted"><span id="sala-leyenda">Línea jade: frente o lado de uso.</span> <span id="sala-medidas"></span></p>
    {% if gestion_sala and not datos_sala.plano_bloqueado %}<p class="sala-muted" id="sala-ayuda-edicion">Selecciona y arrastra un mueble o usa sus campos de posición. Las flechas mueven 10 cm; Mayús mueve 50 cm.</p>{% endif %}
    <noscript><p>El plano interactivo requiere JavaScript. Las ubicaciones guardadas están en la tabla inferior.</p></noscript></section>

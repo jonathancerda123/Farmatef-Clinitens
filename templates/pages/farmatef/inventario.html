@@ -1,6 +1,6 @@
 {% extends 'components/Layout/base_extendido.html' %}
 {% load static %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/inventario-farmacia.css' %}">{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/inventario-farmacia.css' %}?v=052-1">{% endblock %}
 {% block head_title %}Inventario | FarmaTEF{% endblock head_title %}
 {% block page_title %}Inventario de farmacia{% endblock page_title %}
 {% block content_main %}
@@ -42,7 +42,7 @@
   <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white" role="region" aria-label="Inventario desplazable" tabindex="0">
     <table id="tabla-existencias" class="w-full min-w-[760px] text-left text-sm">
       <thead class="border-b border-slate-200 bg-brand-50 text-brand-800">
-        <tr><th scope="col" class="p-3">Medicamento</th><th scope="col" class="p-3">Tipo de medicamento</th><th scope="col" class="p-3">Precio unitario</th><th scope="col" class="p-3">Stock</th><th scope="col" class="p-3">Mínimo</th><th scope="col" class="p-3">Lotes</th><th scope="col" class="p-3">Estado</th></tr>
+        <tr><th scope="col" class="p-3">Medicamento</th><th scope="col" class="p-3">Tipo de medicamento</th><th scope="col" class="p-3">Precio unitario</th><th scope="col" class="p-3">Stock</th><th scope="col" class="p-3">Mínimo</th><th scope="col" class="p-3">Lotes</th><th scope="col" class="p-3">Ubicación</th><th scope="col" class="p-3">Estado</th></tr>
       </thead>
       <tbody class="divide-y divide-slate-200">
         {% for medicamento in medicamentos %}
@@ -61,6 +61,7 @@
                 </div>
               {% empty %}<span class="text-slate-500">Sin lotes</span>{% endfor %}
             </td>
+            <td class="p-3">{% if medicamento.ubicacion_texto %}<a class="inventario-ubicacion" href="{% url 'farmatef:configurar_sala' %}?docente={{ medicamento.creado_por_id }}&amp;medicamento={{ medicamento.pk }}" target="_blank" rel="noopener">{{ medicamento.ubicacion_texto }}<span class="block text-xs">Ver en plano 3D ↗<span class="sr-only"> (abre una pestaña nueva)</span></span></a>{% else %}Ubicación pendiente{% endif %}</td>
             <td class="p-3">
               {% if medicamento.stock_bajo %}<span class="mb-1 block font-medium text-amber-800">Stock bajo</span>{% endif %}
               {% if medicamento.tiene_vencidos %}<span class="mb-1 block font-medium text-red-700">Hay lotes vencidos</span>{% endif %}
@@ -69,7 +70,7 @@
             </td>
           </tr>
         {% empty %}
-          <tr><td class="p-8 text-center text-slate-600" colspan="7">{% if busqueda or clasificacion or alerta %}No hay medicamentos que coincidan con los filtros.{% else %}Aún no hay medicamentos en este inventario.{% endif %}</td></tr>
+          <tr><td class="p-8 text-center text-slate-600" colspan="8">{% if busqueda or clasificacion or alerta %}No hay medicamentos que coincidan con los filtros.{% else %}Aún no hay medicamentos en este inventario.{% endif %}</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -1,5 +1,7 @@
 # Especificaciones SDD — CliniTENS
 
+052 — [Ubicación del inventario en 3D](052-inventario-ubicacion/spec.md). Columna con ubicación y acceso contextual en nueva pestaña; mueble y compartimento seleccionados.
+
 051 — [Taller clínico, pauta y acceso de Ficha](051-taller-clinico-victoria/spec.md). Vista previa 8051 con copia ficticia y migración aditiva 0008.
 
 

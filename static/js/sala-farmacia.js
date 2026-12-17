@@ -18,6 +18,17 @@ if(root){
  function shape(m){let out=`<rect class="sala-body${m.tipo==='entrance'?' sala-entry-zone':''}" x="0" y="0" width="${m.ancho_cm}" height="${m.fondo_cm}" rx="2"/>`;if(m.tipo==='studentTable')for(let i=0;i<3;i++)for(const y of [-45,m.fondo_cm+7])out+=`<rect class="sala-seat" x="${(i+.5)*m.ancho_cm/3-19}" y="${y}" width="38" height="38" rx="3"/>`;out+=`<line class="sala-front" x1="0" y1="${m.fondo_cm}" x2="${m.ancho_cm}" y2="${m.fondo_cm}"/>`;if(m.tipo==='studentTable')out+=`<line class="sala-front" x1="0" y1="0" x2="${m.ancho_cm}" y2="0"/>`;return out}
  function transform(m){const [w,d]=huella(m);return `translate(${m.x_cm+w/2} ${m.y_cm+d/2}) rotate(${m.orientacion}) translate(${-m.ancho_cm/2} ${-m.fondo_cm/2})`}
  const map = q('sala-plano'), views = q('sala-vistas');
+ const cameraControls = q('sala-camara');
+ const camera = {azimuth:45, elevation:34};
+ let cameraFrame = 0;
+ cameraControls?.addEventListener('input', event => {
+   camera[event.target.name] = Number(event.target.value);
+   if (cameraFrame) return;
+   cameraFrame = requestAnimationFrame(() => {
+     cameraFrame = 0;
+     if (mode === '3D') renderMap();
+   });
+ });
  let mode = '2D', drawIsometric;
  for (const button of views.querySelectorAll('button')) button.disabled = false;
  views.addEventListener('click', async event => {
@@ -27,7 +38,7 @@ if(root){
    for (const button of views.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.vista === mode));
    if (next === '3D' && !drawIsometric) {
      try {
-       ({planoIsometrico:drawIsometric} = await import('./sala-isometrica.js'));
+       ({planoIsometrico:drawIsometric} = await import('./sala-isometrica.js?v=052-2'));
      } catch {
        if (mode === '3D') {
          views.querySelector('[data-vista="2D"]').click();
@@ -38,6 +49,7 @@ if(root){
    }
    if (mode !== next) return;
    map.classList.toggle('is-isometric', mode === '3D');
+   if (cameraControls) cameraControls.hidden = mode !== '3D';
    q('sala-leyenda').textContent = mode === '3D' ? 'Selecciona un elemento para consultarlo.' : 'Línea jade: frente o lado de uso.';
    const hint = q('sala-ayuda-edicion');
    if (hint) hint.textContent = mode === '3D' ? 'Para arrastrar los muebles, vuelve a 2D.' : 'Selecciona y arrastra un mueble o usa sus campos de posición. Las flechas mueven 10 cm; Mayús mueve 50 cm.';
@@ -53,7 +65,7 @@ if(root){
  });
  function renderMap(){
   if (mode === '3D' && drawIsometric) {
-    map.innerHTML = drawIsometric(data, selected);
+    map.innerHTML = drawIsometric(data, selected, camera);
     q('sala-medidas').textContent = data.ancho_cm/100 + ' × ' + data.largo_cm/100 + ' m.';
     return;
   }
@@ -84,6 +96,10 @@ if(root){
   function assignment(){const p=data.productos.find(p=>p.id===Number(q('sala-medicamento').value));q('sala-mueble-asignar').value=p?.mueble_id||'';slotList();q('sala-compartimento').value=p?.compartimento||''}
   q('sala-medicamento').addEventListener('change',assignment);q('sala-mueble-asignar').addEventListener('change',()=>{slotList();q('sala-compartimento').value=''});q('sala-asignar-form').addEventListener('submit',e=>{e.preventDefault();if(dirty){status('Guarda la distribución antes de asignar medicamentos.',true);return}submitForm(e.currentTarget)});assignment();selected=data.muebles[0]?.id;renderMap();properties();front();if(!data.configurada)status('Sala sin configurar. Añade los muebles y guarda la distribución.');
  }else{const products=data.objetivos?.length?data.productos.filter(p=>data.objetivos.includes(p.id)):data.productos;for(const p of products){const option=document.createElement('option');option.value=p.id;option.textContent=p.nombre+' · '+p.concentracion+' '+p.forma;q('sala-buscar-producto').append(option)}q('sala-buscar-producto').addEventListener('change',e=>locate(e.target.value));locate(products[0]?.id)}
+ if (data.localizar) {
+   locate(data.localizar);
+   views.querySelector('[data-vista="3D"]').click();
+ }
  q('sala-curso')?.addEventListener('change',()=>{if(q('sala-docente'))q('sala-docente').disabled=true;q('sala-ambito').requestSubmit()});
  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(mode==='2D')renderMap()}).observe(q('sala-plano'));
 }
