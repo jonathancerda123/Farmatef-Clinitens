@@ -1,11 +1,14 @@
+from datetime import timedelta
+
 from django import forms
 from django.forms import formset_factory
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
-from core.permissions import cursos_visibles_para_docente, objetos_del_docente
+from core.permissions import cursos_visibles_para_docente
 from .codigos_barras import ancho_code128, codigo_para_etiqueta, patron_code128
 from .models import LoteInventario, Medicamento, Receta, RespuestaReceta
+from .inventario import inventario_visible
 from CliniTensDocenteApp.models import Curso
 
 
@@ -62,13 +65,13 @@ class MedicamentoForm(forms.ModelForm):
         cleaned = super().clean()
         nombre = cleaned.get("nombre")
         codigo = cleaned.get("codigo_barras")
-        if self.actor and nombre and Medicamento.objects.filter(
-            creado_por=self.actor, nombre=nombre
-        ).exists():
+        if self.actor and nombre and (not self.instance.pk or "nombre" in self.changed_data) and Medicamento.objects.filter(
+            nombre=nombre
+        ).exclude(pk=self.instance.pk).exists():
             self.add_error("nombre", "Ya registraste un medicamento con ese nombre.")
-        if self.actor and codigo and Medicamento.objects.filter(
-            creado_por=self.actor, codigo_barras=codigo
-        ).exists():
+        if self.actor and codigo and (not self.instance.pk or "codigo_barras" in self.changed_data) and Medicamento.objects.filter(
+            codigo_barras=codigo
+        ).exclude(pk=self.instance.pk).exists():
             self.add_error("codigo_barras", "Ese código de barras ya está registrado.")
         return cleaned
 
@@ -108,9 +111,7 @@ class LoteInventarioForm(LoteInventarioBaseForm):
         super().__init__(*args, **kwargs)
         if self.instance.pk is None:
             self.initial.setdefault("unidades", None)
-        self.fields["medicamento"].queryset = objetos_del_docente(
-            Medicamento.objects.filter(activo=True), actor, campo="creado_por"
-        )
+        self.fields["medicamento"].queryset = inventario_visible(actor).filter(activo=True)
         for field in self.fields.values():
             field.widget.attrs["class"] = INPUT
         self.fields["medicamento"].widget = MedicamentoEtiquetaSelect(
@@ -190,9 +191,7 @@ class EtiquetaLoteForm(forms.Form):
     def __init__(self, *args, actor=None, lote_dispensado=None, **kwargs):
         super().__init__(*args, **kwargs)
         if lote_dispensado is None:
-            medicamentos = objetos_del_docente(
-                Medicamento.objects.filter(activo=True), actor, campo="creado_por"
-            )
+            medicamentos = inventario_visible(actor).filter(activo=True)
             lotes = LoteInventario.objects.filter(medicamento__in=medicamentos)
         else:
             medicamentos = Medicamento.objects.filter(pk=lote_dispensado.medicamento_id)
@@ -240,7 +239,11 @@ class RecetaForm(forms.Form):
     motivo_rechazo_esperado = forms.ChoiceField(
         required=False,
         label="Clave docente (no visible al alumno)",
-        choices=Receta._meta.get_field("motivo_rechazo_esperado").choices,
+        choices=[
+            (valor, etiqueta)
+            for valor, etiqueta in Receta._meta.get_field("motivo_rechazo_esperado").choices
+            if valor != "FALSIFICACION"
+        ],
     )
     pista_estudiante = forms.CharField(
         required=False, max_length=500, label="Pista que verá el alumno",
@@ -253,6 +256,13 @@ class RecetaForm(forms.Form):
 
     def __init__(self, *args, actor=None, **kwargs):
         super().__init__(*args, **kwargs)
+        hoy = timezone.localdate()
+        vence = self.fields["vence_el"].widget.attrs
+        vence.update({"data-hoy": hoy.isoformat(), "data-ayer": (hoy - timedelta(days=1)).isoformat()})
+        if self["motivo_rechazo_esperado"].value() == "VENCIDA":
+            vence["max"] = vence["data-ayer"]
+        else:
+            vence["min"] = vence["data-hoy"]
         self.fields["curso"].queryset = cursos_visibles_para_docente(
             Curso.objects.all(), actor
         )
@@ -295,9 +305,7 @@ class RecetaLineaForm(forms.Form):
 
     def __init__(self, *args, actor=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["medicamento"].queryset = objetos_del_docente(
-            Medicamento.objects.filter(activo=True), actor, campo="creado_por"
-        )
+        self.fields["medicamento"].queryset = inventario_visible(actor).filter(activo=True)
         self.fields["medicamento"].widget = MedicamentoEtiquetaSelect(attrs={"class": INPUT}, choices=self.fields["medicamento"].choices)
         for field in self.fields.values():
             field.widget.attrs["class"] = INPUT

@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 from CliniTensDocenteApp.models import Curso
 from core.test_helpers import usuario
-from .forms import EtiquetaLoteForm, LoteInventarioForm, RecetaLineaForm
+from .forms import EtiquetaLoteForm, LoteInventarioForm, RecetaForm, RecetaLineaForm
 from .models import Dispensacion, DispensacionLote, LoteInventario, Medicamento, Receta, RecetaLinea, RespuestaReceta
 from .services import entregar_receta
 
@@ -30,7 +30,7 @@ class SelectorMedicamentosTests(TestCase):
             self.assertIn('data-medicamento-search', html)
             self.assertIn('data-search=', html)
             self.assertIn('Principio ficticio', html)
-            self.assertNotIn('Medicamento ajeno', html)
+            self.assertIn('Medicamento ajeno', html)
 
     def test_registro_lote_solo_incluye_codigos_de_productos_visibles(self):
         Medicamento.objects.filter(pk=self.med.pk).update(codigo_barras="0012345678905")
@@ -40,13 +40,14 @@ class SelectorMedicamentosTests(TestCase):
         vista = self.client.get(registro)
         self.assertContains(vista, 'data-medicine-accepts-barcode')
         self.assertContains(vista, 'data-medicine-barcode="0012345678905"')
-        self.assertNotContains(vista, "0076543210982")
+        self.assertContains(vista, "0076543210982")
 
-    def test_texto_libre_y_opcion_ajena_no_son_selecciones_validas(self):
-        for value in ('Texto sin seleccionar', str(self.otro.pk)):
+    def test_texto_libre_no_es_valido_y_catalogo_comun_si(self):
+        for value in ('Texto sin seleccionar',):
             form = RecetaLineaForm({'medicamento':value, 'unidades':1}, actor=self.docente)
             self.assertFalse(form.is_valid())
             self.assertIn('medicamento', form.errors)
+        self.assertTrue(RecetaLineaForm({'medicamento': self.otro.pk, 'unidades': 1}, actor=self.docente).is_valid())
 
     def test_relacion_lote_y_seleccion_tras_error_se_conservan(self):
         data = {'medicamento':self.med.pk, 'lote':self.lote_ajeno.pk, 'ancho_mm':55, 'alto_mm':44, 'copias':1}
@@ -177,8 +178,8 @@ class InventarioAlertasTests(TestCase):
     def test_alertas_coinciden_con_resultados_y_permisos(self):
         inventario = reverse("farmatef:inventario")
         for actor, bajos, proximos in (
-            (self.docente, [self.bajo], [self.vencimiento]),
-            (usuario("alertas-sin-existencias", "MANAGER"), [], []),
+            (self.docente, [self.ajeno, self.bajo], [self.ajeno, self.vencimiento]),
+            (usuario("alertas-sin-existencias", "MANAGER"), [self.ajeno, self.bajo], [self.ajeno, self.vencimiento]),
             (usuario("alertas-admin", "ADMIN"), [self.ajeno, self.bajo], [self.ajeno, self.vencimiento]),
             (usuario("alertas-super", None, is_superuser=True), [self.ajeno, self.bajo], [self.ajeno, self.vencimiento]),
         ):
@@ -197,7 +198,7 @@ class InventarioAlertasTests(TestCase):
         registro = reverse("farmatef:registro_inventario")
         self.assertEqual(self.client.get(registro).status_code, 302)
         self.client.force_login(usuario("alertas-alumno"))
-        self.assertEqual(self.client.get(inventario).status_code, 403)
+        self.assertRedirects(self.client.get(inventario), reverse("farmatef:ingresar_inventario"))
         self.assertEqual(self.client.post(registro, {"crear_medicamento": ""}).status_code, 403)
         self.client.force_login(self.docente)
         response = self.client.get(inventario, {"q": "solucion", "clasificacion": "Analgésicos"})
@@ -217,7 +218,7 @@ class InventarioAlertasTests(TestCase):
             "crear_lote": "", "lote-medicamento": self.ajeno.pk, "lote-numero_lote": "PRUEBA",
             "lote-unidades": 6, "lote-vence_el": "2099-01-01",
         }
-        self.assertTrue(self.client.post(registro, lote).context["form_lote"].errors["medicamento"])
+        self.assertRedirects(self.client.post(registro, lote), inventario)
         lote["lote-medicamento"] = nuevo.pk
         self.assertRedirects(self.client.post(registro, lote), inventario)
         self.assertEqual(nuevo.stock_disponible, 6)
@@ -240,7 +241,7 @@ class InventarioAlertasTests(TestCase):
         self.assertContains(parcial, "data:image/png;base64,")
         self.assertNotContains(parcial, 'id="etiquetado-form"')
         self.client.force_login(self.otro)
-        self.assertNotContains(self.client.post(url, data, HTTP_X_LABEL_PREVIEW="1"), "data-print-button")
+        self.assertContains(self.client.post(url, data, HTTP_X_LABEL_PREVIEW="1"), "data:image/png;base64,")
 
 
 class PracticaConInventarioTests(TestCase):
@@ -314,9 +315,67 @@ class PracticaConInventarioTests(TestCase):
         self.assertContains(response, "En la receta: <strong>Producto indicado</strong> · 20 mg · Tableta · <strong>5 unidades</strong>")
         self.assertContains(response, "LOTE-ALTERNATIVO")
         self.assertContains(response, f'data-medicine-label-code="FT-{self.lote.medicamento_id}"')
-        self.assertNotContains(response, "LOTE-AJENO")
+        self.assertContains(response, "LOTE-AJENO")
         self.client.force_login(usuario("no-matriculado"))
         self.assertEqual(self.client.get(self.detalle).status_code, 404)
+
+    def test_pdf_receta_y_rechazo_por_timbre_desplazado(self):
+        self.receta.motivo_rechazo_esperado = "FALSIFICACION_TIMBRE"
+        self.receta.save(update_fields=["motivo_rechazo_esperado"])
+        url = reverse("farmatef:receta_estudiante_pdf", args=[self.receta.pk])
+        vista_docente = reverse("farmatef:receta_docente_pdf", args=[self.receta.pk])
+        self.assertContains(self.client.get(self.detalle), url)
+        pdf = self.client.get(url)
+        self.assertEqual(pdf.status_code, 200)
+        self.assertEqual(pdf["Content-Type"], "application/pdf")
+        self.assertIn("inline", pdf["Content-Disposition"])
+        self.assertTrue(b"".join(pdf.streaming_content).startswith(b"%PDF"))
+        self.assertEqual(self.client.get(vista_docente).status_code, 403)
+        self.client.post(self.responder, {"decision": "RECHAZAR", "motivo_rechazo": "FALSIFICACION"})
+        intento = self.receta.respuestas_estudiantiles.get(estudiante=self.alumno)
+        self.assertTrue(intento.correcta)
+        self.receta.curso.estudiantes.remove(self.alumno)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.force_login(self.docente)
+        pdf_docente = self.client.get(vista_docente)
+        self.assertEqual(pdf_docente.status_code, 200)
+        pdf_docente.close()
+        self.client.force_login(self.ajeno.medicamento.creado_por)
+        self.assertEqual(self.client.get(vista_docente).status_code, 404)
+
+    def test_fecha_receta_y_opciones_docentes(self):
+        hoy = timezone.localdate()
+        datos = {
+            "numero": "FECHA-SIM",
+            "persona_ficticia": "Paciente ficticio",
+            "curso": self.receta.curso_id,
+            "motivo_rechazo_esperado": "VENCIDA",
+            "pista_estudiante": "Revisa el documento.",
+            "retroalimentacion_docente": "Revisa la vigencia.",
+            "vence_el": hoy,
+        }
+        form = RecetaForm(datos, actor=self.docente)
+        self.assertIn("vence_el", form.errors)
+        self.assertEqual(form.fields["vence_el"].widget.attrs["max"], (hoy - timedelta(days=1)).isoformat())
+        datos["vence_el"] = hoy - timedelta(days=1)
+        self.assertTrue(RecetaForm(datos, actor=self.docente).is_valid())
+        datos.update({"motivo_rechazo_esperado": "", "vence_el": hoy})
+        form = RecetaForm(datos, actor=self.docente)
+        self.assertTrue(form.is_valid())
+        self.assertEqual(form.fields["vence_el"].widget.attrs["min"], hoy.isoformat())
+        datos["motivo_rechazo_esperado"] = "FALSIFICACION"
+        self.assertIn("motivo_rechazo_esperado", RecetaForm(datos, actor=self.docente).errors)
+
+    def test_pdf_variantes_de_receta(self):
+        url = reverse("farmatef:receta_estudiante_pdf", args=[self.receta.pk])
+        for motivo in ("", "VENCIDA", "FALSIFICACION", "FALSIFICACION_TIMBRE", "DATOS_INCONSISTENTES", "INFORMACION_INCOMPLETA"):
+            with self.subTest(motivo=motivo):
+                self.receta.motivo_rechazo_esperado = motivo
+                self.receta.vence_el = timezone.localdate() - timedelta(days=1) if motivo == "VENCIDA" else timezone.localdate()
+                self.receta.save(update_fields=["motivo_rechazo_esperado", "vence_el"])
+                pdf = self.client.get(url)
+                self.assertEqual(pdf.status_code, 200)
+                self.assertTrue(b"".join(pdf.streaming_content).startswith(b"%PDF"))
 
     def test_dispensacion_correcta_imprime_solo_el_lote_usado(self):
         otro_lote = LoteInventario.objects.create(
@@ -363,11 +422,9 @@ class PracticaConInventarioTests(TestCase):
         self.assertEqual(self.client.get(etiqueta).status_code, 404)
 
 
-    def test_lote_ajeno_se_rechaza_y_alternativo_se_evalua_como_error(self):
+    def test_lote_de_otro_medicamento_se_evalua_como_error(self):
         response = self.client.post(self.responder, {"decision": "DISPENSAR", self.campo: self.ajeno.pk})
-        self.assertEqual(response.status_code, 200)
-        self.assertFalse(RespuestaReceta.objects.exists())
-        self.client.post(self.responder, {"decision": "DISPENSAR", self.campo: self.alternativa.pk})
+        self.assertEqual(response.status_code, 302)
         self.assertFalse(RespuestaReceta.objects.get().correcta)
         self.assertFalse(DispensacionLote.objects.exists())
         self.lote.refresh_from_db()

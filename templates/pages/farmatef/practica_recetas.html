@@ -9,6 +9,7 @@
     <a class="btn-primary" href="{% url 'Home' %}">← Volver al inicio</a>
     <a class="btn-secondary" href="{% url 'farmatef:mis_etiquetas' %}">Mis etiquetas</a>
     <a class="btn-secondary" href="{% url 'farmatef:sala' %}">Sala de farmacia</a>
+    <a class="btn-secondary" href="{% url 'farmatef:ingresar_inventario' %}">Inventario de práctica</a>
   {% endif %}
   {% if not receta %}<p class="section-description mt-2">Abre una receta de práctica de tu curso para decidir si corresponde dispensarla.</p>{% endif %}
 </div>
@@ -54,6 +55,7 @@
 
     <section class="mt-6" aria-labelledby="leer-receta">
       <h3 id="leer-receta" class="text-lg font-semibold text-slate-900">{% if form %}1. Lee la receta{% else %}Datos de la receta{% endif %}</h3>
+      <a class="btn-secondary mt-3" target="_blank" rel="noopener" href="{% url 'farmatef:receta_estudiante_pdf' receta.pk %}">Abrir receta PDF ↗</a>
       <p class="mt-1 text-sm text-slate-600">{{ receta.persona_ficticia }} · {{ receta.curso.nombre }} · Válida hasta {{ receta.vence_el|date:"d/m/Y" }}</p>
       <ol class="mt-3 divide-y divide-slate-200 rounded-lg border border-slate-200">
         {% for linea in receta.lineas.all %}

@@ -5,6 +5,7 @@
 {% block page_title %}Movimientos e ingresos{% endblock %}
 {% block content_main %}
 <a class="inventario-regreso" href="{% url 'farmatef:inventario' %}"><span aria-hidden="true">←</span> Volver al inventario</a>
+{% if practica %}<p class="section-description">Tus movimientos de la práctica {{ practica.codigo }} · Vigente hasta {{ practica.vence_en|date:"d/m/Y H:i" }}</p>{% endif %}
 <p class="section-description movimientos-intro">Inventario simulado. El historial registra operaciones desde la activación de esta función; no reconstruye movimientos anteriores. Los registros se conservan: corrige errores con un movimiento compensatorio.</p>
 <details class="movimientos-panel"{% if form.errors %} open{% endif %}>
   <summary>Registrar entrada o salida</summary>
@@ -27,9 +28,46 @@
     <div class="movimientos-acciones"><button class="btn-primary" type="submit">Filtrar</button><a class="btn-secondary" href="{% url 'farmatef:movimientos' %}">Quitar filtros</a></div>
   </div>
 </form>
+{% if not solo_ediciones %}
 <div class="movimientos-tabla" role="region" aria-label="Historial de inventario" tabindex="0"><table class="w-full text-left text-sm"><thead><tr><th scope="col">Fecha</th><th scope="col">Medicamento / lote</th><th scope="col">Movimiento</th><th scope="col">Cantidad</th><th scope="col">Saldo anterior → posterior</th><th scope="col">Motivo / observación</th><th scope="col">Responsable</th></tr></thead><tbody>
-{% for m in pagina %}<tr><td class="p-3">{{ m.creado_en|date:'d/m/Y H:i:s' }}</td><td class="p-3">{{ m.lote.medicamento.nombre }}<br>{{ m.lote.numero_lote }}</td><td class="p-3">{{ m.get_sentido_display }}</td><td class="p-3">{{ m.cantidad }}</td><td class="p-3">{{ m.saldo_anterior }} → {{ m.saldo_posterior }}</td><td class="p-3">{{ m.get_motivo_display }}<br>{{ m.observacion }}{% if m.uso %}<br>Dispensación #{{ m.uso.dispensacion_id }}{% endif %}</td><td class="p-3">{{ m.actor.get_full_name|default:m.actor.username }}</td></tr>{% empty %}<tr><td colspan="7">No hay movimientos para mostrar.</td></tr>{% endfor %}
+{% for m in pagina %}<tr><td class="p-3">{{ m.creado_en|date:'d/m/Y H:i:s' }}</td><td class="p-3">{{ m.lote.medicamento.nombre }}<br>{{ m.lote.numero_lote }}</td><td class="p-3">{{ m.get_sentido_display }}</td><td class="p-3">{{ m.cantidad }}</td><td class="p-3">{{ m.saldo_anterior }} → {{ m.saldo_posterior }}</td><td class="p-3">{{ m.get_motivo_display }}<br>{{ m.observacion }}{% if m.uso %}<br>Dispensación #{{ m.uso.dispensacion_id }}{% endif %}</td><td class="p-3">{{ m.actor.get_full_name|default:m.actor.username }}{% if m.practica %}<br>Práctica {{ m.practica.codigo }}{% endif %}</td></tr>{% empty %}<tr><td colspan="7">No hay movimientos para mostrar.</td></tr>{% endfor %}
 </tbody></table></div>
 <nav class="movimientos-paginacion" aria-label="Páginas del historial">{% if pagina.has_previous %}<a href="?{{ parametros }}&amp;page={{ pagina.previous_page_number }}">Anterior</a>{% endif %} Página {{ pagina.number }} de {{ pagina.paginator.num_pages }} {% if pagina.has_next %}<a href="?{{ parametros }}&amp;page={{ pagina.next_page_number }}">Siguiente</a>{% endif %}</nav>
+{% endif %}
 </section>
+{% if ediciones or solo_ediciones %}
+<section class="movimientos-historial" id="ediciones" aria-labelledby="ediciones-titulo">
+  <h2 id="ediciones-titulo">Ediciones de inventario</h2>
+  <div class="movimientos-tabla" role="region" aria-labelledby="ediciones-titulo" tabindex="0">
+    <table class="w-full text-left text-sm">
+      <thead><tr><th scope="col">Fecha</th><th scope="col">Medicamento</th><th scope="col">Cambios</th><th scope="col">Responsable</th></tr></thead>
+      <tbody>
+        {% for edicion in ediciones %}
+          <tr>
+            <td class="p-3">{{ edicion.creado_en|date:'d/m/Y H:i:s' }}</td>
+            <td class="p-3">{{ edicion.medicamento.nombre }}</td>
+            <td class="p-3">
+              <ul>
+                {% for cambio in edicion.cambios.values %}
+                  <li><strong>{{ cambio.etiqueta }}</strong> {% if cambio.anterior is None or cambio.anterior == "" %}—{% else %}{{ cambio.anterior }}{% endif %} → {% if cambio.nuevo is None or cambio.nuevo == "" %}—{% else %}{{ cambio.nuevo }}{% endif %}</li>
+                {% endfor %}
+              </ul>
+            </td>
+            <td class="p-3">{{ edicion.actor.get_full_name|default:edicion.actor.username }}{% if edicion.practica %}<br>Práctica {{ edicion.practica.codigo }}{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4">No hay ediciones para mostrar.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if ediciones.has_other_pages %}
+    <nav class="movimientos-paginacion" aria-label="Páginas de ediciones">
+      {% if ediciones.has_previous %}<a href="?{{ parametros_ediciones }}&amp;pagina_ediciones={{ ediciones.previous_page_number }}#ediciones">Anterior</a>{% endif %}
+      Página {{ ediciones.number }} de {{ ediciones.paginator.num_pages }}
+      {% if ediciones.has_next %}<a href="?{{ parametros_ediciones }}&amp;pagina_ediciones={{ ediciones.next_page_number }}#ediciones">Siguiente</a>{% endif %}
+    </nav>
+  {% endif %}
+</section>
+{% endif %}
 {% endblock %}

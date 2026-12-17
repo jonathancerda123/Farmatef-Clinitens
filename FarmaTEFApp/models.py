@@ -12,6 +12,33 @@ from django.utils import timezone
 from .models_sala import MuebleFarmacia, SalaFarmacia, UbicacionMedicamento  # noqa: F401
 
 
+class PracticaInventario(models.Model):
+    codigo = models.CharField(max_length=12, unique=True)
+    curso = models.ForeignKey("CliniTensDocenteApp.Curso", on_delete=models.PROTECT)
+    docente = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    creado_en = models.DateTimeField(auto_now_add=True)
+    vence_en = models.DateTimeField()
+    cerrado_en = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-creado_en", "-pk"]
+
+    @property
+    def abierta(self):
+        return self.cerrado_en is None and self.vence_en > timezone.now()
+
+
+class EdicionInventario(models.Model):
+    medicamento = models.ForeignKey("Medicamento", on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    creado_en = models.DateTimeField(auto_now_add=True)
+    cambios = models.JSONField()
+    practica = models.ForeignKey(PracticaInventario, null=True, blank=True, on_delete=models.PROTECT)
+
+    class Meta:
+        ordering = ["-creado_en", "-pk"]
+
+
 class Medicamento(models.Model):
     nombre = models.CharField(max_length=160)
     precio = models.PositiveIntegerField(null=True, blank=True, validators=[MaxValueValidator(999999999)])
@@ -130,6 +157,8 @@ class LoteInventario(models.Model):
 
 
 class Receta(models.Model):
+    MOTIVOS_FALSIFICACION = ("FALSIFICACION", "FALSIFICACION_TIMBRE")
+
     class Estado(models.TextChoices):
         PENDIENTE = "PENDIENTE", "Pendiente"
         PARCIAL = "PARCIAL", "Parcialmente entregada"
@@ -146,7 +175,8 @@ class Receta(models.Model):
         choices=[
             ("", "Válida: dispensar"),
             ("VENCIDA", "Receta vencida"),
-            ("FALSIFICACION", "Sospecha de falsificación"),
+            ("FALSIFICACION", "Receta falsa"),
+            ("FALSIFICACION_TIMBRE", "Receta falsa con timbre mal colocado"),
             ("DATOS_INCONSISTENTES", "Datos inconsistentes"),
             ("INFORMACION_INCOMPLETA", "Información incompleta"),
         ],
@@ -270,6 +300,7 @@ class MovimientoInventario(models.Model):
                ("vencimiento", "Vencimiento"), ("otro", "Otro")]
     lote = models.ForeignKey(LoteInventario, on_delete=models.PROTECT, related_name="movimientos")
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    practica = models.ForeignKey(PracticaInventario, null=True, blank=True, on_delete=models.PROTECT)
     creado_en = models.DateTimeField(auto_now_add=True)
     sentido = models.CharField(max_length=7, choices=[("entrada", "Entrada"), ("salida", "Salida")])
     motivo = models.CharField(max_length=15, choices=MOTIVOS)

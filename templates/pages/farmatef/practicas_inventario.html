@@ -1,0 +1,34 @@
+{% extends 'components/Layout/base_extendido.html' %}
+{% block head_title %}Prácticas de inventario | FarmaTEF{% endblock %}
+{% block page_title %}Prácticas de inventario{% endblock %}
+{% block content_main %}
+<a class="btn-secondary" href="{% url 'farmatef:inventario' %}">← Volver al inventario</a>
+<section class="form-sheet">
+  <h2>Abrir inventario a un curso</h2>
+  <p class="section-description">Los estudiantes matriculados podrán consultar, editar y registrar movimientos mientras la práctica esté abierta.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}{% include 'components/design/field.html' with field=field %}{% endfor %}
+    <button class="btn-primary" type="submit">Generar código</button>
+  </form>
+</section>
+<section class="mt-6">
+  <h2>Prácticas creadas</h2>
+  <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-brand-50"><tr><th class="p-3">Curso</th><th class="p-3">Código</th><th class="p-3">Vence</th><th class="p-3">Estado</th><th class="p-3">Acción</th></tr></thead>
+      <tbody>
+        {% for practica in practicas %}
+          <tr class="border-t border-slate-200">
+            <td class="p-3">{{ practica.curso.nombre }}</td>
+            <td class="p-3"><strong>{{ practica.codigo }}</strong><br><a class="text-brand-700 underline" href="{% url 'farmatef:movimientos' %}?codigo_practica={{ practica.codigo }}">Ver historial</a></td>
+            <td class="p-3">{{ practica.vence_en|date:"d/m/Y H:i" }}</td>
+            <td class="p-3">{% if practica.abierta %}Abierta{% else %}Finalizada{% endif %}</td>
+            <td class="p-3">{% if practica.abierta %}<form method="post">{% csrf_token %}<input type="hidden" name="accion" value="cerrar"><input type="hidden" name="practica" value="{{ practica.pk }}"><button class="btn-secondary">Cerrar práctica</button></form>{% endif %}</td>
+          </tr>
+        {% empty %}<tr><td colspan="5" class="p-3">Aún no hay prácticas de inventario.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

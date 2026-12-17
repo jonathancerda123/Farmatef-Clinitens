@@ -1,6 +1,6 @@
 from unicodedata import combining, normalize
 
-from core.permissions import objetos_del_docente
+from .acceso_inventario import docente_inventario, practica_vigente
 from .models import Medicamento
 
 
@@ -10,8 +10,11 @@ TIPOS_ALERTA = {
 }
 
 
-def inventario_visible(usuario):
-    return objetos_del_docente(Medicamento.objects.all(), usuario)
+def inventario_visible(usuario, practica=None):
+    medicamentos = Medicamento.objects.all()
+    if docente_inventario(usuario) or practica_vigente(usuario, getattr(practica, "pk", None)):
+        return medicamentos
+    return medicamentos.none()
 
 
 def resumen_alertas(usuario):

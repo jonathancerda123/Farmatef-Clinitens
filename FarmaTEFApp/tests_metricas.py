@@ -41,8 +41,8 @@ class MetricasTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["totales"], {"ventas": 7, "dispensadas": 5, "salidas": 14, "otras": 2})
         self.assertEqual(response.context["ranking"][0].unidades_metrica, 7)
-        self.assertEqual(list(response.context["sin_salida"]), [self.sin])
-        self.assertNotContains(response, "Privado SIM")
+        self.assertCountEqual(list(response.context["sin_salida"]), [self.sin, self.ajeno])
+        self.assertContains(response, "Privado SIM")
         self.assertEqual(self.client.get(self.url, {"tipo": "dispensaciones"}).context["ranking"][0].unidades_metrica, 5)
         self.assertEqual(self.client.get(self.url, {"tipo": "todas"}).context["ranking"][0].unidades_metrica, 14)
 
@@ -50,7 +50,7 @@ class MetricasTests(TestCase):
         response = self.client.get(self.url, {"tipo": "invalido", "page": "x"})
         self.assertEqual(response.context["tipo"], "ventas")
         self.assertEqual(response.context["ranking"], [])
-        self.assertEqual(response.context["sin_salida"].paginator.count, 2)
+        self.assertEqual(response.context["sin_salida"].paginator.count, 3)
         self.client.force_login(usuario("metricas_admin", "ADMIN"))
         self.assertEqual(self.client.get(self.url).context["sin_salida"].paginator.count, 3)
 

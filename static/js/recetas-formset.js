@@ -1,4 +1,23 @@
 (() => {
+  const motivo = document.getElementById("id_motivo_rechazo_esperado");
+  const vigencia = document.getElementById("id_vence_el");
+  if (motivo && vigencia) {
+    const ajustarVigencia = () => {
+      const vencida = motivo.value === "VENCIDA";
+      if (vencida) {
+        vigencia.removeAttribute("min");
+        vigencia.max = vigencia.dataset.ayer;
+        if (vigencia.value > vigencia.max) vigencia.value = "";
+      } else {
+        vigencia.removeAttribute("max");
+        vigencia.min = vigencia.dataset.hoy;
+        if (vigencia.value && vigencia.value < vigencia.min) vigencia.value = "";
+      }
+    };
+    motivo.addEventListener("change", ajustarVigencia);
+    ajustarVigencia();
+  }
+
   const formset = document.querySelector("[data-receta-formset]");
   if (!formset) return;
 
