@@ -4,13 +4,19 @@
 {% block head_title %}Inventario | FarmaTEF{% endblock head_title %}
 {% block page_title %}Inventario de farmacia{% endblock page_title %}
 {% block content_main %}
-<a class="inventario-regreso" href="{% url 'farmatef' %}"><span aria-hidden="true">←</span> Volver a FarmaTEF</a>
+<a class="inventario-regreso" href="{% if practica %}{% url 'farmatef:practica_recetas' %}{% else %}{% url 'farmatef' %}{% endif %}"><span aria-hidden="true">←</span> Volver a FarmaTEF</a>
+{% if practica %}
+  <p class="section-description">Práctica {{ practica.codigo }} · {{ practica.curso.nombre }} · abierta hasta {{ practica.vence_en|date:"d/m/Y H:i" }}</p>
+{% endif %}
 <div class="inventario-acciones">
-  <a class="btn-primary" href="{% url 'farmatef:registro_inventario' %}"><span aria-hidden="true">+</span> Registrar medicamento o lote</a>
+  {% if not practica %}<a class="btn-primary" href="{% url 'farmatef:registro_inventario' %}"><span aria-hidden="true">+</span> Registrar medicamento o lote</a>{% endif %}
   <nav aria-label="Herramientas del inventario">
     <a href="{% url 'farmatef:movimientos' %}">Movimientos e ingresos</a>
+    {% if not practica %}
+    <a href="{% url 'farmatef:practicas_inventario' %}">Abrir práctica por código</a>
     <a href="{% url 'farmatef:metricas' %}">Métricas de medicamentos</a>
     <a href="{% url 'farmatef:configurar_sala' %}">Sala y ubicaciones</a>
+    {% endif %}
   </nav>
 </div>
 <section aria-labelledby="inventario-existencias">
@@ -42,14 +48,14 @@
   <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white" role="region" aria-label="Inventario desplazable" tabindex="0">
     <table id="tabla-existencias" class="w-full min-w-[760px] text-left text-sm">
       <thead class="border-b border-slate-200 bg-brand-50 text-brand-800">
-        <tr><th scope="col" class="p-3">Medicamento</th><th scope="col" class="p-3">Tipo de medicamento</th><th scope="col" class="p-3">Precio unitario</th><th scope="col" class="p-3">Stock</th><th scope="col" class="p-3">Mínimo</th><th scope="col" class="p-3">Lotes</th><th scope="col" class="p-3">Ubicación</th><th scope="col" class="p-3">Estado</th></tr>
+        <tr><th scope="col" class="p-3">Medicamento</th><th scope="col" class="p-3">Tipo de medicamento</th><th scope="col" class="p-3">Precio unitario</th><th scope="col" class="p-3">Stock</th><th scope="col" class="p-3">Mínimo</th><th scope="col" class="p-3">Lotes</th><th scope="col" class="p-3">Ubicación</th><th scope="col" class="p-3">Estado</th><th scope="col" class="p-3">Acciones</th></tr>
       </thead>
       <tbody class="divide-y divide-slate-200">
         {% for medicamento in medicamentos %}
           <tr>
             <td class="p-3 font-medium text-slate-900">{{ medicamento.nombre }}<span class="block text-xs font-normal text-slate-500">{{ medicamento.concentracion }} {{ medicamento.forma_farmaceutica }}</span>{% if medicamento.observaciones %}<span class="block text-xs font-normal text-slate-500">{{ medicamento.observaciones }}</span>{% endif %}</td>
             <td class="p-3">{{ medicamento.clasificacion|default:"—" }}</td>
-            <td class="p-3">{% if medicamento.precio is not None %}$ {{ medicamento.precio }} CLP{% else %}Sin precio{% endif %}<br><a href="{% url 'farmatef:precio' medicamento.pk %}">Editar precio</a></td>
+            <td class="p-3">{% if medicamento.precio is not None %}$ {{ medicamento.precio }} CLP{% else %}Sin precio{% endif %}</td>
             <td class="p-3">{{ medicamento.stock_disponible }} disponibles<span class="block text-xs text-slate-600">{{ medicamento.stock_total }} registradas</span></td>
             <td class="p-3">{{ medicamento.stock_minimo }}</td>
             <td class="p-3">
@@ -61,16 +67,23 @@
                 </div>
               {% empty %}<span class="text-slate-500">Sin lotes</span>{% endfor %}
             </td>
-            <td class="p-3">{% if medicamento.ubicacion_texto %}<a class="inventario-ubicacion" href="{% url 'farmatef:configurar_sala' %}?docente={{ medicamento.creado_por_id }}&amp;medicamento={{ medicamento.pk }}" target="_blank" rel="noopener">{{ medicamento.ubicacion_texto }}<span class="block text-xs">Ver en plano 3D ↗<span class="sr-only"> (abre una pestaña nueva)</span></span></a>{% else %}Ubicación pendiente{% endif %}</td>
+            <td class="p-3">{% if medicamento.ubicacion_texto %}<a class="inventario-ubicacion" href="{% if not practica and medicamento.creado_por_id == request.user.pk or request.user.is_superuser %}{% url 'farmatef:configurar_sala' %}?docente={{ medicamento.creado_por_id }}&amp;medicamento={{ medicamento.pk }}{% else %}{% url 'farmatef:localizar_inventario' medicamento.pk %}{% endif %}" target="_blank" rel="noopener">{{ medicamento.ubicacion_texto }}<span class="block text-xs">Ver en plano 3D ↗<span class="sr-only"> (abre una pestaña nueva)</span></span></a>{% else %}Ubicación pendiente{% endif %}</td>
             <td class="p-3">
               {% if medicamento.stock_bajo %}<span class="mb-1 block font-medium text-amber-800">Stock bajo</span>{% endif %}
               {% if medicamento.tiene_vencidos %}<span class="mb-1 block font-medium text-red-700">Hay lotes vencidos</span>{% endif %}
               {% if medicamento.proximo_a_vencer %}<span class="mb-1 block font-medium text-amber-800">Vencimiento próximo</span>{% endif %}
               {% if not medicamento.stock_bajo and not medicamento.tiene_vencidos and not medicamento.proximo_a_vencer %}<span class="text-emerald-700">Sin alertas</span>{% endif %}
             </td>
+            <td class="p-3">
+              <a class="btn-secondary" href="{% url 'farmatef:editar_medicamento' medicamento.pk %}" aria-label="Editar {{ medicamento.nombre }}" title="Editar medicamento">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m15 5 4 4M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/>
+                </svg>
+              </a>
+            </td>
           </tr>
         {% empty %}
-          <tr><td class="p-8 text-center text-slate-600" colspan="8">{% if busqueda or clasificacion or alerta %}No hay medicamentos que coincidan con los filtros.{% else %}Aún no hay medicamentos en este inventario.{% endif %}</td></tr>
+          <tr><td class="p-8 text-center text-slate-600" colspan="9">{% if busqueda or clasificacion or alerta %}No hay medicamentos que coincidan con los filtros.{% else %}Aún no hay medicamentos en este inventario.{% endif %}</td></tr>
         {% endfor %}
       </tbody>
     </table>

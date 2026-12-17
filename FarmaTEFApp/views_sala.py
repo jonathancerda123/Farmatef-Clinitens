@@ -14,6 +14,8 @@ from core.permissions import es_administrador
 from .models import Dispensacion, Medicamento, Receta
 from .sala import alternar_candado, asignar_ubicacion, autorizar_gestion, datos_sala, guardar_sala
 from .views import EstudianteFarmaMixin
+from .acceso_inventario import AccesoInventarioMixin
+from .inventario import inventario_visible
 
 
 def seleccionar(queryset, valor):
@@ -88,6 +90,22 @@ class ConfigurarSalaView(PermitsPositionMixin, View):
         return redirect(destino)
 
 
+class LocalizarInventarioView(AccesoInventarioMixin, View):
+    def get(self, request, medicamento_id):
+        medicamento = get_object_or_404(
+            inventario_visible(request.user, self.practica).select_related("creado_por"),
+            pk=medicamento_id,
+        )
+        datos = datos_sala(medicamento.creado_por)
+        datos["objetivos"] = [medicamento.pk]
+        datos["localizar"] = medicamento.pk
+        return pagina(request, {
+            "gestion_sala": False, "localizacion_inventario": True,
+            "datos_sala": datos, "productos_sala": datos["productos"],
+            "propietario": medicamento.creado_por, "volver": reverse("farmatef:inventario"),
+        })
+
+
 class SalaEstudianteView(EstudianteFarmaMixin, View):
     def get(self, request, dispensacion_id=None):
         contexto = {"gestion_sala": False}
@@ -98,9 +116,16 @@ class SalaEstudianteView(EstudianteFarmaMixin, View):
                 respuesta__correcta=True, receta__curso__estudiantes=request.user,
             )
             receta = dispensacion.receta
-            curso, propietario = receta.curso, receta.creado_por
-            objetivos = list(dispensacion.lotes_usados.order_by("linea_id", "pk").values_list("lote__medicamento_id", flat=True).distinct())
+            curso = receta.curso
+            propietarios = get_user_model().objects.filter(
+                pk__in=dispensacion.lotes_usados.values("lote__medicamento__creado_por_id")
+            ).order_by("username", "pk")
+            propietario = seleccionar(propietarios, request.GET.get("docente"))
+            objetivos = list(dispensacion.lotes_usados.filter(
+                lote__medicamento__creado_por=propietario,
+            ).order_by("linea_id", "pk").values_list("lote__medicamento_id", flat=True).distinct())
             contexto.update(dispensacion=dispensacion, receta=receta, objetivos=objetivos,
+                            propietarios_entrega=propietarios,
                             volver=reverse("farmatef:practica_receta", args=[receta.pk]))
         else:
             cursos = Curso.objects.filter(estudiantes=request.user).order_by("nombre", "pk")

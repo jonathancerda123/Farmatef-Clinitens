@@ -109,3 +109,9 @@ Los paquetes 026–028 se numeraron independientemente en las dos ramas. Se cons
 034 — [Áreas docentes](034-areas-docentes/spec.md). Farmacia, Enfermería y Ambos; edición administrativa, navegación y autorización en servidor. 17 regresiones nuevas correctas y revisión visual con datos ficticios. Migración de docentes anteriores a Ambos ensayada en memoria y aplicada a la base local con respaldo y autorización explícita; aceptación final pendiente.
 
 036 — [Sala de farmacia y localización después de dispensar](036-sala-farmacia/spec.md). Reemplaza 033 con configuración docente y localizador estudiantil conectado al inventario. 128 Django (una omitida), nueve JS, build y navegador ficticio verificados. Migración 0011 aplicada a la base local con respaldo/autorización; configuración de sala y aceptación docente pendientes. 035-demo-render-gratuita conserva su identificador.
+
+053 — [Edición de medicamentos](053-edicion-inventario/spec.md). Acción por fila e historial con valores anteriores y nuevos.
+
+054 — [Recetas PDF](054-receta-pdf/spec.md). Receta de Clínica FarmaTEF con variantes documentales para la práctica.
+
+055 — [Inventario común de farmacia y prácticas por código](055-inventario-compartido/spec.md). Catálogo compartido, acceso temporal con matrícula, movimientos y ediciones auditados. Migración 0016 ensayada en memoria y aplicada a 8021 con respaldo. 164 pruebas de las apps, una omitida. Validación detallada en [055](055-inventario-compartido/validation.md).

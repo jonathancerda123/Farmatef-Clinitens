@@ -4,6 +4,7 @@ from django.db.models import F
 from django.utils import timezone
 
 from core.permissions import cargo, recetas_visibles_para_docente
+from .acceso_inventario import practica_vigente
 from .models import (
     Dispensacion,
     DispensacionLote,
@@ -16,14 +17,13 @@ from .models import (
 
 def lotes_de_practica(receta):
     return LoteInventario.objects.filter(
-        medicamento__creado_por_id=receta.creado_por_id,
         medicamento__activo=True,
         vence_el__gte=timezone.localdate(),
         unidades__gt=0,
     ).select_related("medicamento")
 
 
-def _registrar_consumo_stock(receta, actor, cantidades, *, respuesta=None, lotes_elegidos=None):
+def _registrar_consumo_stock(receta, actor, cantidades, *, respuesta=None, lotes_elegidos=None, practica=None):
     actualizar_saldo = respuesta is None
     lineas = list(receta.lineas.select_related("medicamento").order_by("id"))
     if not lineas:
@@ -72,7 +72,7 @@ def _registrar_consumo_stock(receta, actor, cantidades, *, respuesta=None, lotes
             )
             MovimientoInventario.objects.create(lote=lote, actor=actor, sentido="salida",
                 cantidad=tomar, saldo_anterior=lote.unidades, saldo_posterior=lote.unidades-tomar,
-                motivo="dispensacion", uso=uso)
+                motivo="dispensacion", uso=uso, practica=practica)
             restante -= tomar
             if not restante:
                 break
@@ -101,7 +101,7 @@ def entregar_receta(receta_id, actor, cantidades):
         raise ValidationError("Esta receta pertenece a una práctica de curso; no admite despacho docente manual.")
     if receta.estado == Receta.Estado.ENTREGADA:
         raise ValidationError("Esta receta ya está completamente entregada.")
-    if receta.sospecha_falsificacion:
+    if receta.sospecha_falsificacion or receta.motivo_rechazo_esperado in Receta.MOTIVOS_FALSIFICACION:
         raise ValidationError("La receta está marcada con sospecha de falsificación y no se puede dispensar en esta simulación.")
     if receta.vence_el < timezone.localdate():
         raise ValidationError("La receta está vencida y no puede entregarse.")
@@ -120,7 +120,7 @@ def entregar_receta(receta_id, actor, cantidades):
 @transaction.atomic
 def responder_receta(
     receta_id, estudiante, decision, motivo_rechazo="", *,
-    lotes_elegidos=None, intento=1, explicacion_otro_motivo="",
+    lotes_elegidos=None, intento=1, explicacion_otro_motivo="", practica=None,
 ):
     if not estudiante.is_active or cargo(estudiante) != "RESTRICTED":
         raise ValidationError("La práctica está disponible para estudiantes activos inscritos en el curso.")
@@ -172,7 +172,7 @@ def responder_receta(
 
     if receta.vence_el < timezone.localdate():
         expected_reason = RespuestaReceta.Motivo.VENCIDA
-    elif receta.sospecha_falsificacion:
+    elif receta.sospecha_falsificacion or receta.motivo_rechazo_esperado in Receta.MOTIVOS_FALSIFICACION:
         expected_reason = RespuestaReceta.Motivo.FALSIFICACION
     else:
         expected_reason = receta.motivo_rechazo_esperado
@@ -224,6 +224,9 @@ def responder_receta(
     )
 
     if correcta and decision == RespuestaReceta.Decision.DISPENSAR:
+        practica = practica_vigente(estudiante, getattr(practica, "pk", None), bloquear=True)
+        if practica and practica.curso_id != receta.curso_id:
+            practica = None
         cantidades = {
             linea.pk: linea.unidades
             for linea in lineas
@@ -236,6 +239,7 @@ def responder_receta(
             cantidades,
             respuesta=respuesta,
             lotes_elegidos=lotes_elegidos,
+            practica=practica,
         )
     return respuesta
 

@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from core.test_helpers import usuario
 from .forms import MedicamentoForm
-from .models import Medicamento, LoteInventario, MovimientoInventario, Receta, RecetaLinea, Dispensacion
+from .models import EdicionInventario, Medicamento, LoteInventario, MovimientoInventario, Receta, RecetaLinea, Dispensacion
 from .movimientos import mover_stock, registrar_alta
 from .sala import guardar_sala, alternar_candado
 from .services import entregar_receta
@@ -70,7 +70,7 @@ class ControlInventarioTests(TestCase):
             with self.assertRaises(ValidationError):
                 mover_stock(self.docente,self.lote.pk,sentido,1,motivo,obs,uuid4())
         with self.assertRaises(PermissionDenied):
-            mover_stock(self.ajeno,self.lote.pk,"entrada",1,"ingreso","",uuid4())
+            mover_stock(self.alumno,self.lote.pk,"entrada",1,"ingreso","",uuid4())
         lote=LoteInventario(medicamento=self.med,numero_lote="ALTA037",unidades=5,vence_el=timezone.localdate())
         registrar_alta(lote,self.docente)
         self.assertEqual(lote.movimientos.get().saldo_posterior,5)
@@ -99,9 +99,9 @@ class ControlInventarioTests(TestCase):
         self.assertNotContains(self.client.get(reverse("farmatef:inventario"),{"clasificacion":"CPU"}),"SIM 037")
         self.assertEqual(self.client.get(reverse("farmatef:movimientos")).status_code,200)
         self.client.force_login(self.ajeno)
-        self.assertEqual(self.client.post(url,{"precio":4}).status_code,404)
+        self.assertEqual(self.client.post(url,{"precio":4}).status_code,302)
         self.client.force_login(self.alumno)
-        self.assertEqual(self.client.get(reverse("farmatef:movimientos")).status_code,403)
+        self.assertRedirects(self.client.get(reverse("farmatef:movimientos")), reverse("farmatef:ingresar_inventario"))
 
     def test_dispensacion_revierte_si_falla_movimiento(self):
         receta=Receta.objects.create(numero="037-ROLL",persona_ficticia="SIM",creado_por=self.docente,vence_el=timezone.localdate())
@@ -115,6 +115,33 @@ class ControlInventarioTests(TestCase):
         self.assertEqual(linea.unidades_entregadas,0)
         self.assertFalse(Dispensacion.objects.exists())
 
+    def test_editar_medicamento_registra_historial_sin_mover_stock(self):
+        self.client.force_login(self.docente)
+        url = reverse("farmatef:editar_medicamento", args=[self.med.pk])
+        inventario = self.client.get(reverse("farmatef:inventario"))
+        self.assertContains(inventario, url)
+        self.assertNotContains(inventario, "Editar precio")
+        formulario = self.client.get(url).context["form"]
+        datos = {campo.name: campo.value() for campo in formulario if campo.value() is not None}
+        self.assertEqual(self.client.post(url, datos).status_code, 302)
+        self.assertFalse(EdicionInventario.objects.exists())
+        datos.update({"nombre": "SIM editado", "precio": 0, "stock_minimo": 4})
+        self.assertEqual(self.client.post(url, datos).status_code, 302)
+        registro = EdicionInventario.objects.get()
+        self.assertEqual(registro.actor, self.docente)
+        self.assertEqual(registro.cambios["nombre"]["anterior"], "SIM 037")
+        self.assertEqual(registro.cambios["precio"]["nuevo"], 0)
+        self.lote.refresh_from_db()
+        self.assertEqual(self.lote.unidades, 10)
+        self.assertFalse(MovimientoInventario.objects.exists())
+        self.assertContains(self.client.post(url, datos), "El medicamento cambió.")
+        self.assertEqual(EdicionInventario.objects.count(), 1)
+        historial = reverse("farmatef:movimientos")
+        self.assertContains(self.client.get(historial, {"motivo": "edicion"}), "— → 0")
+        self.client.force_login(self.ajeno)
+        self.assertContains(self.client.post(url, datos), "El medicamento cambió.")
+        self.assertContains(self.client.get(historial), "SIM editado")
+
     def test_retiro_vencido_y_admin_sin_edicion_de_stock(self):
         self.lote.vence_el=timezone.localdate()-timedelta(days=1)
         self.lote.save(update_fields=["vence_el"])
@@ -125,7 +152,7 @@ class ControlInventarioTests(TestCase):
         self.assertFalse(model_admin.has_change_permission(None,m))
         self.assertFalse(model_admin.has_delete_permission(None,m))
 
-    def test_formulario_token_impide_duplicar_y_historial_privado(self):
+    def test_formulario_token_impide_duplicar_y_historial_compartido(self):
         from .views_movimientos import MovimientoForm
         token=MovimientoForm(actor=self.docente).initial["token"]
         data={"lote":self.lote.pk,"sentido":"entrada","cantidad":4,"motivo":"ingreso","observacion":"Ingreso SIM", "token":token}
@@ -136,6 +163,6 @@ class ControlInventarioTests(TestCase):
         self.assertEqual(MovimientoInventario.objects.count(),1)
         self.assertContains(self.client.get(url),"Ingreso SIM")
         self.client.force_login(self.ajeno)
-        self.assertNotContains(self.client.get(url),"Ingreso SIM")
+        self.assertContains(self.client.get(url),"Ingreso SIM")
         self.client.force_login(self.admin)
         self.assertContains(self.client.get(url),"Ingreso SIM")

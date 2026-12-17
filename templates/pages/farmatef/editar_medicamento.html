@@ -1,0 +1,21 @@
+{% extends 'components/Layout/base_extendido.html' %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/movimientos-farmacia.css' %}">{% endblock %}
+{% block head_title %}Editar medicamento | FarmaTEF{% endblock %}
+{% block page_title %}Editar medicamento{% endblock %}
+{% block content_main %}
+<a class="btn-secondary" href="{% url 'farmatef:inventario' %}">Volver al inventario</a>
+<section class="movimientos-panel">
+  <h2>{{ medicamento.nombre }}</h2>
+  <p>Para ajustar las existencias, registra una entrada o salida en <a href="{% url 'farmatef:movimientos' %}">Movimientos e ingresos</a>.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include 'components/design/form_errors.html' with form=form %}
+    {% for field in form.hidden_fields %}{{ field }}{{ field.errors }}{% endfor %}
+    <div class="movimientos-registro">
+      {% for field in form.visible_fields %}<div>{% include 'components/design/field.html' with field=field %}</div>{% endfor %}
+      <div class="movimientos-acciones"><button type="submit" class="btn-primary">Guardar cambios</button></div>
+    </div>
+  </form>
+</section>
+{% endblock %}

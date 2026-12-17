@@ -236,4 +236,5 @@ class AreasDocentesTests(TestCase):
         self.assertContains(response, f'href="{reverse("clinitens")}"')
         self.assertContains(response, f'href="{reverse("farmatef:practica_recetas")}"')
         self.assertNotContains(response, f'href="{reverse("clinitensdocente:cursos")}"')
-        self.assertEqual(self.client.get(reverse("farmatef:inventario")).status_code, 403)
+        self.assertRedirects(self.client.get(reverse("farmatef:inventario")), reverse("farmatef:ingresar_inventario"))
+        self.assertEqual(self.client.post(reverse("farmatef:inventario"), {}).status_code, 403)

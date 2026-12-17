@@ -26,7 +26,9 @@ from .forms import (
 )
 from .geometria_sala import compartimentos, nombre_compartimento
 from .inventario import TIPOS_ALERTA, filtrar_inventario, inventario_visible
+from .acceso_inventario import AccesoInventarioMixin, practica_vigente
 from .models import Dispensacion, DispensacionLote, LoteInventario, Medicamento, Receta, RecetaLinea, RespuestaReceta
+from .receta_pdf import receta_pdf
 from .services import eliminar_receta, entregar_receta, lotes_de_practica, responder_receta
 
 
@@ -81,12 +83,12 @@ class EtiquetadoView(PermitsPositionMixin, EtiquetaBaseView):
         return EtiquetaLoteForm(data, actor=request.user)
 
 
-class InventarioView(PermitsPositionMixin, TemplateView):
+class InventarioView(AccesoInventarioMixin, TemplateView):
     template_name = "pages/farmatef/inventario.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        medicamentos = inventario_visible(self.request.user)
+        medicamentos = inventario_visible(self.request.user, self.practica)
         clasificaciones = (
             medicamentos.exclude(clasificacion="").order_by("clasificacion")
             .values_list("clasificacion", flat=True).distinct()
@@ -97,6 +99,7 @@ class InventarioView(PermitsPositionMixin, TemplateView):
         if clasificacion:
             medicamentos = medicamentos.filter(clasificacion="" if clasificacion == "__sin_clasificar__" else clasificacion)
         context.update(
+            practica=self.practica,
             medicamentos=list(filtrar_inventario(medicamentos.select_related("ubicacion_farmacia__mueble__sala").prefetch_related("lotes"), busqueda, alerta)),
             busqueda=busqueda,
             clasificacion=clasificacion,
@@ -253,7 +256,7 @@ class RecetasView(PermitsPositionMixin, View):
                 vence_el=receta_form.cleaned_data["vence_el"],
                 curso=receta_form.cleaned_data["curso"],
                 motivo_rechazo_esperado=receta_form.cleaned_data["motivo_rechazo_esperado"],
-                sospecha_falsificacion=receta_form.cleaned_data["motivo_rechazo_esperado"] == "FALSIFICACION",
+                sospecha_falsificacion=receta_form.cleaned_data["motivo_rechazo_esperado"] in Receta.MOTIVOS_FALSIFICACION,
                 pista_estudiante=receta_form.cleaned_data["pista_estudiante"].strip(),
                 retroalimentacion_docente=receta_form.cleaned_data["retroalimentacion_docente"].strip(),
                 creado_por=request.user,
@@ -271,6 +274,14 @@ class RecetasView(PermitsPositionMixin, View):
             ])
         messages.success(request, f"Receta {receta.numero} asignada al curso {receta.curso.nombre}.")
         return redirect(f"{reverse('farmatef:recetas')}?{urlencode({'numero': receta.numero})}")
+
+
+class RecetaDocentePDFView(RecetasView):
+    http_method_names = ["get", "head"]
+
+    def get(self, request, receta_id):
+        receta = get_object_or_404(self.get_queryset(), pk=receta_id)
+        return respuesta_pdf_receta(receta)
 
 
 class IntentosRecetaView(PermitsPositionMixin, View):
@@ -468,6 +479,7 @@ class PracticaRecetasView(EstudianteFarmaMixin, View):
                 form.cleaned_data["motivo_rechazo"],
                 intento=form.cleaned_data["intento"] or 1,
                 explicacion_otro_motivo=form.cleaned_data["explicacion_otro_motivo"],
+                practica=practica_vigente(request.user, request.session.get("practica_inventario")),
                 lotes_elegidos={
                     linea_id: form.cleaned_data[campo].pk
                     for linea_id, campo in form.campos_lotes.items()
@@ -481,3 +493,21 @@ class PracticaRecetasView(EstudianteFarmaMixin, View):
             if dispensacion:
                 return redirect("farmatef:localizar_dispensacion", dispensacion_id=dispensacion.pk)
         return redirect("farmatef:practica_receta", receta_id=receta_id)
+
+
+def respuesta_pdf_receta(receta):
+    response = FileResponse(
+        receta_pdf(receta),
+        filename=f"receta-simulada-{receta.pk}.pdf",
+        content_type="application/pdf",
+    )
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+class RecetaEstudiantePDFView(PracticaRecetasView):
+    http_method_names = ["get", "head"]
+
+    def get(self, request, receta_id):
+        receta = get_object_or_404(self.get_queryset(), pk=receta_id)
+        return respuesta_pdf_receta(receta)

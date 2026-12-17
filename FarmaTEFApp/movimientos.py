@@ -1,18 +1,14 @@
 """Operaciones de inventario: saldo e historial se confirman juntos."""
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
-from core.permissions import es_administrador, es_docente_de_area
-from UsuarioApp.models import AreaDocente
+from .acceso_inventario import comprobar_edicion
 from .models import LoteInventario, MovimientoInventario
 
 
-def autorizar(actor, medicamento):
-    if not es_docente_de_area(actor, AreaDocente.FARMACIA) or (
-        medicamento.creado_por_id != actor.pk and not es_administrador(actor)
-    ):
-        raise PermissionDenied
+def autorizar(actor, medicamento, practica=None):
+    return comprobar_edicion(actor, practica)
 
 
 @transaction.atomic
@@ -30,13 +26,13 @@ def registrar_alta(lote, actor):
 
 
 @transaction.atomic
-def mover_stock(actor, lote_id, sentido, cantidad, motivo, observacion, operacion):
+def mover_stock(actor, lote_id, sentido, cantidad, motivo, observacion, operacion, practica=None):
     lote = LoteInventario.objects.select_for_update().select_related("medicamento").get(pk=lote_id)
-    autorizar(actor, lote.medicamento)
+    practica = autorizar(actor, lote.medicamento, practica)
     anterior = MovimientoInventario.objects.filter(operacion=operacion).first()
     if anterior:
-        if (anterior.actor_id, anterior.lote_id, anterior.sentido, anterior.cantidad, anterior.motivo, anterior.observacion) != (
-            actor.pk, lote.pk, sentido, cantidad, motivo, observacion
+        if (anterior.actor_id, anterior.lote_id, anterior.sentido, anterior.cantidad, anterior.motivo, anterior.observacion, anterior.practica_id) != (
+            actor.pk, lote.pk, sentido, cantidad, motivo, observacion, getattr(practica, "pk", None)
         ):
             raise ValidationError("Este formulario ya se utilizó para otra operación. Recarga la página.")
         return anterior
@@ -60,5 +56,5 @@ def mover_stock(actor, lote_id, sentido, cantidad, motivo, observacion, operacio
     return MovimientoInventario.objects.create(
         lote=lote, actor=actor, sentido=sentido, cantidad=cantidad, motivo=motivo,
         saldo_anterior=lote.unidades, saldo_posterior=nuevo,
-        observacion=observacion, operacion=operacion,
+        observacion=observacion, operacion=operacion, practica=practica,
     )

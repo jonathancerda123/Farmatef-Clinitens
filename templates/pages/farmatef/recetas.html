@@ -64,6 +64,7 @@
         {% if tiene_intentos %}
           <a class="btn-primary mt-4" href="{% url 'farmatef:intentos_receta' receta.pk %}">Ver intentos</a>
         {% endif %}
+        <a class="btn-secondary mt-4" target="_blank" rel="noopener" href="{% url 'farmatef:receta_docente_pdf' receta.pk %}">Vista previa de receta PDF ↗</a>
         {% if receta.sospecha_falsificacion %}<p class="mt-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">Esta receta quedó marcada para revisión por sospecha de falsificación. La simulación bloquea cualquier despacho.</p>{% elif receta.curso_id %}<p class="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">El docente no registra una entrega manual de este caso; el alumno realizará el ejercicio. Cada dispensación correcta se audita por estudiante.</p>{% elif receta.estado != 'ENTREGADA' and receta.vence_el >= today %}
           <form method="post" action="{% url 'farmatef:entregar_receta' receta.id %}" class="mt-5 space-y-3">
             {% csrf_token %}{{ entrega_formset.management_form }}
