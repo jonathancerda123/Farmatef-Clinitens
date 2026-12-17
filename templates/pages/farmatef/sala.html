@@ -2,8 +2,8 @@
 {% load static %}
 {% block head_title %}Sala de farmacia | FarmaTEF{% endblock %}
 {% block page_title %}Sala de farmacia{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/sala-farmacia.css' %}?v=052-2">{% endblock %}
-{% block javascript %}<script type="module" src="{% static 'js/sala-farmacia.js' %}?v=052-2"></script>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/sala-farmacia.css' %}?v=052-3">{% endblock %}
+{% block javascript %}<script type="module" src="{% static 'js/sala-farmacia.js' %}?v=052-3"></script>{% endblock %}
 {% block content_main %}
 <div id="sala-farmacia"{% if gestion_sala %} data-gestion="true"{% endif %} data-bloqueado="{{ datos_sala.plano_bloqueado|yesno:'true,false' }}">
  <div class="sala-toolbar"><a class="btn-primary" href="{% if volver %}{{ volver }}{% else %}{% url 'farmatef' %}{% endif %}">{% if dispensacion %}Volver al resultado{% elif gestion_sala %}Volver a FarmaTEF{% else %}Volver a mis recetas{% endif %}</a>{% if gestion_sala %}<a class="btn-secondary" href="{% url 'farmatef:inventario' %}">Inventario</a>{% endif %}</div>
@@ -31,6 +31,7 @@
  <div class="sala-layout">
   <section class="sala-mapa" aria-labelledby="sala-plano-titulo"><h2 id="sala-plano-titulo">Plano de la sala</h2>
    <div id="sala-camara" class="sala-camera" hidden>
+     <p class="sala-muted sala-camera-help">Arrastra el plano para girarlo e inclinarlo.</p>
      <label>Giro horizontal <input type="range" name="azimuth" min="0" max="360" value="45"></label>
      <label>Inclinación vertical <input type="range" name="elevation" min="15" max="75" value="34"></label>
    </div>

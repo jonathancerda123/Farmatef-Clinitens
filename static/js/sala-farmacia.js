@@ -21,13 +21,44 @@ if(root){
  const cameraControls = q('sala-camara');
  const camera = {azimuth:45, elevation:34};
  let cameraFrame = 0;
+ let cameraDrag;
+ let movedCamera = false;
  cameraControls?.addEventListener('input', event => {
    camera[event.target.name] = Number(event.target.value);
+   scheduleCameraRender();
+ });
+ function scheduleCameraRender() {
    if (cameraFrame) return;
    cameraFrame = requestAnimationFrame(() => {
      cameraFrame = 0;
      if (mode === '3D') renderMap();
    });
+ }
+ map.addEventListener('pointerdown', event => {
+   if (!map.classList.contains('is-isometric') || !event.isPrimary || event.button !== 0) return;
+   movedCamera = false;
+   cameraDrag = {id:event.pointerId, x:event.clientX, y:event.clientY, ...camera};
+ });
+ map.addEventListener('pointermove', event => {
+   if (cameraDrag?.id !== event.pointerId || !(event.buttons & 1)) return;
+   const dx = event.clientX - cameraDrag.x, dy = event.clientY - cameraDrag.y;
+   if (!movedCamera && Math.hypot(dx,dy) < 5) return;
+   if (!movedCamera) {
+     movedCamera = true;
+     map.setPointerCapture(event.pointerId);
+   }
+   camera.azimuth = ((cameraDrag.azimuth + dx * .5) % 360 + 360) % 360;
+   camera.elevation = Math.max(15, Math.min(75, cameraDrag.elevation + dy * .35));
+   for (const control of cameraControls.querySelectorAll('input')) control.value = camera[control.name];
+   scheduleCameraRender();
+ });
+ for (const type of ['pointerup','pointercancel','lostpointercapture']) {
+   map.addEventListener(type, event => {
+     if (cameraDrag?.id === event.pointerId) cameraDrag = null;
+   });
+ }
+ map.addEventListener('dragstart', event => {
+   if (map.classList.contains('is-isometric')) event.preventDefault();
  });
  let mode = '2D', drawIsometric;
  for (const button of views.querySelectorAll('button')) button.disabled = false;
@@ -56,6 +87,10 @@ if(root){
    renderMap();
  });
  map.addEventListener('click', event => {
+   if (mode === '3D' && movedCamera && event.detail) {
+     event.preventDefault();
+     return;
+   }
    const item = event.target.closest('[data-iso-id]');
    if (!item) return;
    event.preventDefault();
