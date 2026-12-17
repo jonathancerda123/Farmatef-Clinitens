@@ -44,3 +44,7 @@ Del 2026-11-24 al 2026-12-21 transcurren 27 días. PostgreSQL Free vence 30 día
 Web Service Free: suspensión después de 15 minutos sin tráfico, arranque aproximado de un minuto, sistema de archivos efímero, sin disco persistente. PostgreSQL Free: una base por workspace, 1 GB, 30 días, sin respaldos administrados. Se deben comprobar horas, transferencia y minutos de compilación disponibles en la cuenta; sin método de pago, los excesos pueden suspender servicios o nuevas compilaciones.
 
 Fuente oficial consultada el 2026-11-24: [Deploy for Free](https://render.com/docs/free). Despliegues: [Deploying on Render](https://render.com/docs/deploys).
+
+## Carga del arsenal autorizada — 2026-12-17
+
+RF-035-09: solicitud explícita de ingresar el PDF en el inventario de Render con precios, existencias, lotes y ubicaciones ficticios por orden alfabético. Destino exclusivo admin del servicio existente. Fuente de 363 presentaciones ya incluida/cotejada (007/038); conservar nombre, concentración, forma, clasificación y observaciones. No borrar el registro de prueba ni tocar cuentas, recetas o inventarios ajenos. Sin cambios de esquema ni main, con presupuesto cero.

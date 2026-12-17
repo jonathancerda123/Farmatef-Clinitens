@@ -24,3 +24,5 @@ Autorización explícita posterior del 16/12: commit/push de la preparación a c
 El 2026-11-24 Valentina acepta empezar pruebas siempre que no haya gasto. Se consideran autorizadas la preparación y pruebas aisladas dentro de ese límite. Confirmó el inicio de sesión; panel Render autenticado comprobado y formulario New Web Service abierto, sin crear recursos. Rama temporal y worktree creados; no se hicieron commits/push. No solicitar contraseñas ni tokens por el chat; usar acceso interactivo si se necesita.
 
 Publicación, despliegue gratuito, activación admin, retirada de variables iniciales y nuevo ingreso realizados el 16/12; detalles e identificadores en validation.md. Próximo paso: recorrer las funciones docentes/estudiantiles con datos ficticios y ensayar exportación/restauración antes de depender de la demo. No integrar en main en este alcance.
+
+- [ ] T-035-13 — Cotejar PDF, preparar/ensayar carga APS aditiva e idempotente, aplicar solo a admin Render y revisar inventario/localizador; restaurar Start Command. RF-035-09.

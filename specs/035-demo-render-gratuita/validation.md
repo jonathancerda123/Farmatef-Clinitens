@@ -1,5 +1,13 @@
 # Validación — 035
 
+## Recorrido autenticado de ubicación y cámara — 2026-12-17
+
+La usuaria inició sesión directamente y pidió comprobar ambas funciones. En Render, inventario inicialmente vacío y sala existente de 10 × 9 m con Estante deslizante 1. En vista 3D, arrastre real desde (160,280) a (280,245): giro 45° → 105°, inclinación 34° → 22°; capturas antes/después muestran cambio de orientación del suelo y estante. Controles por teclado también comprobados: giro 45° → 46° e inclinación 34° → 35°.
+
+Se creó exclusivamente el registro ficticio PRUEBA Render ubicación 17-12, precio/mínimo cero, observación de prueba, sin lotes ni stock (medicamento 1). Se confirmó Ubicación pendiente. Se desbloqueó la sala existente para asignarle Estante deslizante 1/F2-1 (Fondo · columna 2 · fila 1) y se volvió a bloquear; no se movieron muebles. Un intento usando la etiqueta en vez del código del datalist fue rechazado por validación; con F2-1 se guardó correctamente. Nueva navegación al inventario confirmó persistencia del enlace.
+
+El enlace abrió una pestaña nueva en /farmatef/sala/configurar/?docente=1&medicamento=1, vista 3D activa, estante y compartimento seleccionados, mensaje de ubicación y medicamento de prueba en el contenido. Captura revisada: compartimento del fondo visible y resaltado en verde; sin stock conserva referencia de ubicación. Pestaña del resultado conservada. Registro ficticio permanece identificado en la demo; no se borró ni se crearon lotes/recetas. Alcance: cuenta admin y ese estante; no prueba carga, otros roles ni todos los muebles. Sin cambios de código, despliegue o plan.
+
 ## Integración de valentina — 2026-12-17
 
 La usuaria solicitó incluir en Render los nuevos cambios de valentina. git fetch origin valentina confirmó 2766cfc, con fa56db6: localizador del inventario y giro/inclinación del plano 3D, incluido arrastre con mouse (052). Se integró origin/valentina mediante merge --no-commit --no-ff en codex/pruebas-render, sin conflictos. Catorce archivos de la funcionalidad, 145 líneas agregadas/16 retiradas. Sin cambios de modelos, migraciones o dependencias. Configuración Render, activación de talleres y scripts conservados.
@@ -112,3 +120,9 @@ No se ejecutaron Gunicorn/Bash en Linux, conexión PostgreSQL, navegador de apli
 ## Próximo paso
 
 Preparación local lista para revisión y autorización de commit/push de codex/pruebas-render. Después, comprobar build Linux y PostgreSQL en recursos Free; las exclusiones de correo y adjuntos temporales deben quedar visibles en la revisión. No se declara aceptación ni preparación para producción.
+
+## Preparación APS Render — 2026-12-17
+
+PDF de siete páginas extraído con pypdf del runtime incluido; 363 presentaciones JSON cotejadas en sus cinco campos contra su página: cero campos ausentes normalizando Unicode/espacios/case. Página 1 renderizada con Poppler y revisada visualmente. SHA-256 PDF 6f30150792f992b05bbdac332754c2c172e99f8327fb6f02f4a2f635ebe75247. Documento tratado como datos. Estado observado previo en navegador: admin, inventario con un registro de prueba sin stock, estante deslizante de siete filas/35 compartimentos. Aplicación aún pendiente.
+
+Ensayo del script cargar_arsenal_demo con core.test_settings y venv-demo: manage.py test deploy.render.test_arsenal, cuatro pruebas correctas en 4,614 s; base en memoria. Carga de 363 productos/lotes/entradas/ubicaciones y conservación del registro previo/geometría/candado; secuencia alfabética por tramos en 35 compartimentos; reintento no duplica. Fallo simulado en décima alta revierte productos, lotes, ubicaciones y versión. Inventario distinto aborta. Sin lectura ni escritura de base local.
