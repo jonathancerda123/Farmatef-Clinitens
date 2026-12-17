@@ -1,6 +1,12 @@
 # Plan técnico — 035
 
+## Actualización desde valentina — 2026-12-17
+
+Solicitud explícita de incluir en el Render existente los cambios nuevos de valentina. Referencia consultada con git fetch origin valentina: 2766cfc (incluye fa56db6), ubicación de inventario y giro de plano 3D de spec 052. Integrar origin/valentina solo en codex/pruebas-render, conservando core/render_demo_settings, scripts de despliegue, opción de talleres y base PostgreSQL existente. No hay migraciones ni dependencias nuevas entre 817a5f0 y 2766cfc. Antes del merge registrar las notas propias pendientes y descartar solo los artefactos de build que produjo esta copia aislada; preservar el trabajo local del manual en la carpeta principal. Validar suite Django, regresiones Render, JavaScript, cotejo y build. Publicar la integración en la rama autorizada y desplegar su commit exacto en srv-dcheof9ksfps739ufeng; verificar login/taller y recursos de sala actualizados. Main parte en 2766cfc y no se modifica. Mantener Free, URL con -demo y cancelación del servicio nuevo.
+
 ## Reanudación — 2026-12-16
+
+Cambio de dirección CANCELADO por la usuaria el 16/12: el renombrado solo cambió la etiqueta; se restauró clinitens-farmatef-demo. Se llegó a preparar un formulario de servicio nuevo, pero NO se creó el recurso y el formulario se cerró al interrumpirse la tarea. La usuaria pidió conservar el servicio y enlace existentes. No crear ni suspender servicios por este plan anterior. Mantener https://clinitens-farmatef-demo.onrender.com/ salvo nueva solicitud explícita.
 
 Corrección posterior autorizada: definir CLINITENS_TALLER_INVITADOS mediante env.bool en core/render_demo_settings.py, con default False. Añadir regresión que importe la configuración pública y consulte login/entrada de taller con la opción habilitada y deshabilitada, sin conectar ninguna base. Ejecutar también TallerClinicoTests y DAUPresentationTests existentes. Publicar la corrección solo en codex/pruebas-render, añadir CLINITENS_TALLER_INVITADOS=1 en el servicio Free y desplegar el commit nuevo. Comprobar enlace visible y formulario público sin generar participantes ni tocar la sesión admin de la usuaria.
 

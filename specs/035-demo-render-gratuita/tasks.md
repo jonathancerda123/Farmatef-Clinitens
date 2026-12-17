@@ -12,6 +12,8 @@ Spec: [spec.md](spec.md). Plan: [plan.md](plan.md).
 - [ ] T-035-08 — Medir carga acordada, ensayar recuperación y preparar contingencia local para la defensa probable del 21/12. RF-035-05/06.
 - [x] T-035-09 — Retirar exclusivamente las tres variables iniciales y comprobar acceso. RF-035-02/03/04. Cinco claves de funcionamiento conservadas; despliegue Live, sesión persistente y logout/login como admin correctos el 16/12. No se consultó su contraseña.
 - [x] T-035-10 — Leer y habilitar la opción de talleres en Render; probar login y ruta de taller en ambos estados y revisar en el servicio público. RF-035-08. Commit 24b76df desplegado Live el 16/12 con CLINITENS_TALLER_INVITADOS=1; once regresiones Render y ocho de talleres/DAU correctas. Enlace visible y navegación al formulario público comprobados. Sin cambios en main ni reglas clínicas.
+T-035-11 — **Cancelada por la usuaria el 16/12**. No se creó servicio nuevo ni se suspendió el anterior. Conservar el enlace con -demo; no retomar el cambio de URL salvo nueva solicitud.
+- [ ] T-035-12 — Integrar y desplegar los cambios nuevos de valentina 2766cfc en el servicio existente; suite, build y verificación de login/taller/recursos de sala. Autorizado el 17/12; sin cambios en main, datos locales ni planes Free.
 
 ## Autorización y reanudación
 
