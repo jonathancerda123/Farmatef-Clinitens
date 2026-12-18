@@ -147,3 +147,5 @@ Render dep-dci6n99ksfps73fppckg Live en 1m 36s. Antes de migrate: log RESPALDO_0
 
 ## Actualización 2026-12-18 a 9f05958
 Solicitud explícita de main y Render. Fetch confirmó que main/origin-main y valentina/origin-valentina ya apuntaban a 9f05958 antes de integrar; sin nueva mutación necesaria en main. Merge Render 3fe4db6 sin conflictos conserva configuración y datos; mejoras laboratorio/PDF y códigos breves 056/057, sin migraciones. Validación aislada: 167 Django, 166 correctas/una omitida, 30,443 s; cotejo sin cambios; sintaxis JS laboratorio correcta, 17 pruebas JS y build Tailwind correctos. Sin base habitual ni modificaciones del manual local. Publicación/despliegue pendientes al registrar.
+
+Actualización 18/12 completada: 333b980 publicado en origin/codex/pruebas-render; Manual Deploy dep-dciavpkipgvc738eo2p0 confirmó fuente 333b980 y Deploy succeeded | Live en 1m 58s. Log No migrations to apply. Login público verificado y acceso a taller visible, sin iniciar sesión ni editar datos. Main ya estaba en 9f05958 y conserva ese commit. No se acredita recorrido autenticado de laboratorio/PDF en Render en esta comprobación.
