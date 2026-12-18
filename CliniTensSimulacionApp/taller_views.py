@@ -1,6 +1,5 @@
 from datetime import timedelta
 from hashlib import sha256
-from secrets import token_hex
 from uuid import uuid4
 
 from django import forms
@@ -20,6 +19,7 @@ from django.views.generic import FormView
 
 from CliniTensDocenteApp.models import Curso
 from core.permissions import es_docente_de_area, objetos_del_docente
+from core.codigos import ALFABETO_CODIGO, LONGITUD_CODIGO, generar_codigo_breve
 from UsuarioApp.models import AreaDocente
 from .models import CasoSimulacion, ParticipanteTaller, TallerClinico
 
@@ -54,7 +54,11 @@ class CrearTallerForm(forms.Form):
 
 
 class IngresarTallerForm(forms.Form):
-    codigo = forms.RegexField(r"^[A-Fa-f0-9]{16}$", label="Código del taller", max_length=16)
+    codigo = forms.RegexField(
+        rf"(?i)^(?:[{ALFABETO_CODIGO}]{{{LONGITUD_CODIGO}}}|[A-F0-9]{{16}})$",
+        label="Código del taller", max_length=16,
+        widget=forms.TextInput(attrs={"placeholder": "Código de 8 caracteres", "autocomplete": "off"}),
+    )
     alias = forms.CharField(
         label="Alias para la práctica", max_length=50,
         help_text="Usa un alias ficticio que tu docente pueda reconocer. Ejemplo: Mesa 3.",
@@ -76,13 +80,19 @@ class TallerGestionView(TallerDocenteMixin, FormView):
         }
 
     def form_valid(self, form):
-        codigo = token_hex(8).upper()
-        TallerClinico.objects.create(
-            caso=form.cleaned_data["caso"], creado_por=self.request.user,
-            huella_codigo=huella(codigo), vence_en=timezone.now() + timedelta(hours=2),
-        )
-        self.request.session["codigo_taller_recien_creado"] = codigo
-        return redirect("clinitens_simulacion:taller_gestion")
+        for _ in range(10):
+            codigo = generar_codigo_breve()
+            _, creado = TallerClinico.objects.get_or_create(
+                huella_codigo=huella(codigo), defaults={
+                    "caso": form.cleaned_data["caso"], "creado_por": self.request.user,
+                    "vence_en": timezone.now() + timedelta(hours=2),
+                },
+            )
+            if creado:
+                self.request.session["codigo_taller_recien_creado"] = codigo
+                return redirect("clinitens_simulacion:taller_gestion")
+        form.add_error(None, "No se pudo generar un código disponible. Vuelve a intentarlo.")
+        return self.form_invalid(form)
 
     def get(self, request, *args, **kwargs):
         return self.render_to_response(self.get_context_data(

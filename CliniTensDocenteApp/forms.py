@@ -108,11 +108,15 @@ class CodigoActividadForm(BaseTailwindForm):
             "codigo": forms.TextInput(
                 attrs={
                     "maxlength": 30,
-                    "placeholder": "Ej.: MQ2026-01",
+                    "placeholder": "Automático o código personalizado",
                     "style": "text-transform:uppercase",
                 }
             )
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["codigo"].required = False
 
     def clean_codigo(self):
         return self.cleaned_data["codigo"].upper().strip()

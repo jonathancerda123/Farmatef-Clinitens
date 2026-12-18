@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.test import TestCase
 from django.urls import reverse
@@ -32,7 +33,9 @@ class PracticaInventarioTests(TestCase):
     def abrir(self):
         self.client.force_login(self.docente)
         self.assertRedirects(self.client.post(self.gestion, {"curso": self.curso.pk, "minutos": 60}), self.gestion)
-        return PracticaInventario.objects.get()
+        practica = PracticaInventario.objects.get()
+        self.assertRegex(practica.codigo, r"^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$")
+        return practica
 
     def probar_edicion(self):
         form = self.client.get(self.editar).context["form"]
@@ -94,3 +97,20 @@ class PracticaInventarioTests(TestCase):
         self.assertRedirects(self.client.post(self.gestion, {"accion": "cerrar", "practica": practica.pk}), self.gestion)
         self.client.force_login(self.alumno)
         self.assertContains(self.client.post(self.ingreso, {"codigo": practica.codigo}), "Código no disponible")
+
+    def test_codigo_anterior_y_reintento_de_colision(self):
+        antigua = PracticaInventario.objects.create(
+            codigo="A123456789BC", curso=self.curso, docente=self.docente,
+            vence_en=timezone.now() + timedelta(minutes=60),
+        )
+        PracticaInventario.objects.create(
+            codigo="ABCD2345", curso=self.curso, docente=self.docente,
+            vence_en=timezone.now() + timedelta(minutes=60),
+        )
+        self.client.force_login(self.docente)
+        nueva = {"curso": self.curso.pk, "minutos": 60}
+        with patch("FarmaTEFApp.views_practica_inventario.generar_codigo_breve", side_effect=["ABCD2345", "XYZW6789"]):
+            self.assertRedirects(self.client.post(self.gestion, nueva), self.gestion)
+        self.assertEqual(PracticaInventario.objects.count(), 3)
+        self.client.force_login(self.alumno)
+        self.assertRedirects(self.client.post(self.ingreso, {"codigo": antigua.codigo.lower()}), self.inventario)

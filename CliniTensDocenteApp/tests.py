@@ -1,4 +1,5 @@
 import json
+from unittest.mock import patch
 from django.test import TestCase
 from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -32,6 +33,18 @@ class SeguridadDocenteTests(TestCase):
     def test_otro_docente_no_revisa_rubrica_ajena(self):
         self.client.force_login(self.otro)
         self.assertEqual(self.client.get(reverse("clinitensdocente:ficha_rubrica", args=[self.ficha.pk])).status_code, 404)
+
+    def test_codigo_actividad_automatico_y_personalizado(self):
+        self.client.force_login(self.docente)
+        url = reverse("clinitensdocente:codigos")
+        existente = CodigoActividad.objects.create(codigo="ABCD2345", caso_clinico=self.caso, creado_por=self.docente)
+        with patch("CliniTensDocenteApp.views.generar_codigo_breve", side_effect=[existente.codigo, "XYZW6789"]):
+            self.assertRedirects(self.client.post(url, {"codigo": "", "caso_clinico": self.caso.pk}), url)
+        nuevo = CodigoActividad.objects.get(codigo="XYZW6789")
+        self.assertEqual(nuevo.creado_por, self.docente)
+        self.assertFalse(nuevo.activo)
+        self.assertRedirects(self.client.post(url, {"codigo": "clase-01", "caso_clinico": self.caso.pk}), url)
+        self.assertTrue(CodigoActividad.objects.filter(codigo="CLASE-01").exists())
 
     def test_otro_docente_no_edita_caso(self):
         self.client.force_login(self.otro)

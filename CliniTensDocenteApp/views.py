@@ -6,6 +6,7 @@ from core.permissions import (
     objetos_del_docente,
 )
 from core.mixins import PropietarioMixin, FormularioDocenteMixin
+from core.codigos import generar_codigo_breve
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_GET
@@ -664,9 +665,26 @@ class CodigoListCreateView(PermitsPositionMixin, ListView):
         if form.is_valid():
             codigo = form.save(commit=False)
             codigo.creado_por = codigo.curso.creado_por if codigo.curso_id else codigo.caso_clinico.creado_por
-            codigo.save()
-            messages.success(request, "Código de actividad creado.")
-            return redirect("clinitensdocente:codigos")
+            if codigo.codigo:
+                codigo.save()
+                creado = True
+            else:
+                creado = False
+                creador = codigo.creado_por
+                for _ in range(10):
+                    codigo, creado = CodigoActividad.objects.get_or_create(
+                        codigo=generar_codigo_breve(), defaults={
+                            "caso_clinico": form.cleaned_data["caso_clinico"],
+                            "curso": form.cleaned_data["curso"],
+                            "creado_por": creador,
+                        },
+                    )
+                    if creado:
+                        break
+            if creado:
+                messages.success(request, f"Código de actividad creado: {codigo.codigo}.")
+                return redirect("clinitensdocente:codigos")
+            form.add_error("codigo", "No se pudo generar un código disponible. Vuelve a intentarlo.")
         self.object_list = self.get_queryset()
         return self.render_to_response(self.get_context_data(form=form))
 

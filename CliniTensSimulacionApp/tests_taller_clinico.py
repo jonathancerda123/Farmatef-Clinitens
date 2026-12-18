@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
@@ -8,6 +9,7 @@ from CliniTensDocenteApp.models import Curso
 from core.test_helpers import usuario
 from .forms import ContenidoLaboratorioDocenteForm
 from .models import AtencionEnfermeria, CasoSimulacion, ParticipanteTaller, TallerClinico
+from .taller_views import huella
 
 
 class TallerClinicoTests(TestCase):
@@ -36,6 +38,7 @@ class TallerClinicoTests(TestCase):
     def crear_codigo(self):
         response = self.client.post(self.gestion, {"caso": self.caso.pk}, follow=True)
         codigo = response.context["codigo_generado"]
+        self.assertRegex(codigo, r"^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{8}$")
         self.assertContains(response, codigo)
         self.assertNotContains(self.client.get(self.gestion), codigo)
         return codigo
@@ -60,6 +63,19 @@ class TallerClinicoTests(TestCase):
         self.assertEqual(atencion.estudiante_id, participante.usuario_id)
         self.assertEqual(atencion.caso_id, self.caso.pk)
         self.assertEqual(invitado.get(reverse("clinitens_simulacion:enfermeria_pdf", args=[atencion.pk])).status_code, 200)
+
+    def test_codigo_anterior_y_colision_con_codigo_breve(self):
+        anterior = "A123456789ABCDEF"
+        TallerClinico.objects.create(
+            caso=self.caso, creado_por=self.docente, huella_codigo=huella(anterior),
+            vence_en=timezone.now() + timedelta(hours=1),
+        )
+        with patch("CliniTensSimulacionApp.taller_views.generar_codigo_breve", return_value="ABCD2345"):
+            self.assertEqual(self.crear_codigo(), "ABCD2345")
+        with patch("CliniTensSimulacionApp.taller_views.generar_codigo_breve", side_effect=["ABCD2345", "XYZW6789"]):
+            self.assertEqual(self.crear_codigo(), "XYZW6789")
+        self.assertRedirects(Client().post(self.ingreso, {"codigo": anterior.lower(), "alias": "Mesa SIM"}), self.practica)
+        self.assertEqual(TallerClinico.objects.count(), 3)
 
     def test_cierre_expiracion_y_cupo_bloquean_nuevos_ingresos(self):
         codigo = self.crear_codigo()

@@ -1,5 +1,4 @@
 from datetime import timedelta
-from secrets import token_hex
 
 from django import forms
 from django.contrib import messages
@@ -13,6 +12,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 
 from CliniTensDocenteApp.models import Curso
 from core.permissions import cargo, cursos_visibles_para_docente, es_administrador
+from core.codigos import generar_codigo_breve
 from .acceso_inventario import docente_inventario, practica_vigente
 from .forms import INPUT
 from .models import PracticaInventario
@@ -64,19 +64,23 @@ class GestionPracticaInventarioView(LoginRequiredMixin, View):
             return redirect("farmatef:practicas_inventario")
         form = AbrirPracticaForm(request.POST, actor=request.user)
         if form.is_valid():
-            PracticaInventario.objects.create(
-                codigo=token_hex(6).upper(),
-                curso=form.cleaned_data["curso"], docente=request.user,
-                vence_en=timezone.now() + timedelta(minutes=form.cleaned_data["minutos"]),
-            )
-            messages.success(request, "Práctica abierta. Comparte el código con el curso.")
-            return redirect("farmatef:practicas_inventario")
+            for _ in range(10):
+                _, creado = PracticaInventario.objects.get_or_create(
+                    codigo=generar_codigo_breve(), defaults={
+                        "curso": form.cleaned_data["curso"], "docente": request.user,
+                        "vence_en": timezone.now() + timedelta(minutes=form.cleaned_data["minutos"]),
+                    },
+                )
+                if creado:
+                    messages.success(request, "Práctica abierta. Comparte el código con el curso.")
+                    return redirect("farmatef:practicas_inventario")
+            form.add_error(None, "No se pudo generar un código disponible. Vuelve a intentarlo.")
         return self.pagina(request, form)
 
 
 class IngresarInventarioForm(forms.Form):
     codigo = forms.CharField(label="Código de práctica", max_length=12, widget=forms.TextInput(attrs={
-        "class": INPUT, "autocomplete": "off", "placeholder": "Código de 12 caracteres",
+        "class": INPUT, "autocomplete": "off", "placeholder": "Código de 8 caracteres",
     }))
 
 
