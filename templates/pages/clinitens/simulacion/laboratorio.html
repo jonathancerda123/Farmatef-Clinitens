@@ -2,8 +2,8 @@
 {% load static %}
 {% block head_title %}Laboratorio Clínico | CliniTENS{% endblock %}
 {% block page_title %}Laboratorio Clínico{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/laboratorio-simulacion.css' %}?v=051">{% endblock %}
-{% block javascript %}<script defer src="{% static 'js/laboratorio-simulacion.js' %}"></script>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/laboratorio-simulacion.css' %}?v=056">{% endblock %}
+{% block javascript %}<script defer src="{% static 'js/laboratorio-simulacion.js' %}?v=056"></script>{% endblock %}
 {% block content_main %}
 <div class="lab-sim">
   <div class="intro-actions">
@@ -45,7 +45,7 @@
       <span{% if paso == 'tubos' %} class="active" aria-current="step"{% endif %}>3 · Tubos</span>
       <span{% if paso == 'resumen' %} class="active" aria-current="step"{% endif %}>4 · Resumen</span>
     </nav>
-    <section class="lab-card">
+    <section class="lab-card{% if paso == 'examenes' %} lab-card-wide{% endif %}">
       {% if paso != 'paciente' %}
         <p class="section-description mb-4"><b>Paciente SIM:</b> {{ caso.paciente_nombre }} · {{ caso.paciente_codigo }}<br><b>Operador:</b> {{ funcionario }}</p>
       {% endif %}
@@ -67,27 +67,44 @@
         </form>
       {% elif paso == 'examenes' %}
         <h2>Solicitud de exámenes</h2>
-        <form method="post">
+        <form method="post" class="lab-exam-form">
           {% csrf_token %}<input type="hidden" name="paso" value="examenes">
           {% include 'components/design/form_errors.html' %}
-          <fieldset>
-            <legend class="font-semibold">Selecciona los exámenes indicados para el caso</legend>
-            <label class="mt-3 block text-sm font-semibold" for="lab-search">Buscar examen</label>
-            <input class="lab-search" id="lab-search" type="search" aria-controls="lab-examenes">
-            <div class="lab-exams" id="lab-examenes">
-              {% for checkbox in form.examenes %}
-                <label class="lab-exam" data-search="{{ checkbox.choice_label }}">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>
-              {% endfor %}
-            </div>
-            {{ form.examenes.errors }}
-          </fieldset>
-          <div class="lab-fields">
-            {% include 'components/design/field.html' with field=form.prioridad %}
-            {% include 'components/design/field.html' with field=form.observaciones %}
-          </div>
-          <div class="lab-actions">
-            <a class="btn-secondary" href="?paso=paciente">Volver a Paciente</a>
-            <button class="btn-primary" type="submit">Continuar a tubos</button>
+          <div class="lab-selection-layout">
+            <fieldset class="lab-catalog">
+              <legend class="font-semibold">Exámenes disponibles</legend>
+              <label class="sr-only" for="lab-search">Buscar examen</label>
+              <div class="lab-search-wrap">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                <input class="lab-search" id="lab-search" type="search" aria-controls="lab-examenes" placeholder="Buscar examen o muestra">
+              </div>
+              <div class="lab-exams" id="lab-examenes">
+                {% for opcion in opciones_examen %}
+                  <label class="lab-exam" data-search="{{ opcion.examen.examen }} {{ opcion.examen.muestra }}" data-name="{{ opcion.examen.examen }}">
+                    {{ opcion.control.tag }}
+                    <span class="lab-exam-stripe" aria-hidden="true"></span>
+                    <span class="lab-exam-text"><strong>{{ opcion.examen.examen }}</strong><small>{{ opcion.examen.muestra }}</small></span>
+                    <span class="lab-exam-action" aria-hidden="true"><span class="lab-add">+ Agregar</span><span class="lab-added">✓ Seleccionado</span></span>
+                  </label>
+                {% empty %}<p>No hay exámenes disponibles.</p>{% endfor %}
+              </div>
+              <p id="lab-no-results" class="section-description" hidden>No se encontraron exámenes.</p>
+              {{ form.examenes.errors }}
+            </fieldset>
+            <aside class="lab-selected-panel" aria-labelledby="lab-selected-heading">
+              <h3 id="lab-selected-heading" class="lab-selected-heading">Seleccionados <span id="lab-count" aria-live="polite"></span></h3>
+              <p id="lab-selection-empty" class="section-description">Aún no has seleccionado exámenes.</p>
+              <ul id="lab-selected-list" class="lab-selected-list"></ul>
+              <p id="lab-max-notice" class="section-description" hidden>Has seleccionado el máximo de 30 exámenes.</p>
+              <div class="lab-fields">
+                {% include 'components/design/field.html' with field=form.prioridad %}
+                {% include 'components/design/field.html' with field=form.observaciones %}
+              </div>
+              <div class="lab-actions">
+                <a class="btn-secondary" href="?paso=paciente">← Atrás</a>
+                <button class="btn-primary" id="lab-next" type="submit">Continuar a tubos →</button>
+              </div>
+            </aside>
           </div>
         </form>
       {% elif paso == 'tubos' %}

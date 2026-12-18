@@ -32,6 +32,7 @@ from UsuarioApp.models import AreaDocente
 from core.permissions import cargo, cursos_visibles_para_docente, es_docente, es_docente_de_area, objetos_del_docente
 from .acceso_clinico import casos_visibles_para_alumno, taller_de_sesion
 from .catalogo_laboratorio import catalogo_del_caso, clave_tubo, evaluar_pauta
+from .laboratorio_pdf import generar_orden_laboratorio
 from .enfermeria_pdf import pdf_registro_enfermeria
 from .forms import (
     BuscarPacienteClinicoForm, BuscarPacienteDAUForm, BuscarPacienteEnfermeriaForm, CasoSimulacionForm,
@@ -448,6 +449,11 @@ class LaboratorioSolicitudView(EstudianteMixin, TemplateView):
             "funcionario": self.request.user.get_full_name().strip() or self.request.user.get_username(),
             "examenes": examenes,
             "tubos": tubos,
+            "opciones_examen": [
+                {"control": checkbox, "examen": catalogo[str(checkbox.data["value"])]}
+                for checkbox in formulario["examenes"]
+                if str(checkbox.data["value"]) in catalogo
+            ] if paso == "examenes" else [],
             "historial": SolicitudLaboratorioSimulada.objects.filter(caso=caso, estudiante=self.request.user)[:20],
         })
         return context
@@ -536,20 +542,8 @@ def grupos_tubos_snapshot(examenes):
 class OrdenLaboratorioPDFView(EstudianteMixin, View):
     def get(self, request, pk):
         orden = get_object_or_404(SolicitudLaboratorioSimulada.objects.select_related("caso"), pk=pk, estudiante=request.user, caso__in=casos_visibles_para_alumno(request))
-        output = BytesIO()
-        doc = SimpleDocTemplate(output, pagesize=A4, title=f"Orden {orden.codigo}")
-        styles = getSampleStyleSheet()
-        story = [Paragraph("SIMULACIÓN EDUCATIVA · ORDEN DE LABORATORIO", styles["Title"]), Spacer(1, 8*mm),
-                 Paragraph(f"Código: {escape(orden.codigo)}", styles["Heading2"]),
-                 Paragraph(f"Paciente SIM: {escape(orden.caso.paciente_nombre or 'Paciente de simulación')} · {escape(orden.caso.paciente_codigo)}", styles["Normal"]),
-                 Paragraph(f"Operador: {escape(request.user.get_full_name().strip() or request.user.get_username())}", styles["Normal"]),
-                 Paragraph(f"Emitida: {timezone.localtime(orden.emitida_en).strftime('%d-%m-%Y %H:%M')} · Prioridad: {escape(orden.get_prioridad_display())}", styles["Normal"]), Spacer(1, 5*mm)]
-        rows = [["Examen", "Muestra", "Tubo"]] + [[escape(x.get("examen", "")), escape(x.get("muestra", "")), escape(x.get("tubo", ""))] for x in orden.examenes]
-        table = Table(rows, repeatRows=1, colWidths=[85*mm, 55*mm, 35*mm])
-        table.setStyle(TableStyle([("BACKGROUND", (0,0), (-1,0), colors.HexColor("#dcebf7")), ("GRID", (0,0), (-1,-1), .4, colors.HexColor("#b8c7d6")), ("VALIGN",(0,0),(-1,-1),"TOP"), ("PADDING",(0,0),(-1,-1),6)]))
-        story.extend([table, Spacer(1, 5*mm), Paragraph("Observaciones educativas: " + escape(orden.observaciones or "Sin observaciones"), styles["Normal"])])
-        doc.build(story)
-        response = HttpResponse(output.getvalue(), content_type="application/pdf")
+        operador = request.user.get_full_name().strip() or request.user.get_username()
+        response = HttpResponse(generar_orden_laboratorio(orden, operador), content_type="application/pdf")
         disposition = "attachment" if request.GET.get("descargar") == "1" else "inline"
         response["Content-Disposition"] = f'{disposition}; filename="{orden.codigo}.pdf"'
         return response

@@ -117,3 +117,7 @@ Los paquetes 026–028 se numeraron independientemente en las dos ramas. Se cons
 054 — [Recetas PDF](054-receta-pdf/spec.md). Receta de Clínica FarmaTEF con variantes documentales para la práctica.
 
 055 — [Inventario común de farmacia y prácticas por código](055-inventario-compartido/spec.md). Catálogo compartido, acceso temporal con matrícula, movimientos y ediciones auditados. Migración 0016 ensayada en memoria y aplicada a 8021 con respaldo. 164 pruebas de las apps, una omitida. Validación detallada en [055](055-inventario-compartido/validation.md).
+
+056 — [Presentación del laboratorio clínico](056-laboratorio-presentacion/spec.md). Selector de exámenes y orden PDF de CliniTENS comprobados mediante una práctica ficticia en Brave.
+
+057 — [Códigos breves](057-codigos-breves/spec.md). Códigos de actividad, taller e inventario de ocho caracteres, con compatibilidad de códigos anteriores.

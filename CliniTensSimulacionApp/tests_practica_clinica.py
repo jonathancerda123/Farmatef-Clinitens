@@ -4,6 +4,7 @@ from django.urls import reverse
 from CliniTensDocenteApp.models import Curso
 from core.test_helpers import usuario
 from .models import CasoSimulacion, IntentoSimulacion, SolicitudLaboratorioSimulada
+from .laboratorio_pdf import opciones_por_muestra
 
 
 class PracticaClinicaTests(TestCase):
@@ -44,6 +45,8 @@ class PracticaClinicaTests(TestCase):
         )
         seleccion = self.client.get(self.lab + "?paso=examenes")
         self.assertContains(seleccion, "Panel de práctica SIM A")
+        self.assertContains(seleccion, 'data-name="Examen 1"')
+        self.assertContains(seleccion, 'id="lab-selected-list"')
         self.assertNotContains(seleccion, "Tubo de prueba 1")
         self.assertRedirects(self.client.post(self.lab, {
             "paso": "examenes", "examenes": ["examen-1", "examen-2"], "prioridad": "RUTINA",
@@ -68,6 +71,9 @@ class PracticaClinicaTests(TestCase):
         self.assertEqual([row["id"] for row in orden.examenes], ["examen-2", "examen-1"])
         self.assertTrue(orden.retroalimentacion["examenes_correctos"])
         self.assertFalse(orden.retroalimentacion["orden_correcto"])
+        grupos = opciones_por_muestra(orden)
+        self.assertEqual(grupos["Muestra 1"], [(self.caso.ordenes_laboratorio[0], True)])
+        self.assertTrue(all(not seleccionado for _, seleccionado in grupos["Paneles educativos"]))
         self.assertContains(self.client.get(self.lab + f"?orden={orden.pk}"), "Hay diferencias con la pauta")
         etiquetas = reverse("clinitens_simulacion:etiquetas_orden_laboratorio", args=[orden.pk])
         self.assertEqual([row["tubo"] for row in self.client.get(etiquetas).context["tubos"]], ["Tubo de prueba 2", "Tubo de prueba 1"])

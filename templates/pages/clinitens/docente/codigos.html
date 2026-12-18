@@ -44,8 +44,9 @@
       <div class="md:col-span-2">{% include 'components/design/form_errors.html' %}</div>
 
       <div>
-        <label for="{{ form.codigo.id_for_label }}" class="text-sm font-medium">Código *</label>
+        <label for="{{ form.codigo.id_for_label }}" class="text-sm font-medium">Código</label>
         {{ form.codigo }}
+        <p class="text-xs text-slate-500">Déjalo vacío para generar un código de 8 caracteres.</p>
 
         {% for error in form.codigo.errors %}
           <p class="mt-1 text-sm text-red-600">{{ error }}</p>

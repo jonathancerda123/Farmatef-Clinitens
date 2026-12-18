@@ -8,6 +8,7 @@
   <p class="section-description">Los estudiantes matriculados podrán consultar, editar y registrar movimientos mientras la práctica esté abierta.</p>
   <form method="post">
     {% csrf_token %}
+    {{ form.non_field_errors }}
     {% for field in form %}{% include 'components/design/field.html' with field=field %}{% endfor %}
     <button class="btn-primary" type="submit">Generar código</button>
   </form>
