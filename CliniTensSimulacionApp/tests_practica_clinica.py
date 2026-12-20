@@ -34,6 +34,30 @@ class PracticaClinicaTests(TestCase):
         self.lab = reverse("clinitens_simulacion:solicitud_laboratorio", args=[self.caso.pk])
         self.cad = reverse("clinitens_simulacion:etapa", args=[self.caso.pk, "diagnostico"])
 
+    def test_entrada_cad_muestra_los_tres_accesos_sin_ampliar_permisos(self):
+        entrada = reverse("clinitens_simulacion:modulo", args=["diagnostico"])
+        general = reverse("clinitens_simulacion:estudiante_casos")
+        dau = reverse("clinitens_simulacion:dau_inicio")
+        accesos = (dau, self.lab, self.cad)
+        for url in (entrada, general):
+            with self.subTest(url=url):
+                respuesta = self.client.get(url)
+                for acceso in accesos:
+                    self.assertContains(respuesta, f'href="{acceso}"', count=1)
+        self.assertRedirects(self.client.post(entrada, {
+            "codigo": self.caso.paciente_codigo, "destino": "diagnostico",
+        }), self.cad)
+        self.assertContains(self.client.get(self.cad), f'href="{general}"')
+        laboratorio = self.client.get(reverse("clinitens_simulacion:modulo", args=["laboratorio"]))
+        self.assertContains(laboratorio, f'href="{self.lab}"', count=1)
+        self.assertNotContains(laboratorio, f'href="{dau}"')
+        self.assertNotContains(laboratorio, f'href="{self.cad}"')
+        self.client.force_login(self.ajeno)
+        respuesta = self.client.get(entrada)
+        self.assertNotContains(respuesta, self.caso.titulo)
+        self.assertEqual(self.client.get(self.cad).status_code, 404)
+        self.assertEqual(self.client.get(self.lab).status_code, 404)
+
     def test_paciente_examenes_tubos_secuencia_y_orden_emitida(self):
         self.assertRedirects(self.client.post(self.lab, {"paso": "emitir"}), self.lab)
         response = self.client.post(self.lab, {"paso": "paciente", "codigo": "SIM-FALSO"})

@@ -3,6 +3,7 @@
 {% block workspace_name %}Área clínica · Enfermería{% endblock %}
 {% block page_title %}Registro de Atención de Enfermería{% endblock %}
 {% block content_main %}
+{% include 'components/design/volver_area_clinica.html' %}
 <div class="rae-heading"><p class="section-description">Abre la ficha de un paciente simulado para registrar los cuidados de tu práctica.</p><a class="btn-secondary" href="{% url 'clinitens_simulacion:enfermeria_historial' %}">Mi historial de enfermería</a></div>
 <section class="form-sheet" aria-labelledby="buscar-paciente">
   <h2 id="buscar-paciente" class="text-xl font-bold">Buscar paciente de práctica</h2>
@@ -20,5 +21,4 @@
     {% empty %}<p class="pending-note">No hay pacientes SIM publicados en tus cursos. Pide a tu docente que publique el caso y compruebe tu matrícula.</p>{% endfor %}
   </div>
 </section>
-<div class="intro-actions"><a class="btn-primary" href="{% url 'clinitens' %}">Volver al área clínica</a></div>
 {% endblock %}

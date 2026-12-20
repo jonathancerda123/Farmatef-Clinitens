@@ -2,12 +2,13 @@ name: clinitens-qa
 services:
   postgres:
     image: postgres:17
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
     environment:
       POSTGRES_DB: clinitens_qa
       POSTGRES_USER: clinitens_qa
       POSTGRES_PASSWORD: clinitens_qa_ficticia
     ports:
-      - "127.0.0.1:55432:5432"
+      - "127.0.0.1:${CLINITENS_QA_DB_PORT:-55432}:5432"
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
@@ -15,3 +16,37 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+  web:
+    image: clinitens-qa-web:local
+    build:
+      context: ../..
+      dockerfile: qa/postgres/Dockerfile
+    environment:
+      DJANGO_SETTINGS_MODULE: core.postgres_test_settings
+      CLINITENS_QA_CONTAINER: "1"
+      CLINITENS_TEST_COOKIE_SCOPE: postgresqa
+    profiles: ["web", "load"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${CLINITENS_QA_WEB_PORT:-8052}:8000"
+    volumes:
+      - qa_media:/qa/media
+      - ../../.test-artifacts/postgres-052:/evidence
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/accounts/login/', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  load:
+    image: clinitens-qa-web:local
+    profiles: ["load"]
+    depends_on:
+      web:
+        condition: service_healthy
+    volumes:
+      - ../../.test-artifacts/postgres-052:/evidence
+    entrypoint: ["locust", "-f", "qa/postgres/locustfile.py", "--host", "http://web:8000", "--headless", "--csv-full-history", "--exit-code-on-error", "1"]
+volumes:
+  qa_media:

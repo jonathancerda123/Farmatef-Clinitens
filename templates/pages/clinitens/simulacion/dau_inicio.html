@@ -3,6 +3,7 @@
 {% block workspace_name %}Área clínica · Urgencia{% endblock %}
 {% block page_title %}Registro de Atención de Urgencia{% endblock %}
 {% block content_main %}
+{% include 'components/design/volver_area_clinica.html' %}
 <div class="rae-heading">
   <p class="section-description">Abre la ficha de un paciente simulado para registrar su atención de urgencia.</p>
   <a class="btn-secondary" href="{{ historial_url }}">Mi historial de urgencia</a>
@@ -41,5 +42,4 @@
   {% endif %}
 </section>
 
-<div class="intro-actions"><a class="btn-primary" href="{% url 'clinitens' %}">Volver al área clínica</a></div>
 {% endblock %}

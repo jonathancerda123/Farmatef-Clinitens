@@ -1,5 +1,13 @@
 # Trazabilidad de requisitos, tareas y pruebas
 
+RF-058-01/02 → búsqueda por código de barras en el filtro de inventario y campo sin texto de ejemplo. Regresiones y Chrome 8051 correctos. [Validación](../specs/058-busqueda-inventario-codigo-barras/validation.md).
+
+RF-056-01/02 → marca y favicon genéricos, texto y título de acceso compartidos. Comprobaciones HTTP y revisión de Inicio en 8051 correctas; cotejo del original y revisión visual restante pendientes. [Validación](../specs/056-marca-aula-salud/validation.md).
+
+RF-055-01/02 → tres accesos en las tarjetas CAD, búsqueda diagnóstica y navegación/permiso existentes conservados. [Validación](../specs/055-accesos-integrados-cad/validation.md).
+
+RF-054-01/02 → componente compartido de retorno en las entradas de Ficha, DAU y RAE; navegación por perfil y permisos existentes preservados. [Validación](../specs/054-retorno-area-clinica/validation.md).
+
 RF-051-01/02/03/04 → acceso temporal por caso, normalización SIM, pauta de Laboratorio y cierre de caso/editor en Ficha Clínica. [Pruebas y alcance](../specs/051-taller-clinico-victoria/validation.md).
 
 
@@ -13,6 +21,7 @@ RF-048-01/02/03 → búsqueda SIM y cierre flexible RAE, listado paginado docent
 
 
 RF-047-01/02/03 → plantilla compartida de Ficha, Apoyo diagnóstico, estilos de simulación y control de escala con tokens existentes. [Pruebas en Chrome y regresión automática](../specs/047-paleta-clinitens/validation.md).
+
 
 ## Consulta de sala accesible — 039
 
@@ -80,7 +89,7 @@ La trazabilidad relaciona cada requisito del producto con las tareas, el diseño
 | RF-005-04 — dispensación atómica | T-005-05 | Diseño por completar según reglas operativas | No ejecutada | Criterio definido en spec 005: validación y actualización de stock en una operación | Pendiente | Reglas de receta, cantidad y sustitución por acordar |
 | RF-005-05 — inventario, lotes y alertas | T-005-03, T-005-04 | Modelos `Medicamento` y `LoteInventario`, formulario/listado docente | No se ejecutaron pruebas para 005 | Alertas diseñadas a partir de datos almacenados | Implementado, sin validar | Migración manual `0001_initial` requiere cotejo automático |
 | RF-005-06 — contenido asistido y aprobación | T-005-06 | Flujo externo aún no integrado | No aplica todavía | La spec exige revisión y aprobación antes de publicar contenido generado | Pendiente | Proveedor, costo, privacidad y condiciones por definir |
-| RF-005-07 — arquitectura, calidad e indicadores | T-005-02, T-005-07 | Borrador de solución y artefactos de spec 005 | No aplica todavía como prueba de código | BPMN/UML/KPI/SLA y estándares propuestos | En elaboración | Deben reflejar el producto real; indicadores aún no medidos |
+| RF-005-07 — arquitectura, calidad e indicadores | T-005-02, T-005-07 | Borrador de solución y artefactos de spec 005; figuras AWS revisadas en [037](../specs/037-diagramas-produccion-informe2/validation.md) | XML y PNG de arquitectura y comunicaciones verificados | BPMN/UML/KPI/SLA y estándares propuestos | Figuras listas para revisión docente | AWS es una propuesta; indicadores aún no medidos |
 | RF-005-08 — autorización en servidor | T-005-03, T-005-04 | Permisos centrales y vistas/formularios FarmaTEF | No se ejecutaron pruebas para 005 | Criterios de URL directa y propiedad descritos en spec | Implementado en código, sin validar | Falta ejecutar pruebas con usuarios ficticios y validar acceso denegado |
 | RF-010-01/02 — asignación a curso y acceso inscrito | T-010-01/02 | `Receta.curso`, `PracticaRecetasView` y `EstudianteFarmaMixin` | Check Django ejecutado; permisos funcionales no probados | Queryset filtra curso y POST vuelve a comprobar matrícula | Implementado, checks básicos | Falta prueba con usuarios/curso ficticios y URL directa |
 | RF-010-03/06 — clave docente reservada y pistas | T-010-01/02 | `Receta.motivo_rechazo_esperado`, `.defer()` estudiantil, pista y retroalimentación | Sin prueba automatizada | Plantilla estudiantil no muestra clave antes de responder | Implementado en código, pendiente revisar navegador | No verificado con inspector/navegador por bloqueo de Computer Use |
@@ -213,3 +222,13 @@ SAL-01/02 (036) → modelos_sala, geometria_sala, migración FarmaTEF.0011, plan
 SAL-08 (036) → tipo entrance en geometria_sala, validación de unicidad en sala.py, zona rotulada en sala-farmacia.js/CSS y selector de configuración. Persistencia sobre columnas existentes, sin cajones/frontal y visible al alumno. 59 regresiones Django (una omitida), seis JS, build e IAB con guardado/recarga correctos. 0012 declara choices y produce SQL no-op; pendiente en base habitual, sin bloquear la función bajo esquema 0011. [Evidencia SAL-08](../specs/036-sala-farmacia/validation.md).
 
 SAL-09 (036) → referencia geométrica y conciliación en work/sala036_aplicar_referencia.py; respaldo consistente, ensayo en copia y aplicación mediante guardar_sala con CAS. Sala local 11 × 9 m, 13 elementos, versión 1, ubicaciones previas preservadas y geometría exacta comprobada. Sin cambios de inventario/recetas ni migraciones. [Evidencia de la carga](../specs/036-sala-farmacia/validation.md).
+
+RF-005-03/04/05/07/08 → verificación académica de `302a72a` por casos PT-01 a PT-10, comprobante y etiqueta, recuperación SQLite, tiempos en navegador y carga HTTP local. [Matriz de requisitos, pruebas y resultados para ES2](borradores/RESULTADOS_PRUEBAS_INFORME2.md).
+
+RF-005-04/07/08 y RNF-025-03 → QA-052-01 a QA-052-06. Compose con Django y PostgreSQL 17.12 ejecutado, PT-05 aprobado y resultados iniciales de carga HTTP registrados. Los ensayos en curso y sus límites se documentan en la [matriz de retroalimentación y evidencias](borradores/LABORATORIO_DOCKER_POSTGRES_INFORME2.md) y la [validación 052](../specs/052-laboratorio-docker-postgres/validation.md).
+
+Retroalimentación sobre evidencia ZAP → QA-052-06 → Informe 3, factibilidad técnica, sección 6.4, matriz A7 y anexo A12. Los archivos originales respaldan el alcance público. PT-06/PT-08 respaldan por separado los accesos y formularios verificados. [Validación 052](../specs/052-laboratorio-docker-postgres/validation.md).
+
+QA-052-06 → Reensayo de A12 del 17 de diciembre. Las dos corridas equivalentes documentan los accesos por rol y el retiro de la alerta 10003 al servir DOMPurify 3.5.1 en la candidata de laboratorio. [Resultados y límites](../specs/052-laboratorio-docker-postgres/validation.md).
+
+RF-053-01/02/03 → DOMPurify 3.5.1 en la distribución, licencia, manifiestos npm y URL versionada de la plantilla base. La respuesta HTTP de los estáticos recolectados coincide con el paquete oficial. El anexo A12 adjunta el resultado ZAP de la versión integrada y los archivos de corrección. [Validación 053](../specs/053-dompurify-351/validation.md).

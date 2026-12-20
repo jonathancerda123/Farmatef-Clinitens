@@ -2,6 +2,16 @@
 
 052 — [Ubicación del inventario en 3D](052-inventario-ubicacion/spec.md). Columna con ubicación y acceso contextual en nueva pestaña; mueble y compartimento seleccionados.
 
+058 — [Búsqueda de inventario por código de barras](058-busqueda-inventario-codigo-barras/spec.md). Campo sin texto de ejemplo, validado en la demo integrada 8051 y Jonathan.
+
+056 — [Identidad compartida Aula Salud](056-marca-aula-salud/spec.md). Marca y favicon genéricos, acceso compartido y validación local.
+
+055 — [Tres accesos en Centro de Apoyo Diagnóstico](055-accesos-integrados-cad/spec.md). Verificado con casos ficticios; aceptación humana pendiente.
+
+053 — [Incorporación de DOMPurify 3.5.1](053-dompurify-351/spec.md). Distribución versionada, verificación en laboratorio y actualización de A12.
+
+052 — [Laboratorio académico Docker y PostgreSQL](052-laboratorio-docker-postgres/spec.md). Ejecutado en Ubuntu con Docker y PostgreSQL. Evidencia de stock, carga, conectividad y restauración en la [validación](052-laboratorio-docker-postgres/validation.md). Metas del piloto pendientes de acuerdo y ejecución.
+
 051 — [Taller clínico, pauta y acceso de Ficha](051-taller-clinico-victoria/spec.md). Vista previa 8051 con copia ficticia y migración aditiva 0008.
 
 
@@ -15,6 +25,7 @@
 
 
 047 — [Paleta común de CliniTENS](047-paleta-clinitens/spec.md). Ficha y módulos clínicos alineados a los tokens compartidos. [Validación](047-paleta-clinitens/validation.md).
+
 
 046 — [Presentación de movimientos](046-movimientos-presentacion/spec.md). Formularios alineados y adaptables, nueve regresiones correctas y revisión visual.
 
@@ -121,3 +132,9 @@ Los paquetes 026–028 se numeraron independientemente en las dos ramas. Se cons
 057 — [Códigos breves](057-codigos-breves/spec.md). Códigos de actividad, taller e inventario de ocho caracteres, con compatibilidad de códigos anteriores.
 
 060 — [Acciones de eliminación](060-eliminaciones-gestion/spec.md). Retiro auditado de medicamentos, borradores, fichas sin evaluar, cuentas inactivas, códigos y casos sin actividad. Validación aislada de permisos y conservación del historial.
+
+037 — [Diagramas de producción del Informe 2](037-diagramas-produccion-informe2/spec.md). Revisión documental de arquitectura y comunicaciones AWS. Editables y exportaciones revisados; confirmación docente pendiente.
+
+Las dos especificaciones 037 se numeraron en paralelo. Se conservan sus identificadores y rutas: candado, precios y movimientos en FarmaTEF, y diagramas de producción del Informe 2. Los números 052–056 también se asignaron en paralelo en las dos ramas; se conservan las rutas y alcances de ambas.
+
+054 — [Retorno uniforme al área clínica](054-retorno-area-clinica/spec.md). Implementado en las entradas solicitadas; validado con datos ficticios, aceptación del usuario pendiente.

@@ -25,6 +25,8 @@ No se inspeccionaron datos reales ni secretos. No se verificaron hosting públic
 
 ## Evidencia de la línea base 004
 
+El [laboratorio académico 052](../specs/052-laboratorio-docker-postgres/validation.md) incluye resultados Docker con PostgreSQL 17.12 sobre datos sintéticos. Se verificaron PT-05 y restauración local. Los ensayos de carga inicial presentaron fallos. Las mediciones del alojamiento piloto siguen pendientes.
+
 | Control | Resultado registrado | Límite |
 |---|---|---|
 | Suite Django | 47 pruebas aprobadas | No cubre la totalidad del sistema ni valida FarmaTEF |
@@ -80,3 +82,4 @@ La revisión debe realizarse sobre una copia respaldada y con autorización del 
 - [Estado del proyecto](ESTADO_PROYECTO.md)
 - [Trazabilidad](TRAZABILIDAD.md)
 - [Validación del incremento FarmaTEF](../specs/005-farmatef-mvp-informe2/validation.md)
+- [Verificación académica de CliniTENS y FarmaTEF del 2026-11-24](borradores/RESULTADOS_PRUEBAS_INFORME2.md)
