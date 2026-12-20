@@ -92,8 +92,11 @@ class ConfigurarSalaView(PermitsPositionMixin, View):
 
 class LocalizarInventarioView(AccesoInventarioMixin, View):
     def get(self, request, medicamento_id):
+        inventario = inventario_visible(request.user, self.practica)
+        if self.practica:
+            inventario = inventario.filter(activo=True)
         medicamento = get_object_or_404(
-            inventario_visible(request.user, self.practica).select_related("creado_por"),
+            inventario.select_related("creado_por"),
             pk=medicamento_id,
         )
         datos = datos_sala(medicamento.creado_por)

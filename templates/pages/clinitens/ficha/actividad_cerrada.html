@@ -7,6 +7,7 @@
   <div class="intro-actions">
     <a class="btn-primary" href="{% url 'clinitensficha:ingreso' %}">Volver a Ingresar a una actividad</a>
     {% if ficha.bloqueada %}<a class="btn-secondary" href="{% url 'clinitensficha:resultado' ficha.pk %}">Ver estado de mi ficha</a>{% endif %}
+    {% if not ficha.bloqueada %}<form method="post" action="{% url 'clinitensficha:eliminar_borrador' ficha.pk %}" onsubmit="return confirm('¿Eliminar tu borrador de ficha clínica?');">{% csrf_token %}<button class="btn-danger" type="submit">Eliminar borrador</button></form>{% endif %}
   </div>
 </section>
 {% endblock %}

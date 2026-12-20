@@ -69,6 +69,7 @@
                 <div class="flex w-0 flex-1">
 
                   {% if show_inactive and not user.is_superuser %}
+                    <div class="w-full">
                     <form method="POST" action="{% url 'UserActivate' user.id %}" class="w-full">
                       {% csrf_token %}
                       <button type="submit"
@@ -76,8 +77,10 @@
                         Activar
                       </button>
                     </form>
+                    {% if user.pk != request.user.pk %}<form method="post" class="w-full" action="{% url 'UserDelete' user.pk %}" onsubmit="return confirm('¿Eliminar definitivamente esta cuenta inactiva? Solo se eliminará si no tiene registros educativos asociados.');">{% csrf_token %}<button class="btn-danger w-full" type="submit">Eliminar cuenta</button></form>{% endif %}
+                    </div>
 
-                  {% elif not user.is_superuser %}
+                  {% elif not user.is_superuser and user.pk != request.user.pk %}
 
                     <button type="button"
                             onclick="document.getElementById('desactivar-{{ user.pk }}').showModal()"
@@ -94,7 +97,7 @@
                   {% else %}
 
                     <div class="inline-flex w-full items-center justify-center rounded-br-lg py-4 text-sm font-semibold text-yellow-700 bg-yellow-50">
-                      Superusuario protegido
+                      {% if user.is_superuser %}Superusuario protegido{% else %}Tu cuenta{% endif %}
                     </div>
 
                   {% endif %}

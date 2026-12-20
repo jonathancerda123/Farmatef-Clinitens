@@ -121,3 +121,5 @@ Los paquetes 026–028 se numeraron independientemente en las dos ramas. Se cons
 056 — [Presentación del laboratorio clínico](056-laboratorio-presentacion/spec.md). Selector de exámenes y orden PDF de CliniTENS comprobados mediante una práctica ficticia en Brave.
 
 057 — [Códigos breves](057-codigos-breves/spec.md). Códigos de actividad, taller e inventario de ocho caracteres, con compatibilidad de códigos anteriores.
+
+060 — [Acciones de eliminación](060-eliminaciones-gestion/spec.md). Retiro auditado de medicamentos, borradores, fichas sin evaluar, cuentas inactivas, códigos y casos sin actividad. Validación aislada de permisos y conservación del historial.

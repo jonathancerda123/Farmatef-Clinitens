@@ -165,6 +165,9 @@
                   </button>
                 {% endif %}
               </form>
+              {% if not codigo.activo and not codigo.total_estudiantes %}
+                <form method="post" class="mt-2" action="{% url 'clinitensdocente:codigo_eliminar' codigo.pk %}" onsubmit="return confirm('¿Eliminar este código de actividad?');">{% csrf_token %}<button class="btn-danger" type="submit">Eliminar</button></form>
+              {% endif %}
             </td>
 
           </tr>

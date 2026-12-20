@@ -8,7 +8,10 @@ from .models import LoteInventario, MovimientoInventario
 
 
 def autorizar(actor, medicamento, practica=None):
-    return comprobar_edicion(actor, practica)
+    practica = comprobar_edicion(actor, practica)
+    if practica and not medicamento.activo:
+        raise ValidationError("El medicamento fue retirado del inventario.")
+    return practica
 
 
 @transaction.atomic

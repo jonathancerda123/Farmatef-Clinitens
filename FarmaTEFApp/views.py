@@ -89,6 +89,8 @@ class InventarioView(AccesoInventarioMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         medicamentos = inventario_visible(self.request.user, self.practica)
+        retirados = not self.practica and self.request.GET.get("retirados") == "1"
+        medicamentos = medicamentos.filter(activo=not retirados)
         clasificaciones = (
             medicamentos.exclude(clasificacion="").order_by("clasificacion")
             .values_list("clasificacion", flat=True).distinct()
@@ -100,6 +102,7 @@ class InventarioView(AccesoInventarioMixin, TemplateView):
             medicamentos = medicamentos.filter(clasificacion="" if clasificacion == "__sin_clasificar__" else clasificacion)
         context.update(
             practica=self.practica,
+            retirados=retirados,
             medicamentos=list(filtrar_inventario(medicamentos.select_related("ubicacion_farmacia__mueble__sala").prefetch_related("lotes"), busqueda, alerta)),
             busqueda=busqueda,
             clasificacion=clasificacion,

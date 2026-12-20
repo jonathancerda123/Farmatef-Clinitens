@@ -11,6 +11,7 @@ urlpatterns = [
     path("inventario/movimientos/", views_movimientos.MovimientosView.as_view(), name="movimientos"),
     path("inventario/<int:medicamento_id>/precio/", views_movimientos.PrecioView.as_view(), name="precio"),
     path("inventario/<int:medicamento_id>/editar/", views_movimientos.EditarMedicamentoView.as_view(), name="editar_medicamento"),
+    path("inventario/<int:medicamento_id>/estado/", views_movimientos.EstadoMedicamentoView.as_view(), name="estado_medicamento"),
     path("inventario/<int:medicamento_id>/ubicacion/", views_sala.LocalizarInventarioView.as_view(), name="localizar_inventario"),
     path("etiquetado/", views.EtiquetadoView.as_view(), name="etiquetado"),
     path("inventario/", views.InventarioView.as_view(), name="inventario"),
