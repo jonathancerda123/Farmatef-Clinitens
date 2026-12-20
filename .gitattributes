@@ -1,1 +1,3 @@
 deploy/render/*.sh text eol=lf
+static/vendor/purify.min.js text eol=lf
+static/vendor/DOMPURIFY-LICENSE.txt text eol=lf

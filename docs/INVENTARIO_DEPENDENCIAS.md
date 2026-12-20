@@ -127,3 +127,7 @@ Se auditaron conjuntos exactos, sin --fix y con herramienta separada. Se mantien
 Anatomy `iso-kit.mjs`, de la skill entregada por el docente, se distribuye sin alterar su contenido como `static/vendor/anatomy/iso-kit.js` junto con `LICENSE` (MIT, Ryan, 2026). SHA-256 cotejado de origen y copia: `6D3ECC725D30C3B0346DA309CF61DFA5A65017C23620BBD4093009D4FB104018`. La extensión pública `.js` permite el tipo MIME JavaScript en Windows. No se añaden dependencias npm/Python ni WebGL/Three.js; no se declara una auditoría nueva de vulnerabilidades del kit.
 
 La verificación 036 usó los runtimes disponibles Python 3.11.1/Django 5.2.18 y Node 20.15.0, sin actualizar el sistema. Sus pruebas ESM con extensión pública `.js` usan `node --experimental-default-type=module --test`; los archivos `.cjs` mantienen su formato. Estos datos describen esta sesión y no sustituyen los resultados históricos ni la preparación de runtime de producción.
+
+## Actualización puntual — 053 / 2026-12-17
+
+DOMPurify pasó de 3.4.16 a 3.5.1 en el manifiesto, el lock npm y la distribución que sirve Django. La URL de la plantilla incluye `v=3.5.1`. `npm ci --ignore-scripts --no-audit --no-fund` en una copia temporal instaló el lock y el archivo de npm coincidió con el recurso servido en laboratorio. Las cifras y los audit del inventario anterior corresponden a sus fechas. [Validación 053](../specs/053-dompurify-351/validation.md).
