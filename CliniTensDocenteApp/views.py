@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET
 from django.contrib import messages
 from core.mixins import PermitsPositionMixin
 from django.db.models import Count
+from django.db import transaction
 from django.shortcuts import redirect, get_object_or_404, render
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -511,7 +512,11 @@ class CursoDeleteView(PermitsPositionMixin, View):
             return redirect("clinitensdocente:curso_detalle", pk=curso.pk)
 
         nombre_curso = curso.nombre
-        curso.delete()
+        try:
+            curso.delete()
+        except ProtectedError:
+            messages.error(request, "El curso contiene casos, prácticas o registros asociados.")
+            return redirect("clinitensdocente:curso_detalle", pk=curso.pk)
 
         messages.success(request, f'Curso "{nombre_curso}" eliminado correctamente.')
         return redirect("clinitensdocente:cursos")
@@ -623,8 +628,7 @@ class CasoClinicoDeleteView(PropietarioMixin, PermitsPositionMixin, DeleteView):
 
     def post(self, request, *args, **kwargs):
         try:
-            messages.success(request, "Caso clínico eliminado correctamente.")
-            return super().post(request, *args, **kwargs)
+            response = super().post(request, *args, **kwargs)
 
         except ProtectedError:
             messages.error(
@@ -632,6 +636,8 @@ class CasoClinicoDeleteView(PropietarioMixin, PermitsPositionMixin, DeleteView):
                 "No se puede eliminar este caso porque tiene códigos de actividad asociados.",
             )
             return redirect("clinitensdocente:casos")
+        messages.success(request, "Caso clínico eliminado correctamente.")
+        return response
 
 
 class CasoClinicoPreviewView(PermitsPositionMixin, DetailView):
@@ -703,6 +709,21 @@ class CodigoActividadToggleView(PermitsPositionMixin, View):
             request, f'El código "{codigo.codigo}" fue {estado} correctamente.'
         )
 
+        return redirect("clinitensdocente:codigos")
+
+
+class CodigoActividadDeleteView(PermitsPositionMixin, View):
+    def post(self, request, pk):
+        codigo = get_object_or_404(objetos_del_docente(CodigoActividad.objects.all(), request.user), pk=pk)
+        if codigo.activo:
+            messages.error(request, "Desactiva el código antes de eliminarlo.")
+        else:
+            try:
+                codigo.delete()
+            except ProtectedError:
+                messages.error(request, "El código tiene fichas clínicas asociadas y debe conservarse.")
+            else:
+                messages.success(request, "Código de actividad eliminado.")
         return redirect("clinitensdocente:codigos")
 
 
@@ -839,6 +860,21 @@ class ResultadoDeleteView(PropietarioMixin, PermitsPositionMixin, DeleteView):
     def post(self, request, *args, **kwargs):
         messages.success(request, "Resultado eliminado.")
         return super().post(request, *args, **kwargs)
+
+
+class FichaDocenteDeleteView(PermitsPositionMixin, View):
+    @transaction.atomic
+    def post(self, request, pk):
+        ficha = get_object_or_404(fichas_visibles_para(request.user).select_for_update(), pk=pk)
+        if ficha.estado == FichaClinica.Estado.CALIFICADA or ficha.borrador_evaluacion or ficha.calificacion is not None or ficha.evaluada_en:
+            messages.error(request, "Esta ficha tiene una evaluación y debe conservarse.")
+            return redirect("clinitensdocente:estudiantes")
+        eliminadas, _ = FichaClinica.objects.filter(pk=pk, estado=ficha.estado, version=ficha.version).delete()
+        if eliminadas:
+            messages.success(request, "Ficha clínica eliminada. El alumno puede volver a abrir la actividad.")
+        else:
+            messages.error(request, "La ficha cambió. Recarga antes de eliminarla.")
+        return redirect("clinitensdocente:estudiantes")
 
 
 class EstudiantesListView(PermitsPositionMixin, ListView):

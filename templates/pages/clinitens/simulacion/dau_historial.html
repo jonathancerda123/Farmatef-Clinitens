@@ -29,6 +29,7 @@
           <div class="dau-toolbar">
             <a class="btn-secondary" href="{% url 'clinitens_simulacion:dau_registro' item.pk %}" aria-describedby="dau-history-{{ item.pk }}">{% if item.finalizada %}Ver registro{% else %}Continuar registro{% endif %}</a>
             {% if item.finalizada %}<a class="btn-secondary" href="{% url 'clinitens_simulacion:dau_pdf' item.pk %}" aria-describedby="dau-history-{{ item.pk }}">Descargar PDF</a>{% endif %}
+            {% if not item.finalizada and not item.procedimientos.exists %}<form method="post" action="{% url 'clinitens_simulacion:dau_eliminar' item.pk %}" onsubmit="return confirm('¿Eliminar este borrador de urgencia?');">{% csrf_token %}<button class="btn-danger" type="submit">Eliminar borrador</button></form>{% endif %}
           </div>
         </li>
       {% endfor %}

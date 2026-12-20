@@ -16,6 +16,7 @@
     {% else %}
       <p class="text-sm text-slate-600">Lee el caso y abre tu ficha para registrar la identificación del paciente.</p>
       <a class="btn-primary" href="{% url 'clinitensficha:editor' ficha.pk 'identidad' %}">Abrir mi ficha clínica</a>
+      <form method="post" action="{% url 'clinitensficha:eliminar_borrador' ficha.pk %}" onsubmit="return confirm('¿Eliminar tu borrador de ficha clínica? Perderás lo registrado en este borrador.');">{% csrf_token %}<button type="submit" class="btn-danger">Eliminar borrador</button></form>
     {% endif %}
   </div>
 

@@ -4,6 +4,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import F, Q, Value
+from django.db.models.deletion import ProtectedError
 from django.db.models.functions import Concat
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
@@ -206,6 +207,19 @@ class PrepararCasoView(DocenteMixin, TemplateView):
         caso = get_object_or_404(CasoSimulacion.objects.select_related("curso"), pk=self.kwargs["pk"], curso__in=cursos)
         context["preparacion"] = preparacion_caso(caso)
         return context
+
+
+class EliminarCasoSimulacionView(DocenteMixin, View):
+    def post(self, request, pk):
+        cursos = cursos_visibles_para_docente(Curso.objects.all(), request.user)
+        caso = get_object_or_404(CasoSimulacion, pk=pk, curso__in=cursos)
+        try:
+            caso.delete()
+        except ProtectedError:
+            messages.error(request, "El caso tiene prácticas, atenciones o talleres asociados y debe conservarse.")
+        else:
+            messages.success(request, "Caso de simulación eliminado.")
+        return redirect("clinitens_simulacion:docente_casos")
 
 
 class PublicarCasoView(DocenteMixin, View):
@@ -634,6 +648,19 @@ class EnfermeriaHistorialView(EstudianteMixin, TemplateView):
         return context
 
 
+class EliminarBorradorEnfermeriaView(EstudianteMixin, View):
+    @transaction.atomic
+    def post(self, request, pk):
+        atencion = get_object_or_404(atenciones_enfermeria_del_alumno(request).select_for_update(), pk=pk)
+        if atencion.finalizada:
+            messages.error(request, "La atención finalizada se conserva en el historial.")
+        else:
+            eliminadas, _ = AtencionEnfermeria.objects.filter(pk=pk, finalizada=False, version=atencion.version).delete()
+            if eliminadas:
+                messages.success(request, "Borrador de enfermería eliminado.")
+        return redirect("clinitens_simulacion:enfermeria_historial")
+
+
 class EnfermeriaRegistroView(EstudianteMixin, TemplateView):
     template_name = "pages/clinitens/simulacion/enfermeria_registro.html"
 
@@ -799,6 +826,22 @@ class DAUHistorialView(EstudianteMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context["atenciones"] = atenciones_dau_del_alumno(self.request)
         return context
+
+
+class EliminarBorradorDAUView(EstudianteMixin, View):
+    @transaction.atomic
+    def post(self, request, pk):
+        atencion = get_object_or_404(atenciones_dau_del_alumno(request).select_for_update(), pk=pk)
+        if atencion.finalizada or atencion.procedimientos.exists():
+            messages.error(request, "La atención está finalizada o tiene procedimientos registrados.")
+        else:
+            try:
+                AtencionDAU.objects.filter(pk=pk, finalizada=False).delete()
+            except ProtectedError:
+                messages.error(request, "La atención tiene registros asociados y debe conservarse.")
+            else:
+                messages.success(request, "Borrador de urgencia eliminado.")
+        return redirect("clinitens_simulacion:dau_historial")
 
 
 class DAURegistroView(EstudianteMixin, TemplateView):

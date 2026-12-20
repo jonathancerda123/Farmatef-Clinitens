@@ -40,6 +40,7 @@
         <p class="sim-progress">{{ preparacion.completados }} de 4 apartados preparados</p>
         {% if caso.publicado %}<p class="sim-help">Disponible para estudiantes inscritos. Contenido de solo lectura.</p><a class="btn-secondary" href="{{ preparacion.revision_url }}">Ver preparación del caso</a>
         {% else %}<p class="sim-help">Siguiente paso: {{ preparacion.siguiente_nombre }}.</p><a class="btn-primary" href="{{ preparacion.continuar_url }}">{% if preparacion.listo %}Revisar y publicar{% else %}Continuar preparación{% endif %}</a>{% endif %}
+        <form method="post" class="mt-2" action="{% url 'clinitens_simulacion:eliminar_caso' caso.pk %}" onsubmit="return confirm('¿Eliminar este caso de simulación? Solo se eliminará si no tiene registros asociados.');">{% csrf_token %}<button class="btn-danger" type="submit">Eliminar caso</button></form>
       </article>{% endwith %}
     {% empty %}<p class="sim-cases-empty">Todavía no hay casos de simulación en tus cursos.</p>{% endfor %}
   </div>

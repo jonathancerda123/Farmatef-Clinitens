@@ -3,8 +3,10 @@ from django.views.generic import ListView, View
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
 from django.shortcuts import redirect, render, get_object_or_404
+from django.urls import reverse
 from django.db.models import Q, Exists, OuterRef
 from django.db import transaction
+from django.db.models.deletion import ProtectedError
 from django.core.exceptions import PermissionDenied
 from allauth.account.models import EmailAddress
 from django.contrib import messages
@@ -78,6 +80,33 @@ class UserActivateView(AdministradorMixin, View):
 
         messages.success(request, "Usuario activado correctamente.")
         return redirect("User")
+
+
+class UserDeleteView(AdministradorMixin, View):
+    @transaction.atomic
+    def post(self, request, pk):
+        user = get_object_or_404(User.objects.select_for_update(), pk=pk)
+        if user.is_superuser or user == request.user:
+            raise PermissionDenied("Esta cuenta está protegida.")
+        if user.is_active:
+            messages.error(request, "Desactiva la cuenta antes de eliminarla.")
+            return redirect("User")
+        # Preserve educational ownership, memberships and histories, including
+        # relationships that would otherwise cascade or clear their author.
+        for relation in User._meta.related_objects:
+            model = relation.related_model
+            if model._meta.app_label in {
+                "CliniTensDocenteApp", "CliniTensFichaApp", "CliniTensSimulacionApp", "FarmaTEFApp"
+            } and model.objects.filter(**{relation.field.name: user}).exists():
+                messages.error(request, "La cuenta tiene registros educativos asociados y debe permanecer desactivada.")
+                return redirect(reverse("User") + "?inactive=1")
+        try:
+            user.delete()
+        except ProtectedError:
+            messages.error(request, "La cuenta tiene registros asociados y debe permanecer desactivada.")
+        else:
+            messages.success(request, "Cuenta eliminada correctamente.")
+        return redirect(reverse("User") + "?inactive=1")
 
 
 class UserCreateView(AdministradorMixin, View):

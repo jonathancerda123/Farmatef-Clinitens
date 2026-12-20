@@ -13,7 +13,7 @@ from .permissions import cargo, es_docente_de_area
 RUTAS_DEL_TALLER = {
     "estudiante_casos", "modulo", "etapa", "enfermeria_inicio", "enfermeria_historial",
     "enfermeria_registro", "enfermeria_imprimir", "enfermeria_pdf", "dau_inicio", "dau_historial",
-    "dau_registro", "dau_pdf", "solicitud_laboratorio", "historial_laboratorio",
+    "dau_registro", "dau_pdf", "dau_eliminar", "enfermeria_eliminar", "solicitud_laboratorio", "historial_laboratorio",
     "orden_laboratorio_pdf", "etiquetas_orden_laboratorio", "etiquetas_laboratorio",
 }
 

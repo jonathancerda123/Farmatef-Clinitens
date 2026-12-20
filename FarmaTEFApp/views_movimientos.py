@@ -2,7 +2,7 @@ from uuid import uuid4
 
 from django import forms
 from django.core import signing
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.contrib import messages
 from django.db import IntegrityError, transaction
@@ -10,7 +10,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views import View
 
-from .acceso_inventario import AccesoInventarioMixin, comprobar_edicion
+from .acceso_inventario import AccesoInventarioMixin, comprobar_edicion, docente_inventario
 from .forms import INPUT, MedicamentoForm
 from .inventario import inventario_visible
 from .models import EdicionInventario, LoteInventario, Medicamento, MovimientoInventario
@@ -31,6 +31,8 @@ class MovimientoForm(forms.Form):
         self.fields["lote"].queryset = LoteInventario.objects.select_related("medicamento").filter(
             medicamento__in=inventario_visible(actor, practica)
         )
+        if practica:
+            self.fields["lote"].queryset = self.fields["lote"].queryset.filter(medicamento__activo=True)
         self.initial["token"] = signing.dumps({"actor": actor.pk, "operacion": str(uuid4())}, salt="movimientos037")
         for field in self.fields.values():
             field.widget.attrs["class"] = INPUT
@@ -145,6 +147,8 @@ class PrecioView(AccesoInventarioMixin, View):
 
     def pagina(self, request, medicamento_id):
         inventario = inventario_visible(request.user, self.practica)
+        if self.practica:
+            inventario = inventario.filter(activo=True)
         medicamento = get_object_or_404(inventario, pk=medicamento_id)
         form = self.formulario(request, medicamento)
         anteriores = {campo: getattr(medicamento, campo) for campo in form.Meta.fields}
@@ -188,3 +192,28 @@ class EditarMedicamentoView(PrecioView):
         return self.form_class(
             request.POST if request.method == "POST" else None, instance=medicamento, actor=medicamento.creado_por,
         )
+
+
+class EstadoMedicamentoView(AccesoInventarioMixin, View):
+    @transaction.atomic
+    def post(self, request, medicamento_id):
+        if not docente_inventario(request.user):
+            raise PermissionDenied
+        accion = request.POST.get("accion")
+        if accion not in ("retirar", "restaurar"):
+            raise PermissionDenied
+        activo = accion == "restaurar"
+        medicamento = get_object_or_404(inventario_visible(request.user).select_for_update(), pk=medicamento_id)
+        if medicamento.activo != activo:
+            anterior = medicamento.activo
+            actualizado = Medicamento.objects.filter(pk=medicamento.pk, activo=anterior).update(
+                activo=activo, actualizado_en=timezone.now(),
+            )
+            if actualizado:
+                EdicionInventario.objects.create(
+                    medicamento=medicamento, actor=request.user,
+                    cambios={"activo": {"etiqueta": "Estado del inventario", "anterior": "Activo" if anterior else "Retirado",
+                                        "nuevo": "Activo" if activo else "Retirado"}},
+                )
+                messages.success(request, "Medicamento restaurado." if activo else "Medicamento retirado del inventario.")
+        return redirect("farmatef:inventario")

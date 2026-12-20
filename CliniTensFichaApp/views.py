@@ -11,7 +11,7 @@ from .validation import validar_datos, pendientes
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.views.generic import FormView, TemplateView
+from django.views.generic import FormView, TemplateView, View
 
 from .ficha_config import SECCIONES, HENDERSON, MASLOW, GCS, DOWNTON, BRADEN
 from .forms import IngresoFichaForm
@@ -129,6 +129,24 @@ class CasoAsignadoView(EstudianteMixin, ActividadAbiertaMixin, TemplateView):
         from core.media import resultados_visibles
         context["resultados"] = resultados_visibles(context["ficha"].codigo_actividad.caso_clinico.resultados.all())
         return context
+
+
+class EliminarBorradorFichaView(EstudianteMixin, View):
+    @transaction.atomic
+    def post(self, request, pk):
+        ficha = self.ficha_actual()
+        if ficha.estado != FichaClinica.Estado.BORRADOR:
+            messages.error(request, "Solo puedes eliminar una ficha en borrador.")
+            return redirect("clinitensficha:resultado", pk=pk)
+        eliminadas, _ = FichaClinica.objects.filter(
+            pk=pk, estudiante=request.user, estado=FichaClinica.Estado.BORRADOR,
+            version=ficha.version,
+        ).delete()
+        if eliminadas:
+            messages.success(request, "Borrador eliminado. Puedes abrir nuevamente la actividad.")
+            return redirect("clinitensficha:ingreso")
+        messages.error(request, "La ficha cambió. Recarga antes de eliminarla.")
+        return redirect("clinitensficha:caso", pk=pk)
 
 
 class FichaEditorView(EstudianteMixin, ActividadAbiertaMixin, TemplateView):

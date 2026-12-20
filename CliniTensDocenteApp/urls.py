@@ -24,6 +24,7 @@ urlpatterns = [
         name="caso_previsualizar",
     ),
     path("codigos/", views.CodigoListCreateView.as_view(), name="codigos"),
+    path("codigos/<int:pk>/eliminar/", views.CodigoActividadDeleteView.as_view(), name="codigo_eliminar"),
     path(
         "codigos/<int:pk>/cambiar-estado/",
         views.CodigoActividadToggleView.as_view(),
@@ -60,6 +61,7 @@ urlpatterns = [
         views.EstudiantesListView.as_view(),
         name="estudiantes",
     ),
+    path("estudiantes/ficha/<int:pk>/eliminar/", views.FichaDocenteDeleteView.as_view(), name="ficha_eliminar"),
     path(
         "estudiantes/ficha/<int:pk>/revisar/<slug:seccion>/",
         views.FichaEstudianteRevisionView.as_view(),

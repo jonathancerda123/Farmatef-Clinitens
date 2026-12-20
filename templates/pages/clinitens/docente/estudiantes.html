@@ -145,6 +145,9 @@
                 </svg>
                 Revisar
               </a>
+              {% if ficha.estado == 'ENVIADA' and not ficha.borrador_evaluacion and ficha.calificacion is None and not ficha.evaluada_en %}
+                <form method="post" class="mt-2" action="{% url 'clinitensdocente:ficha_eliminar' ficha.pk %}" onsubmit="return confirm('¿Eliminar esta ficha enviada? El alumno podrá abrir nuevamente la actividad.');">{% csrf_token %}<button type="submit" class="btn-danger">Eliminar ficha</button></form>
+              {% else %}<span class="block text-xs text-slate-500">Evaluación protegida</span>{% endif %}
             </td>
           </tr>
 
