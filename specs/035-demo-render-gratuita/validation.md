@@ -152,3 +152,5 @@ Actualización 18/12 completada: 333b980 publicado en origin/codex/pruebas-rende
 
 ## Actualización desde valentina 1a0531c
 Solicitud explícita de incluir cambios en Render, sin integrar main en este alcance. Fetch e integración sin conflictos, conservando preparación Render y cambios/documentos sin commit en la raíz. Spec 060: eliminaciones protegidas, retiro/restauración auditados. Sin migraciones nuevas. Suite aislada core.test_settings: 171 pruebas, 170 correctas/una omitida, 6,242 s; cotejo sin cambios; 17 JS y build Tailwind correctos. No ejecutar eliminaciones sobre datos de Render para comprobar publicación. Despliegue pendiente al registrar pruebas.
+
+1a0531c integrado y publicado en Render mediante f32b367. Despliegue dep-dcjun9om7kps73bhcvtg confirmó fuente f32b367 y Deploy succeeded | Live en 1m 21s. Login público y acceso a taller visibles tras despliegue. No hubo recorrido autenticado de eliminaciones ni se enviaron formularios destructivos. Sin migraciones nuevas/configuración/gastos ni modificaciones deliberadas de datos. Main fuera de este alcance.
