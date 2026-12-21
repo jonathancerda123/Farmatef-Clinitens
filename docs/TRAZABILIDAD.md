@@ -257,3 +257,5 @@ RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservand
 062 publicación autorizada: cab7d60, Render dep-dckp3r56e07s73cvls70 Live. Revisión autenticada pendiente por login; evidencia en specs/062-filtros-usuarios/validation.md.
 
 063: solicitud de retirar leyenda repetida → inventario.html (cut/with) → cuatro casos de renderizado aislado. Evidencia specs/063-leyenda-inventario/validation.md.
+
+063: commits 37213e8 y c9c1df5 publicados en rama Render, despliegue final dep-dckpia6tlv9c7394av9g Live y verificación autenticada satisfactoria. Ver validation.md 063.

@@ -1,2 +1,8 @@
 # Validación
 Cambio preparado localmente en codex/pruebas-render, sin modificar main ni registros. Renderizado aislado del fragmento real con core.test_settings: cuatro casos correctos (texto con leyenda, solo leyenda, observación sin leyenda y HTML escapado). git diff --check correcto. Sin compilación CSS necesaria ni migraciones. No se consultaron base local, .env ni media. Usuario autorizó explícitamente publicar en codex/pruebas-render y desplegar gratis sin modificar main ni datos. Publicación en curso; revisión autenticada pendiente.
+
+Publicación: commit 37213e8 publicado en origin/codex/pruebas-render. No se modificó main ni los datos. Despliegue pendiente: panel Render abierto en Brave redirige a login-next; requiere inicio de sesión del usuario. No se inició despliegue ni se considera visible el cambio público.
+
+Revisión durante despliegue: la carga histórica recortaba el separador inicial cuando no había otra observación. Se ajustó el fragmento para retirar ambas variantes; cinco casos aislados correctos (incluido texto solo sin separador). Commit c9c1df5 publicado autorizado en la misma rama. Render dep-dckpia6tlv9c7394av9g, sin migraciones pendientes y respaldo previo conservado según registros de inicio. Revisión final en curso.
+
+Cierre: c9c1df5 Live / Deploy succeeded en Render dep-dckpia6tlv9c7394av9g. Revisión autenticada en Brave del inventario actualizado: árbol accesible sin la leyenda exacta; Acetazolamida sin texto sobrante y Aciclovir suspensión conserva «Excepto G. Lagos y Putre». Captura visual confirma tabla y datos visibles. No se editaron registros ni main. Mismo servicio Free.

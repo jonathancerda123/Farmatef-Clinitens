@@ -460,3 +460,5 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 062 publicada: cab7d60 Live en el mismo servicio Render Free, sin migraciones ni cambios en main/datos. Copia previa de adjuntos conservada según log. Sesión caducada: queda pendiente revisión autenticada de los filtros. Ver validación 062.
 
 063: preparada retirada visual de leyenda repetida del inventario, conservando las observaciones originales y registros. Cuatro casos de renderizado correctos; publicación y revisión autenticada pendientes.
+
+063 cerrada: c9c1df5 Live en Render Free. Leyenda repetida retirada en ambas variantes; observaciones originales conservadas. Revisión autenticada del inventario y cinco casos locales correctos. Sin modificaciones de datos/main.
