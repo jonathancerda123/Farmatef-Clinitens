@@ -27,6 +27,24 @@
 }
 
 @layer components {
+  .attachment-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .5rem; }
+  .attachment-count { flex: none; padding: .25rem .65rem; border-radius: 2rem; background: rgb(var(--color-primary-soft)); color: rgb(var(--color-primary)); font-size: .75rem; font-weight: 650; }
+  .attachment-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,20rem),1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
+  .attachment-card { min-width: 0; display: flex; flex-direction: column; border: 1px solid rgb(var(--color-border)); border-radius: var(--radius-panel); overflow: hidden; background: rgb(var(--color-surface)); }
+  .attachment-body { display: grid; grid-template-columns: 5rem minmax(0,1fr); align-items: center; gap: 1rem; padding: 1rem; min-height: 8.5rem; flex: 1; }
+  .attachment-preview { width: 5rem; height: 5rem; display: grid; place-items: center; overflow: hidden; border-radius: .5rem; background: rgb(var(--color-primary-soft)); color: rgb(var(--color-primary)); }
+  .attachment-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .attachment-preview svg { width: 2.25rem; height: 2.25rem; }
+  .attachment-details { min-width: 0; }
+  .attachment-kind { margin: 0 0 .35rem; color: rgb(var(--color-muted)); font-size: .75rem; font-weight: 600; }
+  .attachment-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; min-height: 2.8em; font-size: .9rem; line-height: 1.4; font-weight: 650; color: rgb(var(--color-ink)); text-decoration: none; }
+  a.attachment-name:hover { color: rgb(var(--color-primary)); text-decoration: underline; }
+  .attachment-filename { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: .4rem 0 0; color: rgb(var(--color-muted)); font-size: .7rem; }
+  .attachment-unavailable { margin: .3rem 0 0; color: rgb(var(--color-warning)); font-size: .75rem; }
+  .attachment-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; padding: .8rem 1rem; border-top: 1px solid rgb(var(--color-border)); background: rgb(var(--color-canvas) / .55); }
+  .attachment-actions .btn-secondary { width: 100%; min-width: 0; padding: .55rem .5rem; min-height: 2.6rem; font-size: .8rem; }
+  .attachment-actions .attachment-remove { color: rgb(var(--color-danger)); border-color: rgb(var(--color-border)); }
+  .attachment-actions .attachment-remove:hover { background: rgb(var(--color-danger) / .06); border-color: rgb(var(--color-danger) / .4); }
   .ui-icon { width: 1.2rem; height: 1.2rem; flex: none; }
   .skip-link { position: fixed; top: .5rem; left: .5rem; z-index: 100; padding: .75rem 1rem; background: white; color: rgb(var(--color-ink)); border-radius: var(--radius-control); transform: translateY(-150%); }
   .skip-link:focus { transform: translateY(0); }
