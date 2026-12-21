@@ -1,0 +1,14 @@
+{% extends 'pages/clinitens/docente/base_docente.html' %}
+{% block page_title %}Retirar adjunto{% endblock %}
+{% block docente_content %}
+<section class="form-sheet">
+  <h2 class="text-xl font-bold mb-2">Confirmar retiro del adjunto</h2>
+  <p class="mb-4">Se quitará este archivo del registro. Los demás adjuntos y los datos del caso o paciente se conservan.</p>
+  <p class="mb-4 break-all">{{ object.archivo.name }}</p>
+  <p class="mb-4">Para incorporarlo nuevamente tendrás que volver a subirlo. Los cambios sin guardar en el formulario de edición no se conservarán.</p>
+  <form method="post" class="flex flex-wrap gap-3">{% csrf_token %}
+    <button type="submit" class="btn-primary">Confirmar retiro</button>
+    <a href="{{ volver_url }}" class="btn-secondary">Cancelar</a>
+  </form>
+</section>
+{% endblock %}

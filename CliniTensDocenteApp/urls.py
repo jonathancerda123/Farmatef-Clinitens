@@ -5,6 +5,8 @@ from . import views
 app_name = "clinitensdocente"
 
 urlpatterns = [
+    path("casos/adjuntos/<int:pk>/retirar/", views.AdjuntoDeleteView.as_view(), name="caso_adjunto_retirar"),
+    path("pacientes/adjuntos/<int:pk>/retirar/", views.PacienteAdjuntoDeleteView.as_view(), name="paciente_adjunto_retirar"),
     path("resultados/<int:pk>/habilitar/", views.ResultadoHabilitarView.as_view(), name="resultado_habilitar"),
     path("", views.DashboardDocenteView.as_view(), name="dashboard"),
     path("casos/", views.CasoClinicoListCreateView.as_view(), name="casos"),

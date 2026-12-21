@@ -1,0 +1,3 @@
+# Validación
+
+core.test_settings/venv-demo: cuatro regresiones nuevas correctas (GET no borra, POST individual conserva padre/resto, acceso ajeno/alumno/Farmacia denegado, ADMIN permitido, CSRF y anónimo, reintento 404 y ruta privada retirada 404). Suite de seis apps: 175 pruebas, 174 correctas/una omitida, 10,622 s. Cotejo sin migraciones. Build Tailwind correcto. No se purgan bytes del almacenamiento: se retira la relación, y el proxy privado deja de autorizar el enlace; limpieza de huérfanos fuera de alcance. No se borran fotos de Render para probar. Miniaturas añadidas al editor; verificación pública pendiente. Commit/push bloqueados por revisión automática por falta de autorización explícita para esta corrección; no se reintentó.
