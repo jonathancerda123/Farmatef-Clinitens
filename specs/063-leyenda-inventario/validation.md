@@ -1,0 +1,2 @@
+# Validación
+Cambio preparado localmente en codex/pruebas-render, sin modificar main ni registros. Renderizado aislado del fragmento real con core.test_settings: cuatro casos correctos (texto con leyenda, solo leyenda, observación sin leyenda y HTML escapado). git diff --check correcto. Sin compilación CSS necesaria ni migraciones. No se consultaron base local, .env ni media. Usuario autorizó explícitamente publicar en codex/pruebas-render y desplegar gratis sin modificar main ni datos. Publicación en curso; revisión autenticada pendiente.

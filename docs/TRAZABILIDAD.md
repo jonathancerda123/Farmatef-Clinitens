@@ -255,3 +255,5 @@ RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservand
 062 — Búsqueda/perfil/área usuarios: UsuarioApp/forms.py UserFilterForm, views.py UserListView, usuarios_lista.html, filtros-usuarios.js y estilos compartidos. Regresión UsuarioApp/tests_filtros.py, validación en specs/062-filtros-usuarios/validation.md. Implementado localmente; publicación pendiente.
 
 062 publicación autorizada: cab7d60, Render dep-dckp3r56e07s73cvls70 Live. Revisión autenticada pendiente por login; evidencia en specs/062-filtros-usuarios/validation.md.
+
+063: solicitud de retirar leyenda repetida → inventario.html (cut/with) → cuatro casos de renderizado aislado. Evidencia specs/063-leyenda-inventario/validation.md.
