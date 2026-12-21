@@ -1,0 +1,2 @@
+# 061 — Retirar adjuntos individuales
+Solicitud explícita de corregir la falta de eliminación individual. En edición de caso/paciente listar adjuntos y enlace a confirmación; solo propietario docente autorizado o administrador. GET no modifica; POST con CSRF retira únicamente la asociación seleccionada. Caso, paciente, otros adjuntos e historial permanecen. Ruta privada del adjunto retirado deja de autorizarlo. Sin cambios de esquema; no purgar almacenamiento físico compartido en esta operación.

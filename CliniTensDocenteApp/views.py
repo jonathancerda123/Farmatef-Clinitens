@@ -608,7 +608,22 @@ class CasoClinicoListCreateView(PermitsPositionMixin, ListView):
         return self.render_to_response(self.get_context_data(form=form))
 
 
-class CasoClinicoUpdateView(FormularioDocenteMixin, PropietarioMixin, PermitsPositionMixin, UpdateView):
+class AdjuntosEdicionMixin:
+    tipo_adjunto = "caso"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["adjuntos_actuales"] = [
+            {"pk": adjunto.pk, "archivo": adjunto.archivo,
+             "nombre": adjunto.archivo.name.rsplit("/", 1)[-1],
+             "es_imagen": adjunto.archivo.name.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))}
+            for adjunto in self.object.archivos.all()
+        ]
+        context["tipo_adjunto"] = self.tipo_adjunto
+        return context
+
+
+class CasoClinicoUpdateView(AdjuntosEdicionMixin, FormularioDocenteMixin, PropietarioMixin, PermitsPositionMixin, UpdateView):
     model = CasoClinico
     form_class = CasoClinicoForm
     template_name = "pages/clinitens/docente/formulario.html"
@@ -754,7 +769,8 @@ class PacienteListCreateView(PermitsPositionMixin, ListView):
         return self.render_to_response(self.get_context_data(form=form))
 
 
-class PacienteUpdateView(FormularioDocenteMixin, PropietarioMixin, PermitsPositionMixin, UpdateView):
+class PacienteUpdateView(AdjuntosEdicionMixin, FormularioDocenteMixin, PropietarioMixin, PermitsPositionMixin, UpdateView):
+    tipo_adjunto = "paciente"
     model = Paciente
     form_class = PacienteForm
     template_name = "pages/clinitens/docente/formulario.html"
@@ -766,6 +782,38 @@ class PacienteUpdateView(FormularioDocenteMixin, PropietarioMixin, PermitsPositi
             PacienteMultimedia.objects.create(paciente=self.object, archivo=archivo)
         messages.success(self.request, "Paciente actualizado.")
         return respuesta
+
+
+class AdjuntoDeleteView(PermitsPositionMixin, DeleteView):
+    model = CasoMultimedia
+    padre = "caso"
+    ruta_editar = "clinitensdocente:caso_editar"
+    template_name = "pages/clinitens/docente/adjunto_confirmar.html"
+
+    def get_queryset(self):
+        if not es_docente_de_area(self.request.user, "ENFERMERIA"):
+            raise PermissionDenied
+        return objetos_del_docente(super().get_queryset(), self.request.user,
+                                   campo=f"{self.padre}__creado_por")
+
+    def get_success_url(self):
+        return reverse_lazy(self.ruta_editar, kwargs={"pk": getattr(self.object, f"{self.padre}_id")})
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["volver_url"] = self.get_success_url()
+        return context
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Adjunto retirado del registro.")
+        return response
+
+
+class PacienteAdjuntoDeleteView(AdjuntoDeleteView):
+    model = PacienteMultimedia
+    padre = "paciente"
+    ruta_editar = "clinitensdocente:paciente_editar"
 
 
 class PacienteDeleteView(PropietarioMixin, PermitsPositionMixin, DeleteView):

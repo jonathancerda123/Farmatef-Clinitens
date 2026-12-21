@@ -2,5 +2,24 @@
 {% block page_title %}Editar registro{% endblock page_title %}
 {% block extra_css %}{{ block.super }}{{ form.media }}{% endblock extra_css %}
 {% block docente_content %}
+{% if adjuntos_actuales %}
+<section class="form-sheet mb-6">
+  <h2 class="text-xl font-bold mb-2">Adjuntos actuales</h2>
+  <p class="section-description mb-4">Puedes retirar un archivo individual. Guarda primero cualquier cambio en los datos del registro.</p>
+  <ul class="grid gap-4">
+  {% for adjunto in adjuntos_actuales %}
+    <li class="flex flex-wrap items-center gap-3">
+      {% if adjunto.es_imagen %}<img src="{{ adjunto.archivo.url }}" alt="Vista previa de {{ adjunto.nombre }}" class="w-32 h-32 object-cover rounded-lg" loading="lazy">{% endif %}
+      <a class="break-all underline" href="{{ adjunto.archivo.url }}" target="_blank" rel="noopener">{{ adjunto.nombre }}</a>
+      {% if tipo_adjunto == 'paciente' %}
+      <a class="btn-secondary" href="{% url 'clinitensdocente:paciente_adjunto_retirar' adjunto.pk %}">Retirar adjunto</a>
+      {% else %}
+      <a class="btn-secondary" href="{% url 'clinitensdocente:caso_adjunto_retirar' adjunto.pk %}">Retirar adjunto</a>
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
 <section class="form-sheet"><h2 class="text-xl font-bold mb-2">Datos del registro</h2><p class="section-description mb-6">Actualiza los campos y guarda los cambios. Los campos con * son obligatorios.</p><form method="post" enctype="multipart/form-data" class="grid gap-5 md:grid-cols-2">{% csrf_token %}<div class="md:col-span-2">{% include 'components/design/form_errors.html' %}</div>{% for field in form %}<div class="{% if field.name == 'contenido' or field.name == 'observaciones' or field.name == 'archivos' %}md:col-span-2{% endif %}">{% include 'components/design/field.html' %}</div>{% endfor %}<div class="md:col-span-2 flex flex-wrap gap-3 pt-4 border-t"><button type="submit" class="btn-primary">Guardar cambios</button><a href="javascript:history.back()" class="btn-secondary">Cancelar</a></div></form></section>
 {% endblock docente_content %}
