@@ -55,7 +55,7 @@
       <tbody class="divide-y divide-slate-200">
         {% for medicamento in medicamentos %}
           <tr>
-            <td class="p-3 font-medium text-slate-900">{{ medicamento.nombre }}<span class="block text-xs font-normal text-slate-500">{{ medicamento.concentracion }} {{ medicamento.forma_farmaceutica }}</span>{% with observaciones=medicamento.observaciones|cut:" | Precio, stock, lote y ubicación ficticios para simulación." %}{% if observaciones %}<span class="block text-xs font-normal text-slate-500">{{ observaciones }}</span>{% endif %}{% endwith %}</td>
+            <td class="p-3 font-medium text-slate-900">{{ medicamento.nombre }}<span class="block text-xs font-normal text-slate-500">{{ medicamento.concentracion }} {{ medicamento.forma_farmaceutica }}</span>{% with observaciones=medicamento.observaciones|cut:" | Precio, stock, lote y ubicación ficticios para simulación."|cut:"Precio, stock, lote y ubicación ficticios para simulación." %}{% if observaciones %}<span class="block text-xs font-normal text-slate-500">{{ observaciones }}</span>{% endif %}{% endwith %}</td>
             <td class="p-3">{{ medicamento.clasificacion|default:"—" }}</td>
             <td class="p-3">{% if medicamento.precio is not None %}$ {{ medicamento.precio }} CLP{% else %}Sin precio{% endif %}</td>
             <td class="p-3">{% if retirados %}{{ medicamento.stock_total }} conservadas{% else %}{{ medicamento.stock_disponible }} disponibles<span class="block text-xs text-slate-600">{{ medicamento.stock_total }} registradas</span>{% endif %}</td>
