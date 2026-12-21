@@ -456,3 +456,5 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 
 
 062: filtros de usuarios implementados en checkout aislado Render, sin publicar. Seis pruebas focalizadas y suite 197 (196 correctas/una omitida), build correcto; revisión de plantilla ficticia 1280/390 sin desborde. Pendiente autorización de publicación para este nuevo alcance y revisión autenticada. Sin modificar main ni datos. Ver specs/062-filtros-usuarios/validation.md.
+
+062 publicada: cab7d60 Live en el mismo servicio Render Free, sin migraciones ni cambios en main/datos. Copia previa de adjuntos conservada según log. Sesión caducada: queda pendiente revisión autenticada de los filtros. Ver validación 062.

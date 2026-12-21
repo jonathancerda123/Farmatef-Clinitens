@@ -10,3 +10,6 @@ Implementado en checkout aislado de codex/pruebas-render; sin cambiar main ni cu
 
 ## Límites y siguiente paso
 Sin modelos, migraciones ni cambios persistentes. No se consultó .env, base local, media ni credenciales. El usuario autorizó explícitamente commit/push en codex/pruebas-render y despliegue gratuito sin modificar main. Publicación en curso. Publicar en la misma instancia gratuita, conservar main, y revisar con cuenta administradora. La matrícula TENS-2026 anterior continúa pendiente por autenticación.
+
+## Publicación autorizada
+Commit cab7d604c83ae9bcc68152bf795551233e5446c7 publicado en origin/codex/pruebas-render. Render dep-dckp3r56e07s73cvls70: Deploy succeeded | Live, 21-12-2026 17:55 GMT-3. Instancia Free existente srv-dcheof9ksfps739ufeng; RESPALDO_061 copia previa conservada; No migrations to apply. Main local conserva 1a0531ca81c73b951ae4f92e847c58059fe2f3cf; no se publicó a main. Acceso público /usuarios/ redirige correctamente a login; comprobación autenticada pendiente por sesión caducada. Próximo paso: iniciar sesión administradora y revisar búsqueda/perfil/área sin modificar cuentas.
