@@ -16,6 +16,7 @@
       {% else %}
       {% if adjunto.es_imagen %}<img src="{{ adjunto.archivo.url }}" alt="Vista previa de {{ adjunto.nombre }}" class="w-32 h-32 object-cover rounded-lg" loading="lazy">{% endif %}
       <a class="break-all underline" href="{{ adjunto.archivo.url }}" target="_blank" rel="noopener">{{ adjunto.nombre }}</a>
+      <a class="btn-secondary" href="{{ adjunto.archivo.url }}?descargar=1">Descargar archivo</a>
       {% endif %}
       {% if tipo_adjunto == 'paciente' %}
       <a class="btn-secondary" href="{% url 'clinitensdocente:paciente_adjunto_retirar' adjunto.pk %}">Retirar adjunto</a>

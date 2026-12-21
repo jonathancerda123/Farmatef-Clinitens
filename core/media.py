@@ -68,7 +68,7 @@ def archivo_privado(request, nombre):
     try:
         storage = (caso or paciente or resultado).archivo.storage if (caso or paciente or resultado) else default_storage
         response = FileResponse(storage.open(nombre, "rb"), content_type=content_type,
-                                as_attachment=path.suffix.lower() == ".pdf", filename=path.name)
+                                as_attachment=path.suffix.lower() == ".pdf" or request.GET.get("descargar") == "1", filename=path.name)
     except (FileNotFoundError, OSError):
         raise Http404
     response["Cache-Control"] = "private, no-store"

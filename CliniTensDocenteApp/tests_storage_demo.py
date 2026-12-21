@@ -169,3 +169,15 @@ class StorageDemoTests(TestCase):
         with self.storage.open(self.name) as recovered:
             self.assertEqual(recovered.read(), self.data)
         self.assertFalse(FragmentoArchivoDemo.objects.exists())
+
+    def test_descarga_explicita_de_video_conserva_bytes_y_permisos(self):
+        name = "clinitens/casos/fixture.mp4"
+        data = b"\x00\x00\x00\x18ftypmp42" + b"video ficticio"
+        CasoMultimedia.objects.create(caso=self.case, archivo=name)
+        self.storage.restore(name, ContentFile(data))
+        self.client.force_login(self.teacher)
+        response = self.client.get("/media/" + name + "?descargar=1")
+        self.assertTrue(response["Content-Disposition"].startswith("attachment;"))
+        self.assertEqual(b"".join(response.streaming_content), data)
+        self.client.force_login(self.other)
+        self.assertEqual(self.client.get("/media/" + name + "?descargar=1").status_code, 404)
