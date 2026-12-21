@@ -140,3 +140,5 @@ Los paquetes 026–028 se numeraron independientemente en las dos ramas. Se cons
 Las dos especificaciones 037 se numeraron en paralelo. Se conservan sus identificadores y rutas: candado, precios y movimientos en FarmaTEF, y diagramas de producción del Informe 2. Los números 052–056 también se asignaron en paralelo en las dos ramas; se conservan las rutas y alcances de ambas.
 
 054 — [Retorno uniforme al área clínica](054-retorno-area-clinica/spec.md). Implementado en las entradas solicitadas; validado con datos ficticios, aceptación del usuario pendiente.
+
+062 — [Búsqueda y filtros de usuarios](062-filtros-usuarios/spec.md). Perfil, área docente y texto combinables; conservación de paginación/estado y diseño compartido. Implementación autorizada por solicitud; ver validación.

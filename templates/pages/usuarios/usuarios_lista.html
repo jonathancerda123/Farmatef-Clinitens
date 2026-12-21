@@ -4,25 +4,10 @@
 {% block page_title %}Usuarios{% endblock page_title %}
 {% block content_main %}
 <div class="section-heading"><div><h2>Cuentas de la plataforma</h2><p class="section-description">Consulta los usuarios y gestiona su acceso.</p></div><a href="{% url 'Register' %}" class="btn-primary">Crear cuenta</a></div>
-<form method="get" action="{% url 'User' %}" class="flex flex-wrap items-end gap-3 mb-6"><div class="flex-1 min-w-0"><label for="search-field" class="block text-sm font-semibold">Buscar usuario</label><input id="search-field" class="input" type="search" name="search" value="{{ search_query }}" placeholder="Nombre o usuario"></div>{% if show_inactive %}<input type="hidden" name="inactive" value="1">{% endif %}<button type="submit" class="btn-secondary">Buscar</button></form>
-
-{% if  request.user.is_superuser or request.user.profile.position_FK.permission_code == "ADMIN"  %}
-  <div class="mb-4 flex justify-end">
-    {% if show_inactive %}
-      <a href="{% url 'User' %}"
-        class="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-500">
-        Ver usuarios activos
-      </a>
-    {% else %}
-      <a href="{% url 'User' %}?inactive=1"
-        class="rounded-md bg-gray-700 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-600">
-        Ver usuarios inactivos
-      </a>
-    {% endif %}
-  </div>
-{% endif %}
-
-
+<form method="get" action="{% url 'User' %}" id="user-filters" class="user-filter-panel" role="search" aria-label="Buscar y filtrar usuarios">
+<div class="user-filter-grid">{% for field in filter_form %}<div class="user-filter-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}{% if show_inactive %}<input type="hidden" name="inactive" value="1">{% endif %}<button type="submit" class="btn-primary">Buscar</button></div>
+<div class="user-filter-footer"><p id="user-area-help" class="section-description">El área corresponde a las cuentas docentes. Farmacia y Enfermería incluyen a quienes tienen ambas áreas.</p><a class="btn-secondary" href="{% url 'User' %}{{ clear_query }}">Limpiar filtros</a></div></form>
+<div class="user-results-heading"><p><strong>{{ paginator.count }}</strong> usuario{{ paginator.count|pluralize }} {% if show_inactive %}inactivo{{ paginator.count|pluralize }}{% else %}activo{{ paginator.count|pluralize }}{% endif %}</p><a class="btn-secondary" href="{% url 'User' %}?{{ toggle_query }}">{% if show_inactive %}Ver usuarios activos{% else %}Ver usuarios inactivos{% endif %}</a></div>
 {% if users %}
     <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
 
@@ -37,7 +22,7 @@
                 </h3>
 
                 <span class="inline-flex shrink-0 items-center rounded-full bg-green-50 px-1.5 py-0.5 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
-                  {{ user.profile.position_FK }}
+                  {% if user.is_superuser %}Administrador{% else %}{{ user.profile.position_FK|default:"Sin perfil" }}{% endif %}
                 </span>
               </div>
               <p class="mt-1 truncate text-sm text-gray-500 flex justify-between">
@@ -112,7 +97,7 @@
 
     </ul>
 
-    {% include 'components/paginador.html' %}
+    {% if is_paginated %}<nav class="user-pagination" aria-label="Paginación de usuarios">{% if page_obj.has_previous %}<a class="btn-secondary" href="?page={{ page_obj.previous_page_number }}&amp;{{ pagination_query }}">Anterior</a>{% endif %}<span>Página {{ page_obj.number }} de {{ paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="btn-secondary" href="?page={{ page_obj.next_page_number }}&amp;{{ pagination_query }}">Siguiente</a>{% endif %}</nav>{% endif %}
   {% else %}
 
     <div class="rounded-lg border border-dashed border-slate-300 bg-slate-50 px-6 py-10 text-center">
@@ -132,7 +117,7 @@
       </svg>
 
       <strong class="mt-3 block text-sm font-semibold uppercase tracking-wide text-slate-600">
-        No hay registros
+        No se encontraron usuarios
       </strong>
 
     </div>
@@ -142,3 +127,5 @@
 
 
 {% endblock content_main %}
+
+{% block javascript %}{{ block.super }}<script defer src="{% static 'js/filtros-usuarios.js' %}"></script>{% endblock javascript %}

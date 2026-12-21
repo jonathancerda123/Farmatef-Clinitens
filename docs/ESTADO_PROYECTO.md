@@ -453,3 +453,6 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 061 visual: preparada uniformidad de adjuntos en tarjetas, miniaturas/iconos 80 px, títulos legibles, nombres originales conservados y botones alineados. Quince pruebas correctas, build y medidas 1280/390 sin desborde. Sin cambios de base, archivos ni main; publicación en rama Render y revisión pública pendientes. Ver validation.md de 061.
 
 061 visual publicada: commit 6958ac8 Live en Render, misma instancia gratuita, sin migraciones ni cambios en datos/main. Tarjetas uniformes, iconos/vistas previas, nombres legibles y pies alineados; 15 pruebas y build correctos. Revisión de maqueta/medidas realizada; sesión de Render caducó al refrescar, por lo que queda pendiente confirmar visualmente el caso autenticado. Próximo paso: iniciar sesión y revisar la sección Adjuntos actuales.
+
+
+062: filtros de usuarios implementados en checkout aislado Render, sin publicar. Seis pruebas focalizadas y suite 197 (196 correctas/una omitida), build correcto; revisión de plantilla ficticia 1280/390 sin desborde. Pendiente autorización de publicación para este nuevo alcance y revisión autenticada. Sin modificar main ni datos. Ver specs/062-filtros-usuarios/validation.md.

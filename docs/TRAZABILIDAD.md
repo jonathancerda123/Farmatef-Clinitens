@@ -250,3 +250,6 @@ RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservand
 061 cierre técnico: recuperación privada de nueve rutas / diez relaciones originales → verificación visual de miniaturas y confirmaciones canceladas → ocho fuentes respaldadas y siete copias remotas cotejadas SHA-256. Pruebas completas 190 (189 correctas/una omitida) antes de descarga explícita y 15 enfocadas después; once configuración Render y cuatro JS correctas en preparación. No se declara carga/concurrencia PG ni aceptación docente; ver validation.md. Main y datos existentes conservados; servicio Free existente.
 
 061 visual: plantilla formulario.html + filtro adjuntos.nombre_adjunto + estilos attachment-* → 15 regresiones existentes correctas/build/maqueta/medidas → 6958ac8 Live. Conservación de URLs, nombres guardados, datos y main; revisión autenticada final pendiente por sesión caducada.
+
+
+062 — Búsqueda/perfil/área usuarios: UsuarioApp/forms.py UserFilterForm, views.py UserListView, usuarios_lista.html, filtros-usuarios.js y estilos compartidos. Regresión UsuarioApp/tests_filtros.py, validación en specs/062-filtros-usuarios/validation.md. Implementado localmente; publicación pendiente.

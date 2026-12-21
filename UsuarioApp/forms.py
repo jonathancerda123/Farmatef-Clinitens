@@ -8,6 +8,25 @@ from core.permissions import es_administrador
 from CliniTensDocenteApp.upload_validation import validar_archivo
 
 
+class UserFilterForm(forms.Form):
+    search = forms.CharField(label="Buscar usuario", required=False, max_length=150,
+                             widget=forms.TextInput(attrs={"type": "search", "placeholder": "Nombre, usuario o correo"}))
+    perfil = forms.ChoiceField(label="Perfil", required=False, choices=[
+        ("", "Todos los perfiles"), ("RESTRICTED", "Alumno"),
+        ("MANAGER", "Docente"), ("ADMIN", "Administrador"),
+    ])
+    area = forms.ChoiceField(label="Área docente", required=False,
+                             choices=[("", "Todas las áreas"), *AreaDocente.choices])
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "input"
+        self.fields["area"].widget.attrs["aria-describedby"] = "user-area-help"
+        if self.data.get("perfil", "") not in ("", "MANAGER"):
+            self.fields["area"].disabled = True
+
+
 class UserUpdateForm(forms.ModelForm):
     class Meta:
         model = User

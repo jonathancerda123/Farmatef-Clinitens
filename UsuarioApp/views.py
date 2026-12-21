@@ -1,4 +1,4 @@
-from .forms import UserCreateForm, ProfileCreateForm, UserUpdateForm, ProfileUpdateForm, AreaDocenteForm
+from .forms import UserCreateForm, ProfileCreateForm, UserUpdateForm, ProfileUpdateForm, AreaDocenteForm, UserFilterForm
 from django.views.generic import ListView, View
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
@@ -11,7 +11,9 @@ from django.core.exceptions import PermissionDenied
 from allauth.account.models import EmailAddress
 from django.contrib import messages
 from core.mixins import AdministradorMixin
-from .models import Profile
+from .models import Profile, AreaDocente
+from django.http import QueryDict
+from django.utils.functional import cached_property
 
 
 class UserListView(AdministradorMixin, ListView):
@@ -19,6 +21,10 @@ class UserListView(AdministradorMixin, ListView):
     template_name = "pages/usuarios/usuarios_lista.html"
     context_object_name = "users"
     paginate_by = 9
+
+    @cached_property
+    def filter_form(self):
+        return UserFilterForm(self.request.GET)
 
     def get_queryset(self):
         show_inactive = self.request.GET.get("inactive") == "1"
@@ -28,14 +34,29 @@ class UserListView(AdministradorMixin, ListView):
                 EmailAddress.objects.filter(user=OuterRef("pk"), email__iexact=OuterRef("email"), verified=True)
             )).order_by("-id")
 
-        search_query = self.request.GET.get("search")
+        if not self.filter_form.is_valid():
+            return queryset.none()
+        filters = self.filter_form.cleaned_data
+        search_query = filters["search"]
 
         if search_query:
             queryset = queryset.filter(
                 Q(username__icontains=search_query)
                 | Q(first_name__icontains=search_query)
                 | Q(last_name__icontains=search_query)
+                | Q(email__icontains=search_query)
             )
+
+        if filters["perfil"] == "ADMIN":
+            queryset = queryset.filter(Q(is_superuser=True) | Q(profile__position_FK__permission_code__iexact="ADMIN"))
+        elif filters["perfil"]:
+            queryset = queryset.filter(is_superuser=False, profile__position_FK__permission_code__iexact=filters["perfil"])
+        if filters["area"]:
+            areas = [filters["area"]]
+            if filters["area"] != AreaDocente.AMBOS:
+                areas.append(AreaDocente.AMBOS)
+            queryset = queryset.filter(is_superuser=False, profile__position_FK__permission_code__iexact="MANAGER",
+                                       profile__area_docente__in=areas)
 
         return queryset
 
@@ -48,6 +69,21 @@ class UserListView(AdministradorMixin, ListView):
         context["placeholder"] = "Buscar por usuario, nombre o apellido"
         context["search_query"] = self.request.GET.get("search", "")
         context["show_inactive"] = self.request.GET.get("inactive") == "1"
+        context["filter_form"] = self.filter_form
+        query = QueryDict(mutable=True)
+        if self.filter_form.is_valid():
+            for key, value in self.filter_form.cleaned_data.items():
+                if value:
+                    query[key] = value
+        if context["show_inactive"]:
+            query["inactive"] = "1"
+        context["pagination_query"] = query.urlencode()
+        if context["show_inactive"]:
+            query.pop("inactive", None)
+        else:
+            query["inactive"] = "1"
+        context["toggle_query"] = query.urlencode()
+        context["clear_query"] = "?inactive=1" if context["show_inactive"] else ""
 
         return context
 
