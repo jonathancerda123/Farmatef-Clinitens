@@ -195,7 +195,17 @@ class ArchivoDemo(models.Model):
     contenido = models.BinaryField()
     tamano = models.PositiveIntegerField()
     sha256 = models.CharField(max_length=64)
+    fragmentado = models.BooleanField(default=False)
     creado_en = models.DateTimeField(auto_now_add=True)
+
+
+class FragmentoArchivoDemo(models.Model):
+    archivo = models.ForeignKey(ArchivoDemo, on_delete=models.PROTECT, related_name="fragmentos")
+    indice = models.PositiveIntegerField()
+    contenido = models.BinaryField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["archivo", "indice"], name="fragmento_demo_unico")]
 
 
 class Curso(models.Model):

@@ -1,4 +1,5 @@
 from contextlib import ExitStack
+import hashlib
 from datetime import date, time
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -6,12 +7,13 @@ from unittest.mock import patch
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import OperationalError
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from core.clinical_storage import DemoClinicalStorage, clinical_storage
 from core.test_helpers import usuario
-from .models import ArchivoDemo, CasoClinico, CasoMultimedia, Paciente, PacienteMultimedia, ResultadoDiagnostico
+from .models import ArchivoDemo, FragmentoArchivoDemo, CasoClinico, CasoMultimedia, Paciente, PacienteMultimedia, ResultadoDiagnostico
 
 
 @override_settings(CLINITENS_DEMO_DB_MEDIA=True)
@@ -107,7 +109,11 @@ class StorageDemoTests(TestCase):
     def test_demo_exclusiva_y_health_no_expone_datos(self):
         self.assertIsInstance(clinical_storage(), DemoClinicalStorage)
         self.assertEqual(self.client.get(reverse("render_health")).json(),
-                         {"status": "ok", "release": "adjuntos061-persistencia"})
+                         {"status": "ok", "release": "adjuntos061-fragmentos"})
+        with patch("core.render_health.connection.cursor", side_effect=OperationalError("Fallo ficticio")):
+            unavailable = self.client.get(reverse("render_health"))
+            self.assertEqual(unavailable.status_code, 503)
+            self.assertNotContains(unavailable, "Fallo ficticio", status_code=503)
         with override_settings(CLINITENS_DEMO_DB_MEDIA=False):
             self.client.force_login(self.teacher)
             self.assertEqual(self.client.get(self.url).status_code, 403)
@@ -126,3 +132,40 @@ class StorageDemoTests(TestCase):
         self.client.force_login(self.admin)
         self.assertEqual(self.client.post(url, self.upload()).status_code, 302)
         self.assertEqual(ResultadoDiagnostico.objects.values().get(pk=result.pk), before)
+
+    def test_fragmentos_acotados_integridad_y_lectura_con_seek(self):
+        data = b"%PDF-1.4\n" + b"simulado\n" * 300000
+        self.storage.restore(self.name, SimpleUploadedFile("original.pdf", data))
+        row = ArchivoDemo.objects.get(ruta=self.name)
+        self.assertTrue(row.fragmentado)
+        self.assertEqual(bytes(row.contenido), b"")
+        fragments = list(row.fragmentos.order_by("indice").values_list("contenido", flat=True))
+        self.assertGreater(len(fragments), 1)
+        self.assertTrue(all(len(chunk) <= self.storage.chunk_size for chunk in fragments))
+        with self.storage.open(self.name) as recovered:
+            self.assertEqual(recovered.read(), data)
+            recovered.seek(self.storage.chunk_size - 7)
+            self.assertEqual(recovered.read(30), data[self.storage.chunk_size - 7:self.storage.chunk_size + 23])
+        first = row.fragmentos.first()
+        first.contenido = b"alterado"
+        first.save(update_fields=["contenido"])
+        with self.assertRaises(FileNotFoundError):
+            self.storage.open(self.name)
+
+    def test_fallo_a_mitad_revierte_bytes_y_metadata_pero_no_relacion(self):
+        content = ContentFile(self.data)
+        def interrupted(**kwargs):
+            yield self.data[:5]
+            raise OSError("Fallo ficticio")
+        with patch.object(content, "chunks", interrupted), self.assertRaises(OSError):
+            self.storage.restore(self.name, content)
+        self.assertFalse(ArchivoDemo.objects.exists())
+        self.assertFalse(FragmentoArchivoDemo.objects.exists())
+        self.assertTrue(CasoMultimedia.objects.filter(pk=self.attachment.pk).exists())
+
+    def test_formato_previo_permanece_legible_sin_reescribir(self):
+        ArchivoDemo.objects.create(ruta=self.name, contenido=self.data, tamano=len(self.data),
+                                   sha256=hashlib.sha256(self.data).hexdigest())
+        with self.storage.open(self.name) as recovered:
+            self.assertEqual(recovered.read(), self.data)
+        self.assertFalse(FragmentoArchivoDemo.objects.exists())
