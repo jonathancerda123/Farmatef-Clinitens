@@ -5,6 +5,31 @@ from core.test_helpers import usuario
 from .forms import ProfileCreateForm
 
 
+class PresentacionAccesoTests(TestCase):
+    def test_acceso_presenta_ambos_modulos(self):
+        respuesta = self.client.get(reverse("account_login"))
+        self.assertContains(respuesta, "<title>Iniciar sesión | CliniTENS y FarmaTEF</title>", html=True)
+        self.assertContains(respuesta, "Accede con tu cuenta de CliniTENS o FarmaTEF.")
+        self.assertNotContains(respuesta, "Accede con tu cuenta de CliniTENS.")
+        self.assertContains(respuesta, '<link rel="icon" href="/static/img/aula-salud.png">', html=True)
+        self.assertContains(respuesta, 'src="/static/img/aula-salud.png"')
+        self.assertNotContains(respuesta, "inacap-mark.svg")
+
+    def test_favicon_general_y_por_area(self):
+        from django.contrib.staticfiles import finders
+        self.assertIsNotNone(finders.find("img/aula-salud.png"))
+        self.client.force_login(usuario("marcas-compartidas", "ADMIN"))
+        for vista, logo in (
+            ("Home", "aula-salud.png"),
+            ("clinitens", "clinitens-mark.png"),
+            ("farmatef", "farmatef-mark.png"),
+        ):
+            with self.subTest(vista=vista):
+                respuesta = self.client.get(reverse(vista))
+                self.assertContains(respuesta, f'<link rel="icon" href="/static/img/{logo}">', html=True)
+                self.assertNotContains(respuesta, "inacap-mark.svg")
+
+
 class ProteccionCuentasTests(TestCase):
     def setUp(self):
         self.admin = usuario("admin", "ADMIN")

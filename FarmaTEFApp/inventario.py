@@ -47,6 +47,7 @@ def filtrar_inventario(medicamentos, busqueda, alerta):
                 medicamento.principio_activo,
                 medicamento.concentracion,
                 medicamento.forma_farmaceutica,
+                medicamento.codigo_barras,
                 *(lote.numero_lote for lote in medicamento.lotes.all()),
             ]))
             if not all(termino in texto for termino in terminos):

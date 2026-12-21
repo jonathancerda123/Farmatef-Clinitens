@@ -223,6 +223,21 @@ class InventarioAlertasTests(TestCase):
         self.assertRedirects(self.client.post(registro, lote), inventario)
         self.assertEqual(nuevo.stock_disponible, 6)
 
+    def test_busqueda_inventario_por_codigo_de_barras(self):
+        Medicamento.objects.filter(pk=self.bajo.pk).update(codigo_barras="0012345678905")
+        Medicamento.objects.filter(pk=self.vencimiento.pk).update(codigo_barras="0098765432105")
+        self.client.force_login(self.docente)
+        inventario = reverse("farmatef:inventario")
+        for consulta in ("0012345678905", " 0012345678905 ", "12345678905", "solucion 0012345678905"):
+            with self.subTest(consulta=consulta):
+                response = self.client.get(inventario, {"q": consulta})
+                self.assertEqual(response.context["medicamentos"], [self.bajo])
+                self.assertNotContains(response, 'placeholder="Nombre, principio activo o lote"')
+        response = self.client.get(inventario, {"q": "0012345678905", "clasificacion": "Antisépticos"})
+        self.assertEqual(response.context["medicamentos"], [])
+        response = self.client.get(inventario, {"q": "QA--1"})
+        self.assertEqual(response.context["medicamentos"], [self.bajo])
+
     def test_codigo_largo_requiere_ancho_suficiente(self):
         lote = self.bajo.lotes.first()
         self.bajo.codigo_barras = "A" * 40

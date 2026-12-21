@@ -6,6 +6,32 @@ from core.test_helpers import usuario
 
 
 class PrivacidadInicioTests(TestCase):
+    def test_retorno_uniforme_en_entradas_clinicas(self):
+        portada = reverse("clinitens")
+        enlace = f'<a class="btn-primary" href="{portada}">← Volver al área clínica</a>'
+        vistas_alumno = (
+            "clinitensficha:ingreso",
+            "clinitens_simulacion:dau_inicio",
+            "clinitens_simulacion:enfermeria_inicio",
+        )
+        vista_docente = "clinitensdocente:estudiantes"
+        perfiles = (
+            ("RESTRICTED", vistas_alumno, (vista_docente,)),
+            ("MANAGER", (vista_docente,), vistas_alumno[1:]),
+            ("ADMIN", (vista_docente,), vistas_alumno[1:]),
+        )
+        for rol, permitidas, denegadas in perfiles:
+            with self.subTest(rol=rol):
+                self.client.force_login(usuario(f"retorno-{rol.lower()}", rol))
+                for vista in permitidas:
+                    respuesta = self.client.get(reverse(vista))
+                    self.assertContains(respuesta, enlace, count=1, html=True)
+                    self.assertTemplateUsed(respuesta, "components/design/volver_area_clinica.html")
+                    self.assertContains(respuesta, "Volver al área clínica", count=1)
+                self.assertEqual(self.client.get(portada).status_code, 200)
+                for vista in denegadas:
+                    self.assertEqual(self.client.get(reverse(vista)).status_code, 403)
+
     def test_estudiante_solo_ve_su_conexion(self):
         student = usuario("alumno")
         other = usuario("ajeno")

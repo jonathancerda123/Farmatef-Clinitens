@@ -1,5 +1,7 @@
 # Validación — 005
 
+La [verificación académica del 24 de noviembre de 2026](../../docs/borradores/RESULTADOS_PRUEBAS_INFORME2.md) registra los resultados vigentes de `302a72a` y la matriz de pruebas del Informe 2. Las entradas fechadas a continuación conservan el estado de sus respectivas ejecuciones.
+
 2026-10-17. Revisión documental y primer incremento de inventario implementado; validación funcional pendiente.
 
 ## Fuentes revisadas

@@ -36,6 +36,34 @@ Pruebas con venv-demo/Python 3.11.1/Django 5.2.18: diez regresiones Render corre
 
 Próximo paso: autorización explícita de commit/push de la preparación en codex/pruebas-render, luego crear recursos Free y comprobarlos. No se crearon servicios ni base, no se inició el plazo de 30 días y no se abrió la base habitual ni .env/media. Confirmar acceso actual a Render: la sesión de noviembre es evidencia histórica.
 
+## Búsqueda de inventario por código de barras — 058 / 2026-12-18
+
+El campo Buscar medicamento acepta el código de barras y queda visualmente vacío al quitar los filtros. Implementado en Jonathan y la demo integrada 8051, con pruebas FarmaTEF correctas en ambas copias y búsqueda por Enter verificada en Chrome. Próximo paso: aceptación del usuario en el inventario. [Validación](../specs/058-busqueda-inventario-codigo-barras/validation.md).
+
+## Revisión integrada en 8051 — 2026-12-18
+
+La demo activa pasó posteriormente a la copia `.test-artifacts/revision-valentina-8051`, con los cinco commits de `valentina` hasta `9f05958` y las modificaciones locales de Jonathan combinadas. Incluye la ubicación y giro de sala 3D, edición auditada, receta PDF, inventario compartido y prácticas por código, selector/orden de laboratorio y códigos breves. Se resolvió el único conflicto en el índice de specs conservando ambas numeraciones. No se cambió la rama principal de trabajo.
+
+La copia ficticia se respaldó mediante SQLite Backup API desde la demo anterior. Se aplicaron únicamente FarmaTEF 0014–0016, sin migraciones pendientes ni errores de integridad o claves foráneas. Django: 170 aprobadas y una omitida por PostgreSQL. JavaScript: cuatro aprobadas después de incorporar las dependencias del lock existente; build Tailwind 4.3.3 correcto. Se verificó que un único servidor responde en 8051 con el JS de sala de Valentina y Chrome mostró las nuevas columnas Ubicación y Acciones, enlaces al plano 3D y apertura de práctica por código. Queda la revisión funcional manual y visual de los flujos y documentos nuevos. Para reiniciar la copia integrada, usar `.test-artifacts/iniciar-revision-valentina-8051.cmd`. La anterior base ficticia queda disponible para recuperación.
+
+La vista previa ficticia existente `taller-clinico-8051.sqlite3` arrancó en `http://127.0.0.1:8051/` con `core.test_settings` y el entorno `clinica-019-env`. Plan de migración vacío, check correcto, 160 pruebas Django aprobadas (una omitida por PostgreSQL) y cuatro JavaScript aprobadas. Verificados ingreso por HTTP, marca Aula Salud en la portada de Chrome y recursos estáticos. Próximo paso: revisar manualmente marca y navegación, CAD, taller, Enfermería, Urgencia, Laboratorio, Ficha y finalmente el recorrido integrado de FarmaTEF. [Validación de marca](../specs/056-marca-aula-salud/validation.md).
+
+## Accesos integrados en CAD — 055 / 2026-12-18
+
+Centro de Apoyo Diagnóstico estudiantil muestra DAU, Laboratorio y resultados diagnósticos directamente por caso. Se verificaron 39 pruebas y el retorno en Chrome a tres tamaños con datos ficticios. Próximo paso: confirmar en 8051 ejecutado desde esta copia de jonathan. [Validación](../specs/055-accesos-integrados-cad/validation.md).
+
+## Retorno al área clínica — 054 / 2026-12-18
+
+Las entradas estudiantiles DAU y RAE y el listado de Ficha Clínica de docente y ADMIN incorporan el botón azul superior de retorno, compartido con Ficha del alumno. 72 pruebas Django y revisión Chrome ficticia a 1440/768/390 px correctas. Próximo paso: recargar y confirmar en la instalación habitual. [Validación](../specs/054-retorno-area-clinica/validation.md).
+
+## Laboratorio Docker y PostgreSQL — 052 / 2026-12-11
+
+Django 5.2.18 y PostgreSQL 17.12 arrancaron en Docker dentro de la VM Ubuntu 26.04. PT-05 aprobó la competencia por stock. La carga inicial tuvo fallos y el tramo configurado para 45 alcanzó un pico observado de 15. Se verificaron la recuperación de la sesión tras un corte de BD, el reenvío manual tras desconectar Chrome y una restauración en 27 s. [Guía](../qa/postgres/README.md) · [Resultados para el informe](borradores/LABORATORIO_DOCKER_POSTGRES_INFORME2.md) · [Validación y límites](../specs/052-laboratorio-docker-postgres/validation.md).
+
+El 15 de diciembre se repitieron el arranque y las migraciones en un proyecto Docker ficticio. Los bloqueos de CPU impidieron completar la nueva medición. Próximo paso: iniciar las sondas periódicas de disponibilidad y cotejar una escritura autorizada tras restaurar en una VM estable.
+
+El anexo A12 del Informe 3 conserva el reporte ZAP del 11 de diciembre (36 URL públicas) y el reensayo autenticado del 17 (58 URL por variante, con docente y estudiante ficticios). ZAP reprodujo la alerta de DOMPurify con 3.4.16 y dejó de registrarla con 3.5.1 en la copia candidata. La spec 053 incorporó 3.5.1 al proyecto y al ZIP de entrega. El laboratorio sirvió la versión incorporada con HTTP 200, huella coincidente con npm y 0 alertas altas en 58 URL. Próximo paso: revisar las alertas restantes con la configuración del piloto. [Validación 053](../specs/053-dompurify-351/validation.md). [Validación 052](../specs/052-laboratorio-docker-postgres/validation.md).
+
 ## Taller clínico, pauta y acceso de Ficha — 051 / 2026-12-10
 
 Vista previa aislada en 8051. El docente genera y cierra invitaciones para un caso SIM; el alumno entra con alias y sin matrícula previa. Laboratorio compara exámenes y secuencia con la pauta después de emitir. En Ficha se escribe el código y la desactivación bloquea el caso y editor. Migración 0008 ensayada solo en copias ficticias y memoria. Próximo paso: revisión supervisada con Victoria. [Validación](../specs/051-taller-clinico-victoria/validation.md).
@@ -65,6 +93,19 @@ El prototipo RAE acepta códigos de práctica con prefijo SIM, permite cerrar co
 
 Ficha, escalas, Balance hídrico, Apoyo diagnóstico y simuladores clínicos comparten los tokens de CliniTENS. Se conservaron los estados de riesgo y la identidad de FarmaTEF. Chrome verificó la ficha de Necesidades a 1440, 768 y 390 px y el foco de teclado en las escalas. La demo 8025 entrega el CSS nuevo. Próximo paso: revisar la ficha en la demo. [Validación](../specs/047-paleta-clinitens/validation.md).
 
+## Demo integrada en localhost:8025 — 2026-12-10
+
+Se preparó `.test-artifacts/demo-8025-integrada.sqlite3` mediante SQLite Backup API desde la demo ficticia anterior. En esta copia se aplicaron FarmaTEF 0011–0013 y UsuarioApp 0004 con `core.test_settings`. Se conservaron cursos, casos y fichas y se completó FarmaTEF con 364 productos con precio y ubicación, 13 muebles, 50 movimientos y 14 recetas, incluidas tres nuevas para practicar dispensación y rechazo. La base habitual de 8020 y la demo anterior se conservaron.
+
+Arranque desde PowerShell con `.test-artifacts/iniciar-demo-8025.ps1`. Los accesos ficticios de docente, estudiante y administración se guardaron aparte en la carpeta ignorada. Integridad SQLite correcta. Se verificaron login por HTTP con las tres cuentas, nueve rutas autenticadas, denegación estudiantil en métricas y entrega del JavaScript del plano 3D. Próximo paso: probar con las cuentas de la demo la dispensación `DEMO8025-DISP`, descargar el ticket y revisar los casos clínicos disponibles. La prueba de arranque no recorrió formularios ni revisó visualmente los PDF.
+
+## Integración local de la rama de Valentina — 2026-12-10
+
+La rama local `jonathan` avanzó de `07030ae` a `21ed296` mediante `git merge --ff-only`. Incluye el candado de sala, precios, historial de inventario, plano 2D/3D, comprobante tipo ticket, logos y métricas FarmaTEF. Se conservaron las ediciones y archivos locales del Informe 2, con sus originales en `.test-artifacts/integracion-valentina-438f0f2a/original`. Las dos especificaciones 037 conservan sus rutas.
+
+Verificación en Windows con Python 3.12.0, Django 5.2.18, allauth 65.19.7 y `core.test_settings`: `manage.py check` correcto; `makemigrations --check --dry-run` sin cambios; `manage.py test` con 141 aprobadas y una omitida por requerir PostgreSQL. Node 24.22.3 ejecutó las 17 pruebas JavaScript correctamente. Tailwind CLI 4.3.3 compiló en un archivo de prueba y confirmó las cuatro utilidades esperadas. Sin revisión visual nueva de navegador o PDF.
+
+Próximo paso: revisar el circuito docente con datos ficticios. La migración FarmaTEF 0013 se ensayó en SQLite en memoria durante la suite; el estado del esquema de la base habitual de este equipo queda por verificar antes de usarla. No se ejecutaron scripts de carga, migraciones sobre datos habituales ni push.
 ## Formularios de movimientos — 046 / 2026-12-09
 
 Registro y filtros rediseñados con paneles alineados, etiquetas superiores y cuadrícula adaptable. IDs únicos entre formularios. Nueve pruebas correctas y navegador de escritorio/móvil revisado. Prototipo 8021 actualizado. Ver specs/046-movimientos-presentacion/validation.md.
@@ -112,6 +153,10 @@ Autorizada expresamente por la usuaria tras el error de columna plano_bloqueado.
 Implementado tras «autorizo»: candado persistente del plano con CAS/servidor; precio CLP en registro, columna y edición acotada; filtro por CLASIFICACIÓN del arsenal y Sin clasificar; historial paginado de movimientos, ingresos/ajustes/salidas con motivo, saldos, actor y vínculo a dispensación. Alta y consumo guardan historial en la misma transacción; reenvío de ajuste no duplica. Admin impide cambios directos de unidades y edición/borrado del historial. Comando de carga de arsenal usa alta auditada.
 
 Migración FarmaTEF 0013 aditiva ensayada solo en memoria y `.test-artifacts/control037-qa.sqlite3`; 0012/0013 pendientes en base habitual, que no se abrió. Precio anterior queda sin informar; no se reconstruye historia pasada. Checks/cotejo/build y pruebas con core.test_settings correctos; navegador integrado agotó conexión a localhost y servidor QA se detuvo. Revisión visual y aceptación docente pendientes. Próximo: revisar UI y activar migraciones con autorización específica/respaldo verificado. [Evidencia 037](../specs/037-control-plano-precios-movimientos/validation.md). Sin commit/push/despliegue.
+
+## Figuras de producción del Informe 2 — 037 / 2026-11-26
+
+Arquitectura y comunicaciones se corrigieron según la transcripción docente. Los dos draw.io, SVG y PNG están en `output/informe2/diagramas-revision-docente`. Se cotejó el XML y se revisaron los PNG renderizados en Chrome. Próximo paso: confirmar con el equipo/profesor la inclusión en el Informe 2 y los servicios opcionales indicados en la [validación 037](../specs/037-diagramas-produccion-informe2/validation.md).
 
 ## Sala de farmacia — 036 / 2026-11-24
 
@@ -383,3 +428,19 @@ Límites: no se ejecutó navegador, URLs ni suite funcional completa; esta verif
 2026-11-10 — Se reorganizó la práctica estudiantil en tres pasos. El motivo aparece al elegir rechazo y el resultado ofrece la etiqueta como acción principal. Revisado en Chrome con datos ficticios en móvil y escritorio.
 
 2026-11-11 — Spec 024: FarmaTEF genera el comprobante PDF de una dispensación simulada, admite dosis e indicaciones ficticias por línea, busca lotes por código de barras y conserva dos intentos. Validado con base ficticia y PDF rasterizados. Próximo paso: respaldar la base habitual, aplicar la migración y probar una receta nueva en el servidor del puerto 8020.
+
+2026-11-24 — Informe 2: verificación académica de `302a72a` en Windows con datos ficticios. Django registró 94 aprobadas y una omitida por requerir PostgreSQL. JavaScript registró nueve aprobadas. Se comprobaron validación de inventario, reversión de fallo interno, permisos por URL, comprobante PDF, etiqueta y recuperación de una copia SQLite. Las 90 navegaciones medidas fueron inferiores a 3 s. A 20 sesiones HTTP se observó un error 500 y latencias sobre el umbral. Próximos ensayos: instalación en Ubuntu, competencia por stock en PostgreSQL y piloto con docente y estudiantes. [Resultados y protocolo para ES2](borradores/RESULTADOS_PRUEBAS_INFORME2.md).
+
+2026-11-24 — Continuación del Informe 2: ejecución web de 302a72a con Ubuntu 26.04.1 LTS en VirtualBox y Python 3.12.16. Aprobadas las 90 navegaciones individuales frente a la referencia de 3 s. A 20 sesiones HTTP hubo 10 respuestas válidas sobre 3 s y un HTTP 400. Se verificaron la dispensación, la etiqueta, el comprobante y los accesos no autorizados. Sigue pendiente la competencia por stock en PostgreSQL y el piloto con usuarios. [Comparación de resultados](borradores/RESULTADOS_PRUEBAS_INFORME2.md#resultados-en-ubuntu-y-comparación-con-windows).
+
+2026-12-18 — Spec 037: se prepararon cuatro páginas draw.io (CO-01, TC-01, IC-01 y AR-01) con la retroalimentación docente del 5 de diciembre, una justificación de infraestructura y la actualización base Route 53 a USD 74,12/mes. Se verificaron las referencias XML y se abrió CO-01 en diagrams.net. Queda pendiente revisar las otras tres páginas a escala de informe, exportar PNG e incorporar las figuras al informe para aceptación docente. Ver specs/037-diagramas-produccion-informe2/validation.md.
+
+2026-12-20 — Sincronización y activación local de Jonathan. Por autorización explícita, `jonathan` avanzó de `f8ac2ef` a `1a0531c` con seis commits de Valentina y se publicó en `origin/jonathan`. Las ediciones previas se conservaron localmente, con respaldo Git. El índice de specs mantiene las numeraciones paralelas de ambos equipos.
+
+Se revisó el plan con `manage.py migrate --plan --settings=core.local_runtime` y se respaldó SQLite mediante la API de backup en `.test-artifacts/migraciones-jonathan/20261220T154436Z/db.sqlite3.before` (1.019.904 bytes). La copia de ensayo y la base habitual pasaron las nueve migraciones: simulación 0008, FarmaTEF 0010–0016 y UsuarioApp 0004. `quick_check` y `foreign_key_check` correctos antes y después, sin migraciones pendientes. El manifiesto privado `respaldo.json` del mismo directorio conserva el plan, SHA-256 y resultado del ensayo. El check Django no registró incidencias. En el código integrado, `core.test_settings` ejecutó 176 pruebas Django (175 correctas, una omitida) y el cotejo de migraciones no detectó cambios. Intérprete: `.test-artifacts/clinica-019-env/Scripts/python.exe`, Django 5.2.18.
+
+La recuperación requiere detener escritores, preservar los cambios posteriores y restaurar código y base de forma coordinada. Próximo paso: revisar los recorridos de [taller clínico](../specs/051-taller-clinico-victoria/spec.md), [inventario compartido](../specs/055-inventario-compartido/spec.md) y [eliminaciones protegidas](../specs/060-eliminaciones-gestion/spec.md) en una instalación autorizada. La revisión visual y aceptación de usuario quedan pendientes.
+
+2026-12-20 — Publicación autorizada de los cambios locales en `jonathan` y `main`. Antes del commit se comprobó que ambas ramas remotas partían de `1a0531c`. Se repitieron las 176 pruebas Django (175 aprobadas, una omitida) con `core.test_settings` y nueve pruebas JavaScript (mensajes, modal de pacientes y compilación), todas las ejecutadas correctamente. El CLI Tailwind 4.3.3 generó una hoja CSS idéntica a la versionada (SHA-256 `cf3d33a31add554bc28c1f3a6a646cc870676bae750ce581d8ceb3e0781a7fa5`); se cotejó asimismo DOMPurify 3.5.1 con el hash documentado en la spec 053. Se publican los archivos de código, QA y documentación de los avances locales. Los respaldos y datos locales permanecen ignorados. Próximo paso: revisión académica y visual de las funcionalidades integradas; el laboratorio PostgreSQL conserva su procedimiento de prueba independiente.
+
+2026-12-20 — Render: integración de main 49912e2 en codex/pruebas-render desde fb55bdb, preservando configuración y 22 commits propios. Validación local aislada: 180 Django (179 aprobadas, una omitida), 11 de configuración Render, 17 JS y build Tailwind correctos; sin nuevas migraciones. [Validación](../specs/035-demo-render-gratuita/validation.md). Próximo paso: despliegue manual autorizado y revisión de acceso.

@@ -39,14 +39,14 @@
           {% if caso.resumen %}<p class="mt-2 text-sm text-slate-600">{{ caso.resumen }}</p>{% endif %}
         </header>
         <ul class="mt-auto grid gap-2 border-t border-slate-200 pt-4">
-          {% if not etapa or etapa == 'dau' %}
+          {% if not etapa or etapa == 'dau' or etapa == 'diagnostico' %}
             <li><a class="btn-secondary w-full justify-between text-left" href="{% url 'clinitens_simulacion:dau_inicio' %}">Atención de urgencia (DAU) {% include 'components/design/icon.html' with icon='arrow' icon_class='shrink-0' %}</a></li>
           {% endif %}
           {% if en_taller_clinico and not etapa %}
             <li><a class="btn-secondary w-full justify-between text-left" href="{% url 'clinitens_simulacion:enfermeria_inicio' %}">Registro de Atención de Enfermería {% include 'components/design/icon.html' with icon='arrow' icon_class='shrink-0' %}</a></li>
           {% endif %}
-          {% if not etapa or etapa == 'laboratorio' %}
-            <li><a class="btn-secondary w-full justify-between text-left" href="{% url 'clinitens_simulacion:solicitud_laboratorio' caso.pk %}">{% if etapa %}Abrir órdenes y tubos{% else %}Laboratorio clínico{% endif %} {% include 'components/design/icon.html' with icon='arrow' icon_class='shrink-0' %}</a></li>
+          {% if not etapa or etapa == 'laboratorio' or etapa == 'diagnostico' %}
+            <li><a class="btn-secondary w-full justify-between text-left" href="{% url 'clinitens_simulacion:solicitud_laboratorio' caso.pk %}">{% if etapa == 'laboratorio' %}Abrir órdenes y tubos{% else %}Laboratorio clínico{% endif %} {% include 'components/design/icon.html' with icon='arrow' icon_class='shrink-0' %}</a></li>
           {% endif %}
           {% if not etapa or etapa == 'diagnostico' %}
             <li><a class="btn-secondary w-full justify-between text-left" href="{% url 'clinitens_simulacion:etapa' caso.pk 'diagnostico' %}">{% if etapa %}Abrir resultados diagnósticos{% else %}Centro de Apoyo Diagnóstico{% endif %} {% include 'components/design/icon.html' with icon='arrow' icon_class='shrink-0' %}</a></li>
