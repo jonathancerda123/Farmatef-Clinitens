@@ -9,6 +9,21 @@ from pathlib import Path
 from core.permissions import objetos_del_docente
 from core.html import sanitizar_html
 from .upload_validation import validar_archivo
+from django.utils.text import get_valid_filename
+
+
+class RestaurarAdjuntoForm(forms.Form):
+    archivo = forms.FileField(label="Archivo original", validators=[validar_archivo])
+
+    def __init__(self, *args, nombre_esperado, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.nombre_esperado = nombre_esperado
+
+    def clean_archivo(self):
+        archivo = self.cleaned_data["archivo"]
+        if get_valid_filename(archivo.name) != self.nombre_esperado:
+            raise ValidationError("Selecciona el archivo original con el nombre indicado.")
+        return archivo
 
 
 class MultipleFileInput(forms.ClearableFileInput):

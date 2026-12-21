@@ -71,3 +71,10 @@ El arranque aplica migraciones versionadas a la base de demo. Antes de desplegar
 PostgreSQL Free dura 30 días, tiene 1 GB y no incluye respaldos administrados. El Web Service Free se suspende tras 15 minutos sin tráfico. Reconfirmar cuotas y ausencia de pagos en el panel.
 
 Fuentes: https://render.com/docs/free · https://render.com/docs/deploy-django · https://render.com/docs/python-version · https://render.com/docs/deploys
+
+## Adjuntos clínicos de la demo (061)
+La revisión 061 conserva contenidos clínicos en la misma base PostgreSQL gratuita (ArchivoDemo), accesibles solo mediante el proxy privado y los permisos existentes. Presupuesto de demo: 50 MiB por archivo y 256 MiB en total. No aumenta la vigencia/capacidad del PostgreSQL Free ni reemplaza el respaldo local. Perfiles y otros medios ajenos al catálogo clínico conservan su almacenamiento previo.
+
+Al arrancar, respaldo_adjuntos061.py conserva una copia consistente interna de tablas clínicas antes de migrate, sin reemplazar un snapshot previo. La migración 0009 agrega la tabla y selecciona el backend solo en Render; no borra relaciones ni binarios. No revertir 0009 si tiene contenidos: exportarlos y preparar una recuperación coordinada primero. Copias originales, manifiestos y archivos nunca van en Git. Las rutas de recuperación vuelven a cargar únicamente un archivo faltante sobre su asociación actual; rechazan sobrescrituras y conservan padre/publicación. Retirar una asociación no purga los bytes compartidos.
+
+Comprobar /healthz/adjuntos061/ para distinguir código efectivo de estado Live del panel. Después comprobar miniaturas y cancelar la confirmación de retiro, sin usar fotos existentes como datos desechables.

@@ -11,6 +11,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from .validators import normalizar_rut, validar_rut
 from .upload_validation import validar_archivo_nuevo
 from core.html import sanitizar_html
+from core.clinical_storage import clinical_storage
 
 
 ARCHIVOS_CLINICOS = FileExtensionValidator(
@@ -55,7 +56,7 @@ class CasoMultimedia(models.Model):
         CasoClinico, on_delete=models.CASCADE, related_name="archivos"
     )
     archivo = models.FileField(
-        upload_to="clinitens/casos/%Y/%m/", validators=[ARCHIVOS_CLINICOS, validar_archivo_nuevo]
+        upload_to="clinitens/casos/%Y/%m/", validators=[ARCHIVOS_CLINICOS, validar_archivo_nuevo], storage=clinical_storage
     )
     subido_en = models.DateTimeField(auto_now_add=True)
 
@@ -129,7 +130,7 @@ class PacienteMultimedia(models.Model):
         Paciente, on_delete=models.CASCADE, related_name="archivos"
     )
     archivo = models.FileField(
-        upload_to="clinitens/pacientes/%Y/%m/", validators=[ARCHIVOS_CLINICOS, validar_archivo_nuevo]
+        upload_to="clinitens/pacientes/%Y/%m/", validators=[ARCHIVOS_CLINICOS, validar_archivo_nuevo], storage=clinical_storage
     )
     subido_en = models.DateTimeField(auto_now_add=True)
 
@@ -169,6 +170,7 @@ class ResultadoDiagnostico(models.Model):
     habilitado = models.BooleanField(default=False)
     archivo = models.FileField(
         upload_to="clinitens/resultados/%Y/%m/",
+        storage=clinical_storage,
         validators=[ARCHIVOS_CLINICOS, validar_archivo_nuevo],
         blank=True,
     )
@@ -185,6 +187,15 @@ class ResultadoDiagnostico(models.Model):
 
     def __str__(self):
         return self.nombre_examen
+
+
+class ArchivoDemo(models.Model):
+    """Bytes privados de la demo; las relaciones originales siguen autorizando."""
+    ruta = models.CharField(max_length=500, primary_key=True)
+    contenido = models.BinaryField()
+    tamano = models.PositiveIntegerField()
+    sha256 = models.CharField(max_length=64)
+    creado_en = models.DateTimeField(auto_now_add=True)
 
 
 class Curso(models.Model):

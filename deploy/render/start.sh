@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export DJANGO_SETTINGS_MODULE=core.render_demo_settings
+python deploy/render/respaldo_adjuntos061.py
 python manage.py migrate --noinput
 python deploy/render/bootstrap_admin.py
 # Un solo proceso/hilo: la caché local de credenciales no se comparte entre workers.

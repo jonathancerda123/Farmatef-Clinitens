@@ -1,0 +1,13 @@
+{% extends 'pages/clinitens/docente/base_docente.html' %}
+{% block page_title %}Recuperar adjunto{% endblock %}
+{% block docente_content %}
+<section class="form-sheet">
+  <h2 class="text-xl font-bold mb-2">Volver a cargar el archivo original</h2>
+  <p class="mb-4">Esta opción recupera un archivo que ya no está disponible. Conserva el registro, sus datos y las asociaciones existentes.</p>
+  <p class="mb-4 break-all">{{ object.archivo.name }}</p>
+  <form method="post" enctype="multipart/form-data" class="grid gap-4">{% csrf_token %}
+    {{ form.as_p }}
+    <div class="flex flex-wrap gap-3"><button type="submit" class="btn-primary">Recuperar archivo</button><a href="{{ volver_url }}" class="btn-secondary">Cancelar</a></div>
+  </form>
+</section>
+{% endblock %}

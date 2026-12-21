@@ -6,6 +6,9 @@ from core.permissions import (
     objetos_del_docente,
 )
 from core.mixins import PropietarioMixin, FormularioDocenteMixin
+from django.conf import settings
+from .forms import RestaurarAdjuntoForm
+from core.clinical_storage import DemoClinicalStorage
 from core.codigos import generar_codigo_breve
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.contrib.auth.decorators import login_required
@@ -574,8 +577,30 @@ class DashboardDocenteView(PermitsPositionMixin, TemplateView):
         return context
 
 
-class CasoClinicoListCreateView(PermitsPositionMixin, ListView):
+class CargaClinicaAtomicaMixin:
+    def dispatch(self, request, *args, **kwargs):
+        if request.method != "POST":
+            return super().dispatch(request, *args, **kwargs)
+        try:
+            with transaction.atomic():
+                return super().dispatch(request, *args, **kwargs)
+        except ValidationError as error:
+            if isinstance(self, UpdateView):
+                self.object = self.get_object()
+                form = self.get_form()
+            else:
+                form = self.form_class(request.POST, request.FILES, actor=request.user)
+            form.is_valid()
+            form.add_error(None, error)
+            if isinstance(self, UpdateView):
+                return self.form_invalid(form)
+            self.object_list = self.get_queryset()
+            return self.render_to_response(self.get_context_data(form=form))
+
+
+class CasoClinicoListCreateView(CargaClinicaAtomicaMixin, PermitsPositionMixin, ListView):
     model = CasoClinico
+    form_class = CasoClinicoForm
     template_name = "pages/clinitens/docente/casos.html"
     context_object_name = "casos"
 
@@ -608,7 +633,7 @@ class CasoClinicoListCreateView(PermitsPositionMixin, ListView):
         return self.render_to_response(self.get_context_data(form=form))
 
 
-class AdjuntosEdicionMixin:
+class AdjuntosEdicionMixin(CargaClinicaAtomicaMixin):
     tipo_adjunto = "caso"
 
     def get_context_data(self, **kwargs):
@@ -616,7 +641,8 @@ class AdjuntosEdicionMixin:
         context["adjuntos_actuales"] = [
             {"pk": adjunto.pk, "archivo": adjunto.archivo,
              "nombre": adjunto.archivo.name.rsplit("/", 1)[-1],
-             "es_imagen": adjunto.archivo.name.lower().endswith((".jpg", ".jpeg", ".png", ".webp"))}
+               "es_imagen": adjunto.archivo.name.lower().endswith((".jpg", ".jpeg", ".png", ".webp")),
+               "recuperable": isinstance(adjunto.archivo.storage, DemoClinicalStorage) and not adjunto.archivo.storage.available(adjunto.archivo.name)}
             for adjunto in self.object.archivos.all()
         ]
         context["tipo_adjunto"] = self.tipo_adjunto
@@ -742,8 +768,9 @@ class CodigoActividadDeleteView(PermitsPositionMixin, View):
         return redirect("clinitensdocente:codigos")
 
 
-class PacienteListCreateView(PermitsPositionMixin, ListView):
+class PacienteListCreateView(CargaClinicaAtomicaMixin, PermitsPositionMixin, ListView):
     model = Paciente
+    form_class = PacienteForm
     template_name = "pages/clinitens/docente/pacientes.html"
     context_object_name = "pacientes"
 
@@ -816,6 +843,51 @@ class PacienteAdjuntoDeleteView(AdjuntoDeleteView):
     ruta_editar = "clinitensdocente:paciente_editar"
 
 
+class AdjuntoRestoreView(AdjuntoDeleteView):
+    template_name = "pages/clinitens/docente/adjunto_restaurar.html"
+    form_class = RestaurarAdjuntoForm
+
+    def get_queryset(self):
+        if not getattr(settings, "CLINITENS_DEMO_DB_MEDIA", False):
+            raise PermissionDenied
+        return super().get_queryset()
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["nombre_esperado"] = self.object.archivo.name.rsplit("/", 1)[-1]
+        return kwargs
+
+    def form_valid(self, form):
+        storage = self.object.archivo.storage
+        if not isinstance(storage, DemoClinicalStorage):
+            raise PermissionDenied
+        try:
+            storage.restore(self.object.archivo.name, form.cleaned_data["archivo"])
+        except ValidationError as error:
+            form.add_error(None, error)
+            return self.form_invalid(form)
+        messages.success(self.request, "Archivo recuperado. Se conservan sus asociaciones y los datos del registro.")
+        return redirect(self.get_success_url())
+
+
+class PacienteAdjuntoRestoreView(AdjuntoRestoreView):
+    model = PacienteMultimedia
+    padre = "paciente"
+    ruta_editar = "clinitensdocente:paciente_editar"
+
+
+class ResultadoAdjuntoRestoreView(AdjuntoRestoreView):
+    model = ResultadoDiagnostico
+
+    def get_queryset(self):
+        if not getattr(settings, "CLINITENS_DEMO_DB_MEDIA", False) or not es_docente_de_area(self.request.user, "ENFERMERIA"):
+            raise PermissionDenied
+        return objetos_del_docente(ResultadoDiagnostico.objects.all(), self.request.user).exclude(archivo="")
+
+    def get_success_url(self):
+        return reverse_lazy("clinitensdocente:apoyo_diagnostico")
+
+
 class PacienteDeleteView(PropietarioMixin, PermitsPositionMixin, DeleteView):
     model = Paciente
     success_url = reverse_lazy("clinitensdocente:pacientes")
@@ -856,7 +928,8 @@ class PacienteDetalleView(PermitsPositionMixin, View):
         )
 
 
-class ResultadoListCreateView(PermitsPositionMixin, ListView):
+class ResultadoListCreateView(CargaClinicaAtomicaMixin, PermitsPositionMixin, ListView):
+    form_class = ResultadoDiagnosticoForm
     model = ResultadoDiagnostico
     template_name = "pages/clinitens/docente/apoyo_diagnostico.html"
     context_object_name = "resultados"

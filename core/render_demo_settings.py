@@ -65,6 +65,7 @@ STORAGES = {
 }
 # Fuera de static/ y de la base local; NO persistente en el plan Free.
 MEDIA_ROOT = Path(tempfile.gettempdir()) / "clinitens-render-demo-media"
+CLINITENS_DEMO_DB_MEDIA = True
 WHITENOISE_USE_FINDERS = False
 WHITENOISE_AUTOREFRESH = False
 

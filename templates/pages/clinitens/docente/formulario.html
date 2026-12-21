@@ -9,8 +9,14 @@
   <ul class="grid gap-4">
   {% for adjunto in adjuntos_actuales %}
     <li class="flex flex-wrap items-center gap-3">
+      {% if adjunto.recuperable %}
+      <span class="break-all">{{ adjunto.nombre }} — Archivo no disponible.</span>
+      {% if tipo_adjunto == 'paciente' %}<a class="btn-secondary" href="{% url 'clinitensdocente:paciente_adjunto_recuperar' adjunto.pk %}">Recuperar archivo</a>
+      {% else %}<a class="btn-secondary" href="{% url 'clinitensdocente:caso_adjunto_recuperar' adjunto.pk %}">Recuperar archivo</a>{% endif %}
+      {% else %}
       {% if adjunto.es_imagen %}<img src="{{ adjunto.archivo.url }}" alt="Vista previa de {{ adjunto.nombre }}" class="w-32 h-32 object-cover rounded-lg" loading="lazy">{% endif %}
       <a class="break-all underline" href="{{ adjunto.archivo.url }}" target="_blank" rel="noopener">{{ adjunto.nombre }}</a>
+      {% endif %}
       {% if tipo_adjunto == 'paciente' %}
       <a class="btn-secondary" href="{% url 'clinitensdocente:paciente_adjunto_retirar' adjunto.pk %}">Retirar adjunto</a>
       {% else %}

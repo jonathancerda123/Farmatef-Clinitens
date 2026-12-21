@@ -244,3 +244,5 @@ QA-052-06 → Reensayo de A12 del 17 de diciembre. Las dos corridas equivalentes
 RF-053-01/02/03 → DOMPurify 3.5.1 en la distribución, licencia, manifiestos npm y URL versionada de la plantilla base. La respuesta HTTP de los estáticos recolectados coincide con el paquete oficial. El anexo A12 adjunta el resultado ZAP de la versión integrada y los archivos de corrección. [Validación 053](../specs/053-dompurify-351/validation.md).
 
 RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservando configuración y evidencias previas. Suite aislada de aplicaciones, arsenal, configuración Render y JavaScript, cotejo de migraciones y build correctos. [Evidencia](../specs/035-demo-render-gratuita/validation.md). Despliegue manual y verificación pública pendientes.
+
+061 ampliada: copia original privada → ArchivoDemo/storage clínico demo → recuperación por asociación con permisos/CSRF → pruebas tests_storage_demo.py y tests_adjuntos.py. Migración aditiva 0009, snapshot clínico antes de migrate; validación pública pendiente y datos personales/archivos fuera de Git. Main fuera de alcance.

@@ -66,7 +66,8 @@ def archivo_privado(request, nombre):
     if not authorized or not content_type:
         raise Http404
     try:
-        response = FileResponse(default_storage.open(nombre, "rb"), content_type=content_type,
+        storage = (caso or paciente or resultado).archivo.storage if (caso or paciente or resultado) else default_storage
+        response = FileResponse(storage.open(nombre, "rb"), content_type=content_type,
                                 as_attachment=path.suffix.lower() == ".pdf", filename=path.name)
     except (FileNotFoundError, OSError):
         raise Http404
