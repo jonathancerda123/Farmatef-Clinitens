@@ -475,3 +475,6 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 
 
 066 implementada localmente: retirada guía inferior duplicada del área clínica, accesos propios de módulos conservados, gestión explícita de cursos/pacientes en panel docente. Cuatro pruebas homeApp y render ficticio correctos; navegador bloqueado por fallo de herramienta, revisión visual pendiente. Sin cambios de datos/main ni publicación. Próximo paso: revisión visual y autorización específica de publicación.
+
+
+066 publicada: 4e79a4e, despliegue dep-dckv3umgekts73botoo0 correcto en mismo Render Free, sin migraciones/main/datos. Portada y panel revisados visualmente con sesión Camila; ambos nuevos accesos abren Cursos/Pacientes. Destinos administrador/docente/alumno verificados en fixtures; móvil no revisado. Evidencia en specs/066-accesos-area-clinica/validation.md.

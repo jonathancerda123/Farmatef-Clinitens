@@ -272,3 +272,6 @@ RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservand
 
 
 066 petición de navegación sin redundancia → clinitens.html retira guía docente inferior, dashboard.html incorpora gestión de cursos/pacientes con clases existentes → cuatro pruebas homeApp y dos renderizados ficticios 200. Sin CSS/modelos/rutas nuevos. Evidencia y limitación de navegador en specs/066-accesos-area-clinica/validation.md.
+
+
+066 publicada: 4e79a4e, despliegue dep-dckv3umgekts73botoo0 correcto en mismo Render Free, sin migraciones/main/datos. Portada y panel revisados visualmente con sesión Camila; ambos nuevos accesos abren Cursos/Pacientes. Destinos administrador/docente/alumno verificados en fixtures; móvil no revisado. Evidencia en specs/066-accesos-area-clinica/validation.md.
