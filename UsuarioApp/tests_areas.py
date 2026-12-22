@@ -230,11 +230,11 @@ class AreasDocentesTests(TestCase):
         self.assertEqual(response.status_code, 200)
         response.close()
 
-    def test_estudiante_conserva_las_dos_areas_sin_gestion(self):
+    def test_estudiante_sin_carrera_no_recibe_areas_ni_gestion(self):
         self.client.force_login(self.alumno)
         response = self.client.get(reverse("Home"))
-        self.assertContains(response, f'href="{reverse("clinitens")}"')
-        self.assertContains(response, f'href="{reverse("farmatef:practica_recetas")}"')
+        self.assertNotContains(response, f'href="{reverse("clinitens")}"')
+        self.assertNotContains(response, f'href="{reverse("farmatef:practica_recetas")}"')
         self.assertNotContains(response, f'href="{reverse("clinitensdocente:cursos")}"')
-        self.assertRedirects(self.client.get(reverse("farmatef:inventario")), reverse("farmatef:ingresar_inventario"))
+        self.assertEqual(self.client.get(reverse("farmatef:inventario")).status_code, 403)
         self.assertEqual(self.client.post(reverse("farmatef:inventario"), {}).status_code, 403)

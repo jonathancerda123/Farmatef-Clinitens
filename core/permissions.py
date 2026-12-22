@@ -27,6 +27,12 @@ def es_docente_de_area(usuario, area):
     return usuario.profile.area_docente in (area, AreaDocente.AMBOS)
 
 
+def es_estudiante_de_area(usuario, area):
+    return bool(cargo(usuario) == "RESTRICTED" and
+                getattr(getattr(usuario, "profile", None), "carrera", "") == area and
+                area in (AreaDocente.ENFERMERIA, AreaDocente.FARMACIA))
+
+
 def objetos_del_docente(queryset, usuario, campo="creado_por"):
     if es_administrador(usuario):
         return queryset

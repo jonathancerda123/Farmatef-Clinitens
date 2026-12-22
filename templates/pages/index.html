@@ -11,7 +11,7 @@
     {% if acceso_enfermeria %}<a class="area-launch" data-area="clinitens" href="{% url 'clinitens' %}"><span class="module-symbol"><img src="{% static 'img/clinitens-mark.png' %}" width="48" height="48" alt=""></span><h3>CliniTENS</h3><p>Práctica clínica: pacientes, atención de enfermería y apoyo diagnóstico.</p><span class="area-launch-action">Abrir área clínica {% include 'components/design/icon.html' with icon='arrow' %}</span></a>
     {% endif %}
   </div>
-  {% if not acceso_farmacia and not acceso_enfermeria %}<p class="section-description">Solicita a un administrador que asigne tu área docente para acceder a los módulos.</p>{% endif %}
+  {% if not acceso_farmacia and not acceso_enfermeria %}<p class="section-description">{% if request.user.profile.position_FK.permission_code == 'RESTRICTED' %}Solicita a tu docente que revise la carrera de tu sección para acceder a las prácticas.{% else %}Solicita a un administrador que asigne tu área docente para acceder a los módulos.{% endif %}</p>{% endif %}
 </section>
 <section class="panel mt-8" aria-labelledby="usuarios-recientes">
   <div class="section-heading"><div><h2 id="usuarios-recientes">Actividad reciente</h2><p class="section-description">Últimas conexiones visibles para tu cuenta.</p></div></div>

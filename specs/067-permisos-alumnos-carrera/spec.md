@@ -1,0 +1,2 @@
+# 067 — Acceso estudiantil por carrera
+Autorizado implementar, publicar en codex/pruebas-render y desplegar gratis sin main ni cambios de cuentas. Alumno activo solo ve/entra a su carrera: ENFERMERIA clínica y FARMACIA farmacia/sala. Carrera vacía/inválida no accede a áreas y muestra orientación; no inferir ni escribir carreras. Rutas directas GET/POST y medios clínicos protegidos además del menú. Mantener matrícula/propiedad y permisos docentes/administrativos. Taller invitado conserva su sesión temporal acotada. Sin migraciones ni cambios de datos.

@@ -4,7 +4,9 @@ from django.test import TestCase
 from django.urls import reverse
 
 from CliniTensDocenteApp.models import Curso
-from core.test_helpers import usuario
+from core.test_helpers import usuario as _usuario
+from functools import partial
+usuario = partial(_usuario, carrera="ENFERMERIA")
 from .models import AtencionDAU, AtencionEnfermeria, CasoSimulacion
 
 

@@ -3,7 +3,9 @@ from unittest.mock import patch
 from django.test import TestCase
 from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
-from core.test_helpers import usuario
+from core.test_helpers import usuario as _usuario
+from functools import partial
+usuario = partial(_usuario, carrera="ENFERMERIA")
 from CliniTensFichaApp.models import FichaClinica
 from .models import CasoClinico, CodigoActividad
 from .forms import CasoClinicoForm

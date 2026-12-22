@@ -8,7 +8,9 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from core.test_helpers import usuario
+from core.test_helpers import usuario as _usuario
+from functools import partial
+usuario = partial(_usuario, carrera="FARMACIA")
 from .forms import MedicamentoForm
 from .models import EdicionInventario, Medicamento, LoteInventario, MovimientoInventario, Receta, RecetaLinea, Dispensacion
 from .movimientos import mover_stock, registrar_alta

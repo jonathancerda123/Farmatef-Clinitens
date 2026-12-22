@@ -478,3 +478,6 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 
 
 066 publicada: 4e79a4e, despliegue dep-dckv3umgekts73botoo0 correcto en mismo Render Free, sin migraciones/main/datos. Portada y panel revisados visualmente con sesión Camila; ambos nuevos accesos abren Cursos/Pacientes. Destinos administrador/docente/alumno verificados en fixtures; móvil no revisado. Evidencia en specs/066-accesos-area-clinica/validation.md.
+
+
+067: permisos de alumno por Profile.carrera en contexto/middleware/medios; carrera vacía sin acceso a áreas. Siete regresiones nuevas y suite 240 (239 correctas/una omitida), sin migración ni cambios en datos/main. Publicación y despliegue gratuitos autorizados; pendiente comprobación Live. Ver specs/067-permisos-alumnos-carrera/validation.md.

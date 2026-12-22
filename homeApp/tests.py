@@ -2,7 +2,9 @@ from django.test import TestCase
 
 from django.urls import reverse
 from django.utils import timezone
-from core.test_helpers import usuario
+from core.test_helpers import usuario as _usuario
+from functools import partial
+usuario = partial(_usuario, carrera="ENFERMERIA")
 
 
 class PrivacidadInicioTests(TestCase):

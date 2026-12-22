@@ -150,3 +150,5 @@ Las dos especificaciones 037 se numeraron en paralelo. Se conservan sus identifi
 065 — [Colaboración de casos clínicos](065-colaboracion-casos/spec.md).
 
 066 — [Accesos del área clínica sin duplicación](066-accesos-area-clinica/spec.md).
+
+067 — [Permisos de alumnos por carrera](067-permisos-alumnos-carrera/spec.md).

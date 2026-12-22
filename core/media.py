@@ -8,7 +8,7 @@ from django.http import HttpResponseForbidden
 from django.core.files.storage import default_storage
 from django.views.decorators.http import require_GET
 
-from core.permissions import es_administrador, es_docente, es_docente_de_area, cargo, objetos_del_docente
+from core.permissions import es_administrador, es_docente, es_docente_de_area, cargo, objetos_del_docente, es_estudiante_de_area
 from CliniTensDocenteApp.models import CasoMultimedia, PacienteMultimedia, ResultadoDiagnostico
 from CliniTensFichaApp.models import FichaClinica
 from UsuarioApp.models import Profile, AreaDocente
@@ -39,6 +39,8 @@ def archivo_privado(request, nombre):
     caso = CasoMultimedia.objects.filter(archivo=nombre).select_related("caso").first()
     paciente = PacienteMultimedia.objects.filter(archivo=nombre).select_related("paciente").first()
     resultado = ResultadoDiagnostico.objects.filter(archivo=nombre).first()
+    if (caso or paciente or resultado) and cargo(user) == "RESTRICTED" and not es_administrador(user) and not es_estudiante_de_area(user, AreaDocente.ENFERMERIA):
+        raise Http404
     if (caso or paciente or resultado) and cargo(user) == "MANAGER" and not es_docente_de_area(user, AreaDocente.ENFERMERIA):
         raise Http404
     if caso:

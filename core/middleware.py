@@ -7,7 +7,7 @@ from django.utils.cache import add_never_cache_headers
 from django.utils.deprecation import MiddlewareMixin
 
 from .areas import area_de_ruta
-from .permissions import cargo, es_docente_de_area
+from .permissions import cargo, es_docente_de_area, es_estudiante_de_area, es_administrador
 
 
 RUTAS_DEL_TALLER = {
@@ -26,6 +26,8 @@ class AreaDocenteMiddleware(MiddlewareMixin):
         ):
             return self.limitar_taller(request)
         area = area_de_ruta(request.resolver_match)
+        if area and cargo(request.user) == "RESTRICTED" and not es_administrador(request.user) and not es_estudiante_de_area(request.user, area):
+            raise PermissionDenied("Este módulo no corresponde a tu carrera. Solicita a tu docente que revise tu sección si necesitas ayuda.")
         if area and cargo(request.user) == "MANAGER" and not es_docente_de_area(request.user, area):
             raise PermissionDenied("Tu área docente no permite acceder a este módulo.")
         return None
