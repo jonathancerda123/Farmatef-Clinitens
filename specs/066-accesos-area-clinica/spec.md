@@ -1,0 +1,4 @@
+# 066 — Accesos clínicos sin duplicación
+Solicitud explícita: integrar los accesos en sus módulos y mantener gestión de cursos y pacientes en el panel docente, conservando estética y funciones.
+Observado: tarjetas clínicas ya conducen a sus módulos; cada preparación docente ofrece Crear caso para mi curso y preparación de paciente. El bloque inferior repite cuatro accesos. Panel tiene pacientes en métricas y cursos en navegación.
+Aceptación: retirar bloque docente ¿Dónde agrego un paciente? y sus cuatro botones; mantener enlaces de tarjetas, acceso principal y nota estudiantil. Dar acceso explícito a Cursos y estudiantes y Pacientes de ficha clínica en panel docente. Mantener clases, tokens, roles, rutas y permisos existentes. Sin cambios de datos/migraciones. Implementación local autorizada; commit/push/despliegue de este alcance requieren autorización específica, sin main.

@@ -269,3 +269,6 @@ RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservand
 
 
 065 autorización de publicación → 5be0d0d → dep-dcku1vvavr4c73dpj46g Live → snapshot interno 54 tablas verificado → 0014 OK → revisión autenticada de listado/formulario/miniaturas, sin asignar. Dieciséis comprobaciones Render/respaldo correctas. Main intacta; asignaciones manuales de la usuaria.
+
+
+066 petición de navegación sin redundancia → clinitens.html retira guía docente inferior, dashboard.html incorpora gestión de cursos/pacientes con clases existentes → cuatro pruebas homeApp y dos renderizados ficticios 200. Sin CSS/modelos/rutas nuevos. Evidencia y limitación de navegador en specs/066-accesos-area-clinica/validation.md.

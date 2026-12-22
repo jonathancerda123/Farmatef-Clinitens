@@ -6,6 +6,7 @@
 <div class="space-y-6">
 
   <div class="section-heading"><div><h2>Prepara la próxima práctica</h2><p class="section-description">Organiza el escenario y acompaña a tus estudiantes durante la actividad.</p></div><div class="flex flex-wrap gap-3"><a class="btn-primary" href="{% url 'clinitensdocente:casos' %}">Preparar un caso</a><a class="btn-secondary" href="{% url 'clinitensdocente:en_vivo' %}">Ver seguimiento</a></div></div>
+  <nav class="intro-actions" aria-label="Gestión de cursos y pacientes"><a class="btn-secondary" href="{% url 'clinitensdocente:cursos' %}">Cursos y estudiantes</a><a class="btn-secondary" href="{% url 'clinitensdocente:pacientes' %}">Pacientes de ficha clínica</a></nav>
   <dl class="metric-strip"><div><dt><a href="{% url 'clinitensdocente:casos' %}">Casos clínicos</a></dt><dd>{{ total_casos }}</dd></div><div><dt><a href="{% url 'clinitensdocente:codigos' %}">Códigos activos</a></dt><dd>{{ codigos_activos }}</dd></div><div><dt><a href="{% url 'clinitensdocente:pacientes' %}">Pacientes</a></dt><dd>{{ total_pacientes }}</dd></div><div><dt><a href="{% url 'clinitensdocente:estudiantes' %}">Estudiantes</a></dt><dd>{{ total_estudiantes }}</dd></div><div><dt><a href="{% url 'clinitensdocente:estudiantes' %}">Por evaluar</a></dt><dd>{{ fichas_pendientes }}</dd></div><div><dt><a href="{% url 'clinitensdocente:estudiantes' %}">Calificadas</a></dt><dd>{{ fichas_calificadas }}</dd></div></dl>
 
   <section class="overflow-hidden rounded-xl border border-slate-200 bg-white p-6 shadow-none">

@@ -472,3 +472,6 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 
 
 065 publicada: 5be0d0d Live en Render Free, snapshot nuevo backup_colaboracion065 de 54 tablas verificado antes de migración 0014 OK. Formulario autenticado muestra admin y colaboradores elegibles; sin seleccionar/guardar ni cambiar asignaciones, cuentas, cursos o main. Próximo paso: la usuaria asigna principal/colaboradores desde Casos clínicos según guia.md. Evidencia y límites del respaldo interno en validation.md.
+
+
+066 implementada localmente: retirada guía inferior duplicada del área clínica, accesos propios de módulos conservados, gestión explícita de cursos/pacientes en panel docente. Cuatro pruebas homeApp y render ficticio correctos; navegador bloqueado por fallo de herramienta, revisión visual pendiente. Sin cambios de datos/main ni publicación. Próximo paso: revisión visual y autorización específica de publicación.

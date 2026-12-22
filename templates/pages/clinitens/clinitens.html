@@ -28,14 +28,7 @@
     {% endfor %}
   </div>
 </section>
-{% if puede_gestionar %}
-<section class="clinical-start-guide" aria-labelledby="preparar-pacientes">
-  <h2 id="preparar-pacientes">¿Dónde agrego un paciente?</h2>
-  <p class="section-description">Para DAU, enfermería, laboratorio y apoyo diagnóstico, crea un caso de simulación, completa el paciente con un código inventado SIM y configura sus módulos antes de publicarlo. Los estudiantes matriculados podrán abrirlo desde su cuenta.</p>
-  <div class="intro-actions"><a class="btn-primary" href="{% url 'clinitens_simulacion:docente_casos' %}#nuevo-caso">Crear caso de simulación</a><a class="btn-secondary" href="{% url 'clinitens_simulacion:docente_enfermeria' %}">Completar paciente SIM</a></div>
-  <p class="section-description">El panel docente también tiene un catálogo de pacientes de referencia para preparar las actividades de ficha clínica electrónica.</p><div class="intro-actions"><a class="btn-secondary" href="{% url 'clinitensdocente:pacientes' %}">Gestionar pacientes de ficha clínica</a><a class="btn-secondary" href="{% url 'clinitensdocente:cursos' %}">Gestionar cursos y estudiantes</a></div>
-</section>
-{% else %}
+{% if not puede_gestionar %}
 <p class="pending-note mt-8">Los pacientes de práctica los prepara tu docente. Si no aparece un paciente, solicita que publique el caso y compruebe tu matrícula en el curso.</p>
 {% endif %}
 {% endblock content_main %}
