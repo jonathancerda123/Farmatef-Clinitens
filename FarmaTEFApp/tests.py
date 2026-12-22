@@ -265,7 +265,7 @@ class PracticaConInventarioTests(TestCase):
         self.alumno = usuario("alumno-practica")
         self.otro_alumno = usuario("otro-alumno-practica")
         externo = usuario("docente-externo", "MANAGER")
-        curso = Curso.objects.create(nombre="Farmacia de práctica", creado_por=self.docente)
+        curso = Curso.objects.create(carrera="FARMACIA", nombre="Farmacia de práctica", creado_por=self.docente)
         curso.estudiantes.add(self.alumno, self.otro_alumno)
         self.receta = Receta.objects.create(
             numero="PRACTICA-23", persona_ficticia="Paciente ficticio",

@@ -5,7 +5,7 @@ from UsuarioApp.models import AreaDocente
 RUTAS_CURSOS_COMPARTIDOS = {
     "cursos", "curso_detalle", "curso_plantilla_excel", "curso_importar_excel",
     "curso_credenciales_excel", "curso_agregar_estudiante",
-    "curso_quitar_estudiante", "curso_eliminar",
+    "curso_quitar_estudiante", "curso_eliminar", "curso_configurar",
 }
 
 

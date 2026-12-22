@@ -462,3 +462,5 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 063: preparada retirada visual de leyenda repetida del inventario, conservando las observaciones originales y registros. Cuatro casos de renderizado correctos; publicación y revisión autenticada pendientes.
 
 063 cerrada: c9c1df5 Live en Render Free. Leyenda repetida retirada en ambas variantes; observaciones originales conservadas. Revisión autenticada del inventario y cinco casos locales correctos. Sin modificaciones de datos/main.
+
+064 implementada localmente: carrera obligatoria en nuevas secciones, matrícula excluyente por carrera, clasificación administrativa de cursos heredados y responsable asignable de curso/caso conservando autoría e historia. Filtro de alumnos por carrera y guía para que la usuaria elija el área de Sandro. Cinco migraciones aditivas probadas en memoria; sin cambios reales/main. Evidencia en specs/064-carreras-y-responsables/validation.md. Próximo paso: autorización específica de publicación, respaldo actualizado y migración en el mismo servicio gratuito; Sandro queda a cargo de la usuaria.

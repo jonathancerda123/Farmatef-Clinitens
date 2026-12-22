@@ -144,3 +144,5 @@ Las dos especificaciones 037 se numeraron en paralelo. Se conservan sus identifi
 062 — [Búsqueda y filtros de usuarios](062-filtros-usuarios/spec.md). Perfil, área docente y texto combinables; conservación de paginación/estado y diseño compartido. Implementación autorizada por solicitud; ver validación.
 
 063 — [Retirar leyenda repetida del inventario](063-leyenda-inventario/spec.md).
+
+064 — [Carreras, secciones y responsables](064-carreras-y-responsables/spec.md).

@@ -100,7 +100,7 @@ class IntegridadFichaTests(TestCase):
     def test_curso_restringe_ingreso_y_acceso_directo(self):
         from CliniTensDocenteApp.models import Curso
         from .forms import IngresoFichaForm
-        curso = Curso.objects.create(nombre="Curso ficticio", creado_por=self.docente)
+        curso = Curso.objects.create(carrera="ENFERMERIA", nombre="Curso ficticio", creado_por=self.docente)
         self.codigo.curso = curso
         self.codigo.save()
         self.assertFalse(IngresoFichaForm({"codigo": "prueba"}, actor=self.alumno).is_valid())
@@ -129,7 +129,7 @@ class IntegridadFichaTests(TestCase):
         self.client.force_login(self.docente)
         ingreso = reverse("clinitensficha:ingreso")
         datos = {"codigo": self.codigo.codigo}
-        self.codigo.curso = Curso.objects.create(nombre="Curso ficticio", creado_por=self.docente)
+        self.codigo.curso = Curso.objects.create(carrera="ENFERMERIA", nombre="Curso ficticio", creado_por=self.docente)
         self.codigo.save(update_fields=["curso"])
 
         response = self.client.post(ingreso, datos)

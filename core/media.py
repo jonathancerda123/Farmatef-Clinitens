@@ -56,7 +56,7 @@ def archivo_privado(request, nombre):
         if profile:
             authorized = es_administrador(user) or profile.user_FK_id == user.pk
             if es_docente(user):
-                authorized |= profile.user_FK.cursos_clinitens.filter(creado_por=user).exists()
+                authorized |= objetos_del_docente(profile.user_FK.cursos_clinitens.all(), user).exists()
             if es_docente_de_area(user, AreaDocente.ENFERMERIA):
                 authorized |= FichaClinica.objects.filter(docente=user, estudiante_id=profile.user_FK_id).exists()
             authorized |= fichas_propias(user).filter(docente_id=profile.user_FK_id).exists()

@@ -18,7 +18,7 @@ class EliminacionesGestionTests(TestCase):
         cls.docente = usuario("eliminar-docente", "MANAGER")
         cls.otro = usuario("eliminar-otro", "MANAGER")
         cls.alumno = usuario("eliminar-alumno")
-        cls.curso = Curso.objects.create(nombre="Curso SIM eliminación", creado_por=cls.docente)
+        cls.curso = Curso.objects.create(carrera="ENFERMERIA", nombre="Curso SIM eliminación", creado_por=cls.docente)
         cls.curso.estudiantes.add(cls.alumno)
         cls.caso = CasoClinico.objects.create(titulo="Caso SIM", contenido="Práctica", creado_por=cls.docente)
         cls.codigo = CodigoActividad.objects.create(codigo="ELIM-SIM", caso_clinico=cls.caso, creado_por=cls.docente, activo=True)
@@ -106,7 +106,7 @@ class EliminacionesGestionTests(TestCase):
         self.client.post(reverse("UserDelete", args=[self.alumno.pk]))
         self.assertTrue(type(self.alumno).objects.filter(pk=self.alumno.pk).exists())
         propietario = usuario("eliminar-propietario", "MANAGER")
-        Curso.objects.create(nombre="Curso de propietario inactivo", creado_por=propietario)
+        Curso.objects.create(carrera="ENFERMERIA", nombre="Curso de propietario inactivo", creado_por=propietario)
         propietario.is_active = False
         propietario.save(update_fields=["is_active"])
         self.client.post(reverse("UserDelete", args=[propietario.pk]))

@@ -20,6 +20,8 @@ ARCHIVOS_CLINICOS = FileExtensionValidator(
 
 
 class CasoClinico(models.Model):
+    asignacion_version = models.PositiveIntegerField(default=1)
+    responsable = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="casos_clinicos_asignados")
     titulo = models.CharField(max_length=150)
 
     contenido = CKEditor5Field("Contenido del caso clínico", config_name="default")
@@ -209,6 +211,9 @@ class FragmentoArchivoDemo(models.Model):
 
 
 class Curso(models.Model):
+    asignacion_version = models.PositiveIntegerField(default=1)
+    carrera = models.CharField("Carrera", max_length=10, choices=[("FARMACIA", "Farmacia"), ("ENFERMERIA", "Enfermería")], blank=True, default="")
+    responsable = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="secciones_asignadas")
     nombre = models.CharField(
         max_length=150,
         unique=True,
@@ -237,6 +242,7 @@ class Curso(models.Model):
     actualizado_en = models.DateTimeField(auto_now=True)
 
     class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(carrera__in=["", "FARMACIA", "ENFERMERIA"]), name="curso_carrera_valida")]
         ordering = ["nombre"]
         verbose_name = "Curso"
         verbose_name_plural = "Cursos"

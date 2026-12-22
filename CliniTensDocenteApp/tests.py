@@ -79,7 +79,7 @@ class SeguridadDocenteTests(TestCase):
     def test_catalogo_toggles_y_cursos_ajenos_denegados(self):
         self.client.force_login(self.otro)
         self.assertEqual(self.client.post(reverse("clinitensdocente:codigo_cambiar_estado", args=[self.codigo.pk])).status_code, 404)
-        curso = Curso.objects.create(nombre="Propio docente", creado_por=self.docente)
+        curso = Curso.objects.create(carrera="ENFERMERIA", nombre="Propio docente", creado_por=self.docente)
         self.assertEqual(self.client.get(reverse("clinitensdocente:curso_detalle", args=[curso.pk])).status_code, 404)
         self.assertNotIn(self.caso, self.client.get(reverse("clinitensdocente:casos")).context["casos"])
 
@@ -183,7 +183,7 @@ class ImportacionSeguraTests(TestCase):
     def setUp(self):
         cache.clear()
         self.docente = usuario("docente", "MANAGER")
-        self.curso = Curso.objects.create(nombre="Curso ficticio", creado_por=self.docente)
+        self.curso = Curso.objects.create(carrera="ENFERMERIA", nombre="Curso ficticio", creado_por=self.docente)
         self.headers = ["username", "email", "first_name", "last_name"]
 
     def importar(self, rows):

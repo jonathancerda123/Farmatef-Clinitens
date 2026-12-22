@@ -6,7 +6,7 @@
 <div class="section-heading"><div><h2>Cuentas de la plataforma</h2><p class="section-description">Consulta los usuarios y gestiona su acceso.</p></div><a href="{% url 'Register' %}" class="btn-primary">Crear cuenta</a></div>
 <form method="get" action="{% url 'User' %}" id="user-filters" class="user-filter-panel" role="search" aria-label="Buscar y filtrar usuarios">
 <div class="user-filter-grid">{% for field in filter_form %}<div class="user-filter-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}{% if show_inactive %}<input type="hidden" name="inactive" value="1">{% endif %}<button type="submit" class="btn-primary">Buscar</button></div>
-<div class="user-filter-footer"><p id="user-area-help" class="section-description">El área corresponde a las cuentas docentes. Farmacia y Enfermería incluyen a quienes tienen ambas áreas.</p><a class="btn-secondary" href="{% url 'User' %}{{ clear_query }}">Limpiar filtros</a></div></form>
+<div class="user-filter-footer"><p id="user-area-help" class="section-description">Los alumnos se clasifican por la carrera de su sección. En docentes, el área Ambos incluye Farmacia y Enfermería.</p><a class="btn-secondary" href="{% url 'User' %}{{ clear_query }}">Limpiar filtros</a></div></form>
 <div class="user-results-heading"><p><strong>{{ paginator.count }}</strong> usuario{{ paginator.count|pluralize }} {% if show_inactive %}inactivo{{ paginator.count|pluralize }}{% else %}activo{{ paginator.count|pluralize }}{% endif %}</p><a class="btn-secondary" href="{% url 'User' %}?{{ toggle_query }}">{% if show_inactive %}Ver usuarios activos{% else %}Ver usuarios inactivos{% endif %}</a></div>
 {% if users %}
     <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -31,6 +31,7 @@
             </div>
             <img class="h-10 w-10 shrink-0 rounded-full bg-gray-300" src="{{ user.profile.image.url }}" alt="perfil">
           </div>
+          {% if user.profile.position_FK.permission_code == 'RESTRICTED' %}<div class="px-6 py-3 text-sm">Carrera · {{ user.profile.get_carrera_display|default:'Sin clasificar' }}</div>{% endif %}
           {% if user.profile.position_FK.permission_code == 'MANAGER' %}
           <div class="px-6 py-3 text-sm">
             <p>Área docente · {{ user.profile.get_area_docente_display|default:'Sin asignar' }}</p>

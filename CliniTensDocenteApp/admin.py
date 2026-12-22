@@ -18,6 +18,7 @@ class CasoMultimediaInline(admin.TabularInline):
 
 @admin.register(CasoClinico)
 class CasoClinicoAdmin(SoloSuperusuarioAdmin, admin.ModelAdmin):
+    readonly_fields = ("responsable", "asignacion_version")
     list_display = ("titulo", "creado_por", "actualizado_en")
     search_fields = ("titulo",)
     inlines = [CasoMultimediaInline]

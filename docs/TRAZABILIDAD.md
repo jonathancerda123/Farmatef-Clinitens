@@ -259,3 +259,5 @@ RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservand
 063: solicitud de retirar leyenda repetida → inventario.html (cut/with) → cuatro casos de renderizado aislado. Evidencia specs/063-leyenda-inventario/validation.md.
 
 063: commits 37213e8 y c9c1df5 publicados en rama Render, despliegue final dep-dckpia6tlv9c7394av9g Live y verificación autenticada satisfactoria. Ver validation.md 063.
+
+064: carrera/área y varias secciones → Profile.carrera, Curso.carrera/responsable, CasoClinico.responsable/version; academico.py + signals.py para matrícula/clasificación atómica, permisos centrales para propietario efectivo y medios, formularios/rutas administrativas y filtro usuarios; 18 regresiones académicas y tres JS. Guía y límites en specs/064-carreras-y-responsables/. Implementado localmente, sin publicación ni asignación de Sandro.

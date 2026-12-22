@@ -49,6 +49,7 @@
         {% endfor %}
       </div>
 
+      <div class="min-w-0 flex-1"><label class="text-sm font-semibold" for="{{ form.carrera.id_for_label }}">Carrera</label>{{ form.carrera }}{{ form.carrera.errors }}</div>
       <button class="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-brand-600 px-4 text-sm font-semibold text-white transition hover:bg-brand-700">
         <svg xmlns="http://www.w3.org/2000/svg"
              class="h-4 w-4"
@@ -79,7 +80,7 @@
             <h4 class="font-semibold text-slate-900">{{ curso.nombre }}</h4>
 
             <p class="mt-1 text-sm text-slate-500">
-              {{ curso.total_estudiantes }} estudiante(s) ·
+              {{ curso.get_carrera_display|default:"Sin clasificar" }} · {{ curso.total_estudiantes }} estudiante(s) ·
               Creado el {{ curso.creado_en|date:"d-m-Y H:i" }}
             </p>
           </div>

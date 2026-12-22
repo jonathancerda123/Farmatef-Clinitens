@@ -5,7 +5,9 @@ from core.permissions import (
     es_docente_de_area,
     objetos_del_docente,
 )
-from core.mixins import PropietarioMixin, FormularioDocenteMixin
+from core.mixins import PropietarioMixin, FormularioDocenteMixin, AdministradorMixin
+from .academico import responsable_id, configurar_curso
+from .forms import ConfigurarCursoForm, ResponsableCasoForm
 from django.conf import settings
 from .forms import RestaurarAdjuntoForm
 from core.clinical_storage import DemoClinicalStorage
@@ -255,11 +257,11 @@ class CursoListCreateView(PermitsPositionMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["form"] = kwargs.get("form", CursoForm())
+        context["form"] = kwargs.get("form", CursoForm(actor=self.request.user))
         return context
 
     def post(self, request, *args, **kwargs):
-        form = CursoForm(request.POST)
+        form = CursoForm(request.POST, actor=request.user)
 
         if form.is_valid():
             curso = form.save(commit=False)
@@ -351,7 +353,12 @@ class CursoAgregarEstudianteView(PermitsPositionMixin, View):
         if curso.estudiantes.filter(pk=estudiante.pk).exists():
             messages.info(request, "Este estudiante ya pertenece al curso.")
         else:
-            curso.estudiantes.add(estudiante)
+            try:
+                with transaction.atomic():
+                    curso.estudiantes.add(estudiante)
+            except ValidationError as error:
+                messages.error(request, "; ".join(error.messages))
+                return redirect("clinitensdocente:curso_detalle", pk=curso.pk)
             messages.success(
                 request,
                 f"{estudiante.get_full_name() or estudiante.username} fue agregado al curso.",
@@ -655,6 +662,10 @@ class CasoClinicoUpdateView(AdjuntosEdicionMixin, FormularioDocenteMixin, Propie
     template_name = "pages/clinitens/docente/formulario.html"
     success_url = reverse_lazy("clinitensdocente:casos")
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        return queryset.select_for_update() if self.request.method == "POST" else queryset
+
     def form_valid(self, form):
         respuesta = super().form_valid(form)
         for archivo in self.request.FILES.getlist("archivos"):
@@ -711,7 +722,7 @@ class CodigoListCreateView(PermitsPositionMixin, ListView):
         form = CodigoActividadForm(request.POST, actor=request.user)
         if form.is_valid():
             codigo = form.save(commit=False)
-            codigo.creado_por = codigo.curso.creado_por if codigo.curso_id else codigo.caso_clinico.creado_por
+            codigo.creado_por_id = responsable_id(codigo.curso) if codigo.curso_id else responsable_id(codigo.caso_clinico)
             if codigo.codigo:
                 codigo.save()
                 creado = True
@@ -1465,3 +1476,49 @@ class EnVivoView(PermitsPositionMixin, TemplateView):
         )
 
         return context
+
+
+class CursoConfigurarView(AdministradorMixin, View):
+    template_name = "pages/clinitens/docente/asignacion.html"
+
+    def get(self, request, pk):
+        curso = get_object_or_404(Curso, pk=pk)
+        form = ConfigurarCursoForm(curso=curso, initial={"carrera": curso.carrera, "responsable": curso.responsable_id, "asignacion_version": curso.asignacion_version})
+        return render(request, self.template_name, {"form": form, "objeto": curso, "tipo": "curso"})
+
+    def post(self, request, pk):
+        curso = get_object_or_404(Curso, pk=pk)
+        form = ConfigurarCursoForm(request.POST, curso=curso)
+        if form.is_valid():
+            try:
+                configurar_curso(curso, carrera=form.cleaned_data["carrera"], responsable=form.cleaned_data["responsable"], actor=request.user, version=form.cleaned_data["asignacion_version"])
+            except ValidationError as error:
+                form.add_error(None, error)
+            else:
+                messages.success(request, "Carrera y responsable de la sección guardados. La carrera se asignó a los alumnos compatibles.")
+                return redirect("clinitensdocente:curso_detalle", pk=pk)
+        return render(request, self.template_name, {"form": form, "objeto": curso, "tipo": "curso"})
+
+
+class CasoResponsableView(AdministradorMixin, View):
+    template_name = "pages/clinitens/docente/asignacion.html"
+
+    def get(self, request, pk):
+        caso = get_object_or_404(CasoClinico, pk=pk)
+        form = ResponsableCasoForm(initial={"responsable": caso.responsable_id, "asignacion_version": caso.asignacion_version})
+        return render(request, self.template_name, {"form": form, "objeto": caso, "tipo": "caso"})
+
+    @transaction.atomic
+    def post(self, request, pk):
+        caso = get_object_or_404(CasoClinico.objects.select_for_update(), pk=pk)
+        form = ResponsableCasoForm(request.POST)
+        if form.is_valid():
+            from django.db.models import F
+            updated = CasoClinico.objects.filter(pk=pk, asignacion_version=form.cleaned_data["asignacion_version"]).update(
+                responsable=form.cleaned_data["responsable"], asignacion_version=F("asignacion_version") + 1, actualizado_en=timezone.now())
+            if not updated:
+                form.add_error(None, "El caso cambió en otra pestaña. Recarga antes de asignar.")
+                return render(request, self.template_name, {"form": form, "objeto": caso, "tipo": "caso"}, status=409)
+            messages.success(request, "Responsable asignado. La autoría y las evaluaciones anteriores se conservan.")
+            return redirect("clinitensdocente:casos")
+        return render(request, self.template_name, {"form": form, "objeto": caso, "tipo": "caso"})

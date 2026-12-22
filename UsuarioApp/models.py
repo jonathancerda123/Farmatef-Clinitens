@@ -37,7 +37,13 @@ class AreaDocente(models.TextChoices):
     AMBOS = "AMBOS", "Ambos"
 
 
+class Carrera(models.TextChoices):
+    FARMACIA = "FARMACIA", "Farmacia"
+    ENFERMERIA = "ENFERMERIA", "Enfermería"
+
+
 class Profile(models.Model):
+    carrera = models.CharField("Carrera", max_length=10, choices=Carrera.choices, blank=True, default="", editable=False)
     area_docente = models.CharField(
         "Área docente", max_length=10, choices=AreaDocente.choices,
         blank=True, default="",
@@ -83,6 +89,7 @@ class Profile(models.Model):
 
     class Meta:
         constraints = [
+            models.CheckConstraint(condition=models.Q(carrera__in=["", *Carrera.values]), name="profile_carrera_valida"),
             models.CheckConstraint(
                 condition=models.Q(area_docente__in=["", *AreaDocente.values]),
                 name="profile_area_docente_valida",

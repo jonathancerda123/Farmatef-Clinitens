@@ -105,7 +105,7 @@
 
   <section class="mt-6">
     <div class="mb-4 flex items-center justify-between">
-      <h3 class="text-lg font-bold text-slate-900">Casos creados</h3>
+      <h3 class="text-lg font-bold text-slate-900">Casos disponibles</h3>
       <span class="text-sm text-slate-500">{{ casos|length }} caso(s)</span>
     </div>
 
@@ -119,6 +119,8 @@
                 {{ caso.titulo }}
               </h4>
 
+              <p class="section-description">Responsable: {% firstof caso.responsable.get_full_name caso.responsable.username caso.creado_por.get_full_name caso.creado_por.username %}</p>
+              {% if request.user.is_superuser or request.user.profile.position_FK.permission_code == 'ADMIN' %}<a class="btn-secondary" href="{% url 'clinitensdocente:caso_responsable' caso.pk %}">Asignar responsable</a>{% endif %}
               <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-500">
                 {{ caso.contenido|striptags|truncatechars:430 }}
               </p>

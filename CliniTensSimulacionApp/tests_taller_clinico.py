@@ -18,7 +18,7 @@ class TallerClinicoTests(TestCase):
         cls.docente = usuario("docente-taller", "MANAGER", area_docente="ENFERMERIA")
         cls.farmacia = usuario("docente-farmacia", "MANAGER", area_docente="FARMACIA")
         cls.ajeno = usuario("docente-ajeno", "MANAGER")
-        cls.curso = Curso.objects.create(nombre="Curso de práctica", creado_por=cls.docente)
+        cls.curso = Curso.objects.create(carrera="ENFERMERIA", nombre="Curso de práctica", creado_por=cls.docente)
         cls.curso.docentes_colaboradores.add(cls.ajeno)
         cls.caso = CasoSimulacion.objects.create(
             titulo="Caso del taller", creado_por=cls.docente, curso=cls.curso, publicado=True,

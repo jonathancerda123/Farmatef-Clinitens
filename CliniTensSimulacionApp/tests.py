@@ -13,7 +13,7 @@ class DAUPresentationTests(TestCase):
     def setUpTestData(cls):
         docente = usuario("dau-visual-docente", "MANAGER")
         cls.alumno = usuario("dau-visual-alumno")
-        curso = Curso.objects.create(nombre="Curso de urgencia", creado_por=docente)
+        curso = Curso.objects.create(carrera="ENFERMERIA", nombre="Curso de urgencia", creado_por=docente)
         curso.estudiantes.add(cls.alumno)
         caso = CasoSimulacion.objects.create(
             curso=curso, creado_por=docente, titulo="Atención de práctica",
@@ -81,7 +81,7 @@ class PreparacionGuiadaTests(TestCase):
     def setUp(self):
         self.docente = usuario("guia-docente", "MANAGER")
         self.ajeno = usuario("guia-ajeno", "MANAGER")
-        curso = Curso.objects.create(nombre="Curso guía", creado_por=self.docente)
+        curso = Curso.objects.create(carrera="ENFERMERIA", nombre="Curso guía", creado_por=self.docente)
         self.caso = CasoSimulacion.objects.create(curso=curso, creado_por=self.docente, titulo="Caso elegido", resumen="Ejercicio")
         self.otro = CasoSimulacion.objects.create(curso=curso, creado_por=self.docente, titulo="Otro caso", resumen="Otro ejercicio")
         self.client.force_login(self.docente)
@@ -153,7 +153,7 @@ class EnfermeriaTests(TestCase):
         cls.superusuario = usuario("super-rae", None, is_superuser=True, is_staff=True)
         cls.sin_perfil = usuario("sin-perfil-rae", None)
         cls.inactivo = usuario("inactivo-rae", is_active=False)
-        cls.curso = Curso.objects.create(nombre="Curso ficticio RAE", creado_por=cls.docente)
+        cls.curso = Curso.objects.create(carrera="ENFERMERIA", nombre="Curso ficticio RAE", creado_por=cls.docente)
         cls.curso.estudiantes.add(cls.alumno, cls.otro_alumno)
         cls.caso = CasoSimulacion.objects.create(
             curso=cls.curso, creado_por=cls.docente, titulo="Caso ficticio RAE",

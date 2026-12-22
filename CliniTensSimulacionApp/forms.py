@@ -88,7 +88,7 @@ class CasoSimulacionForm(forms.ModelForm):
         self.actor = actor
         self.fields["curso"].queryset = cursos_visibles_para_docente(
             Curso.objects.all(), actor
-        )
+        ).exclude(carrera="FARMACIA")
     def save(self, commit=True):
         caso = super().save(commit=False)
         caso.creado_por = self.actor

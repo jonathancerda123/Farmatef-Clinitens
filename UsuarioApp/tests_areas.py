@@ -27,7 +27,7 @@ class AreasDocentesTests(TestCase):
         cls.admin = usuario("area-admin", "ADMIN")
         cls.root = usuario("area-root", None, is_superuser=True, is_staff=True)
         cls.alumno = usuario("area-alumno")
-        cls.curso = Curso.objects.create(nombre="Curso ficticio 034", creado_por=cls.farma)
+        cls.curso = Curso.objects.create(carrera="FARMACIA", nombre="Curso ficticio 034", creado_por=cls.farma)
         cls.caso = CasoClinico.objects.create(titulo="Caso ficticio 034", contenido="<p>Simulación</p>", creado_por=cls.farma)
         cls.codigo = CodigoActividad.objects.create(codigo="AREA034", caso_clinico=cls.caso, creado_por=cls.farma)
         cls.ficha = FichaClinica.objects.create(codigo_actividad=cls.codigo, docente=cls.farma, estudiante=cls.alumno)
@@ -106,7 +106,7 @@ class AreasDocentesTests(TestCase):
 
     def test_cursos_compartidos_conservan_propiedad_y_menu(self):
         for owner in [self.farma, self.enfermeria]:
-            curso = Curso.objects.create(nombre=f"Propio {owner.username}", creado_por=owner)
+            curso = Curso.objects.create(carrera=owner.profile.area_docente if owner.profile.area_docente != "AMBOS" else "ENFERMERIA", nombre=f"Propio {owner.username}", creado_por=owner)
             self.client.force_login(owner)
             response = self.client.get(reverse("clinitensdocente:curso_detalle", args=[curso.pk]))
             self.assertEqual(response.status_code, 200)
@@ -116,7 +116,7 @@ class AreasDocentesTests(TestCase):
             else:
                 self.assertNotContains(response, "Docentes colaboradores de FarmaTEF")
                 self.assertEqual(self.client.get(reverse("clinitensdocente:curso_detalle", args=[self.curso.pk])).status_code, 404)
-            response = self.client.post(reverse("clinitensdocente:cursos"), {"nombre": f"Nuevo {owner.username}"})
+            response = self.client.post(reverse("clinitensdocente:cursos"), {"nombre": f"Nuevo {owner.username}", "carrera": owner.profile.area_docente if owner.profile.area_docente != "AMBOS" else "ENFERMERIA"})
             self.assertEqual(response.status_code, 302)
             self.assertTrue(Curso.objects.filter(nombre=f"Nuevo {owner.username}", creado_por=owner).exists())
 

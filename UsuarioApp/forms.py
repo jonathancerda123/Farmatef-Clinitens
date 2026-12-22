@@ -15,7 +15,7 @@ class UserFilterForm(forms.Form):
         ("", "Todos los perfiles"), ("RESTRICTED", "Alumno"),
         ("MANAGER", "Docente"), ("ADMIN", "Administrador"),
     ])
-    area = forms.ChoiceField(label="Área docente", required=False,
+    area = forms.ChoiceField(label="Carrera / área", required=False,
                              choices=[("", "Todas las áreas"), *AreaDocente.choices])
 
     def __init__(self, *args, **kwargs):
@@ -23,8 +23,14 @@ class UserFilterForm(forms.Form):
         for field in self.fields.values():
             field.widget.attrs["class"] = "input"
         self.fields["area"].widget.attrs["aria-describedby"] = "user-area-help"
-        if self.data.get("perfil", "") not in ("", "MANAGER"):
+        if self.data.get("perfil", "") == "ADMIN":
             self.fields["area"].disabled = True
+
+    def clean_area(self):
+        area = self.cleaned_data["area"]
+        if self.cleaned_data.get("perfil") == "RESTRICTED" and area == "AMBOS":
+            raise forms.ValidationError("Un alumno pertenece a una sola carrera. Selecciona Farmacia o Enfermería.")
+        return area
 
 
 class UserUpdateForm(forms.ModelForm):
@@ -132,6 +138,15 @@ class AreaDocenteForm(forms.ModelForm):
         widget=forms.Select(attrs={"class": "input"}),
         help_text="Farmacia habilita FarmaTEF. Enfermería habilita CliniTENS. Ambos habilita las dos áreas.",
     )
+
+    def clean_area_docente(self):
+        area = self.cleaned_data["area_docente"]
+        from CliniTensDocenteApp.models import Curso, CasoClinico
+        usuario = self.instance.user_FK
+        carreras = Curso.objects.filter(responsable=usuario).exclude(carrera="").values_list("carrera", flat=True)
+        if area != "AMBOS" and (any(c != area for c in carreras) or (area != "ENFERMERIA" and CasoClinico.objects.filter(responsable=usuario).exists())):
+            raise ValidationError("Reasigna primero las secciones o casos incompatibles antes de cambiar el área del docente.")
+        return area
 
     class Meta:
         model = Profile

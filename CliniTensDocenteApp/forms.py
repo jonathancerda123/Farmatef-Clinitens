@@ -6,7 +6,9 @@ from django_ckeditor_5.widgets import CKEditor5Widget
 from .models import CasoClinico, CodigoActividad, Paciente, ResultadoDiagnostico, Curso
 from .validators import normalizar_rut
 from pathlib import Path
-from core.permissions import objetos_del_docente
+from core.permissions import objetos_del_docente, es_administrador
+from UsuarioApp.models import Carrera
+from .academico import responsable_id, validar_responsable
 from core.html import sanitizar_html
 from .upload_validation import validar_archivo
 from django.utils.text import get_valid_filename
@@ -139,7 +141,9 @@ class CodigoActividadForm(BaseTailwindForm):
     def clean(self):
         cleaned = super().clean()
         caso, curso = cleaned.get("caso_clinico"), cleaned.get("curso")
-        if caso and curso and caso.creado_por_id != curso.creado_por_id:
+        if curso and curso.carrera == Carrera.FARMACIA:
+            raise ValidationError("Las fichas clínicas requieren una sección de Enfermería.")
+        if caso and curso and responsable_id(caso) != responsable_id(curso):
             raise ValidationError("El caso y el curso deben pertenecer al mismo docente.")
         return cleaned
 
@@ -226,18 +230,58 @@ class ResultadoDiagnosticoForm(BaseTailwindForm):
 
 
 class CursoForm(forms.ModelForm):
+    carrera = forms.ChoiceField(label="Carrera", choices=[("", "Selecciona una carrera"), *Carrera.choices])
+
     class Meta:
         model = Curso
-        fields = ["nombre"]
-        widgets = {
-            "nombre": forms.TextInput(
-                attrs={
-                    "class": INPUT,
-                    "placeholder": "Ej.: TENS Jornada Diurna 2026",
-                    "maxlength": 150,
-                }
-            )
-        }
+        fields = ["nombre", "carrera"]
+
+    def __init__(self, *args, actor=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.actor = actor
+        if actor and not es_administrador(actor):
+            area = getattr(getattr(actor, "profile", None), "area_docente", "")
+            self.fields["carrera"].choices = [("", "Selecciona una carrera")] + [(k, v) for k, v in Carrera.choices if area in (k, "AMBOS")]
+        for field in self.fields.values():
+            field.widget.attrs["class"] = INPUT
+
+    def clean_carrera(self):
+        carrera = self.cleaned_data["carrera"]
+        if self.actor:
+            validar_responsable(self.actor, carrera)
+        return carrera
+
+
+class ResponsableCasoForm(forms.Form):
+    asignacion_version = forms.IntegerField(min_value=1, widget=forms.HiddenInput)
+    responsable = forms.ModelChoiceField(label="Docente responsable", queryset=get_user_model().objects.none())
+
+    def __init__(self, *args, carrera="ENFERMERIA", **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["responsable"].queryset = get_user_model().objects.filter(
+            is_active=True, is_superuser=False, profile__position_FK__permission_code="MANAGER",
+            profile__area_docente__in=[carrera, "AMBOS"],
+        ).order_by("first_name", "last_name", "username")
+        self.fields["responsable"].widget.attrs["class"] = INPUT
+        self.fields["responsable"].label_from_instance = lambda u: f"{u.get_full_name() or u.username} (@{u.username})"
+
+
+class ConfigurarCursoForm(ResponsableCasoForm):
+    carrera = forms.ChoiceField(label="Carrera", choices=[("", "Selecciona una carrera"), *Carrera.choices], widget=forms.Select(attrs={"class": INPUT}))
+
+    def __init__(self, *args, curso, **kwargs):
+        data = args[0] if args else None
+        carrera = data.get("carrera", "") if data is not None else curso.carrera
+        super().__init__(*args, carrera=carrera, **kwargs)
+        self.order_fields(["carrera", "responsable", "asignacion_version"])
+        # Compatibilidad validada en servidor, sin ocultar docentes al cambiar la carrera.
+        self.fields["responsable"].queryset = get_user_model().objects.filter(is_active=True, is_superuser=False, profile__position_FK__permission_code="MANAGER").order_by("username")
+
+    def clean(self):
+        data = super().clean()
+        if data.get("responsable") and data.get("carrera"):
+            validar_responsable(data["responsable"], data["carrera"])
+        return data
 
 
 class DocenteColaboradorChoiceField(forms.ModelChoiceField):
@@ -263,7 +307,7 @@ class CursoColaboradorForm(forms.Form):
                 profile__position_FK__permission_code="MANAGER",
                 profile__area_docente__in=["FARMACIA", "AMBOS"],
             )
-            .exclude(pk=curso.creado_por_id)
+            .exclude(pk=responsable_id(curso))
             .exclude(pk__in=ya_asignados)
             .select_related("profile", "profile__position_FK")
             .order_by("first_name", "last_name", "username")

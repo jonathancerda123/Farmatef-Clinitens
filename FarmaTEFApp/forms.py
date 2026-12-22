@@ -264,7 +264,7 @@ class RecetaForm(forms.Form):
         else:
             vence["min"] = vence["data-hoy"]
         self.fields["curso"].queryset = cursos_visibles_para_docente(
-            Curso.objects.all(), actor
+            Curso.objects.exclude(carrera="ENFERMERIA"), actor
         )
         if not self.fields["curso"].queryset.exists():
             self.fields["curso"].help_text = (

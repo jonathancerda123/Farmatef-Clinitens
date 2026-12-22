@@ -34,7 +34,7 @@ class UserFilterTests(TestCase):
         self.assertEqual(self.ids(search='  farmacia@example.test  ', perfil='MANAGER', area='FARMACIA'), {self.teacher.pk})
 
     def test_irrelevant_area_is_ignored_by_server(self):
-        self.assertEqual(self.ids(perfil='RESTRICTED', area='FARMACIA'), {self.student.pk})
+        self.assertEqual(self.ids(perfil='RESTRICTED', area='FARMACIA'), set())
         self.assertEqual(self.ids(perfil='ADMIN', area='invalid'), {self.admin.pk, self.position_admin.pk})
 
     def test_invalid_filters_are_rejected(self):

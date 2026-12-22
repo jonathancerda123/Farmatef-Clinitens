@@ -55,8 +55,10 @@ class UserListView(AdministradorMixin, ListView):
             areas = [filters["area"]]
             if filters["area"] != AreaDocente.AMBOS:
                 areas.append(AreaDocente.AMBOS)
-            queryset = queryset.filter(is_superuser=False, profile__position_FK__permission_code__iexact="MANAGER",
-                                       profile__area_docente__in=areas)
+            queryset = queryset.filter(is_superuser=False).filter(
+                Q(profile__position_FK__permission_code__iexact="MANAGER", profile__area_docente__in=areas)
+                | Q(profile__position_FK__permission_code__iexact="RESTRICTED", profile__carrera=filters["area"])
+            )
 
         return queryset
 

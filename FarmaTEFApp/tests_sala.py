@@ -30,7 +30,7 @@ class SalaTests(TestCase):
         cls.super = usuario("sala-super", None, is_superuser=True)
         cls.alumno = usuario("sala-alumno")
         cls.ajeno = usuario("sala-no-matriculado")
-        cls.curso = Curso.objects.create(nombre="Farmacia ficticia", creado_por=cls.docente)
+        cls.curso = Curso.objects.create(carrera="FARMACIA", nombre="Farmacia ficticia", creado_por=cls.docente)
         cls.curso.estudiantes.add(cls.alumno)
         cls.receta = Receta.objects.create(numero="SALA-01", persona_ficticia="Persona SIM", curso=cls.curso, creado_por=cls.docente, vence_el=timezone.localdate()+timedelta(days=3))
         cls.med = Medicamento.objects.create(nombre="Ácido SIM", creado_por=cls.docente)

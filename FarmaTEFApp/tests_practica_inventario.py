@@ -17,7 +17,7 @@ class PracticaInventarioTests(TestCase):
         self.enfermeria = usuario("inventario-enfermeria", "MANAGER", area_docente="ENFERMERIA")
         self.alumno = usuario("inventario-alumno")
         self.externo = usuario("inventario-externo")
-        self.curso = Curso.objects.create(nombre="Práctica farmacia", creado_por=self.docente)
+        self.curso = Curso.objects.create(carrera="FARMACIA", nombre="Práctica farmacia", creado_por=self.docente)
         self.curso.estudiantes.add(self.alumno)
         self.med = Medicamento.objects.create(nombre="Producto compartido", creado_por=self.colega, precio=100)
         self.lote = LoteInventario.objects.create(

@@ -13,7 +13,7 @@ class PracticaClinicaTests(TestCase):
         docente = usuario("docente-practica", "MANAGER")
         cls.alumno = usuario("alumno-practica")
         cls.ajeno = usuario("ajeno-practica")
-        curso = Curso.objects.create(nombre="Taller de prueba", creado_por=docente)
+        curso = Curso.objects.create(carrera="ENFERMERIA", nombre="Taller de prueba", creado_por=docente)
         curso.estudiantes.add(cls.alumno)
         cls.caso = CasoSimulacion.objects.create(
             curso=curso, creado_por=docente, titulo="Caso de práctica", publicado=True,
