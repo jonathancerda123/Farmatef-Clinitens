@@ -290,3 +290,6 @@ RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservand
 
 
 069 preparada: consulta de sala docente usa inventario_visible activo, mismo catálogo y ubicaciones que inventario aunque autor distinto; localizador coherente. Administración conserva edición y alumnos su ámbito. Cuatro regresiones nuevas, suite 251 (250 correctas/una omitida), sin migración/stock/main. Publicación autorizada, revisión real pendiente. Ver specs/069-inventario-sala-docente/validation.md.
+
+
+069 publicada: bb11ff5, dep-dcl03p29lscs73apij6g Live en Render Free, sin migraciones/main/stock. Constanza ya consulta medicamentos y contenido del estante; verificado Hierro Polimatosado en E2 fondo columna 3 fila 6. Sin guardados ni reasignaciones. Suite 251 (250 correctas/una omitida), validación en specs/069-inventario-sala-docente/.
