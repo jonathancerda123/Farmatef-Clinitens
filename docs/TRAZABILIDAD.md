@@ -261,3 +261,5 @@ RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservand
 063: commits 37213e8 y c9c1df5 publicados en rama Render, despliegue final dep-dckpia6tlv9c7394av9g Live y verificación autenticada satisfactoria. Ver validation.md 063.
 
 064: carrera/área y varias secciones → Profile.carrera, Curso.carrera/responsable, CasoClinico.responsable/version; academico.py + signals.py para matrícula/clasificación atómica, permisos centrales para propietario efectivo y medios, formularios/rutas administrativas y filtro usuarios; 18 regresiones académicas y tres JS. Guía y límites en specs/064-carreras-y-responsables/. Implementado localmente, sin publicación ni asignación de Sandro.
+
+064 publicación autorizada → commit 2382a13 → Render dep-dcktkvm1egvs73bpikqg Live → snapshot interno 54 tablas verificado antes de cinco migraciones → revisión autenticada de Carrera/Configurar sección/Asignar responsable sin guardar asignaciones. Main y Sandro conservados. Ver validación 064.

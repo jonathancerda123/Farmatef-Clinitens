@@ -5,4 +5,4 @@
 - [x] Interfaz y filtros.
 - [x] Pruebas, migraciones aisladas, build y revisión visual.
 - [x] Guía y evidencia.
-- [ ] Publicación/migración Render tras autorización específica, conservando main y sin asignar Sandro.
+- [x] Publicación, respaldo de 54 tablas, cinco migraciones y revisión autenticada en Render, conservando main y sin asignar Sandro.

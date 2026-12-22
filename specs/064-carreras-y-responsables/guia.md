@@ -1,5 +1,5 @@
 # Guía de uso — carrera, secciones y casos
-Estado: implementación local; estas opciones nuevas aún no están publicadas en Render.
+Estado: publicado y verificado en el mismo servicio gratuito de Render. La cuenta, área y asignaciones de Sandro no se cambiaron; esos pasos corresponden a la usuaria.
 
 ## 1. Elegir personalmente el área de Sandro
 Con una cuenta administradora: Usuarios → buscar Sandro → Cambiar área → seleccionar Enfermería (si trabajará solo en CliniTENS) o Ambos (si también enseñará Farmacia) → Guardar área docente. Esta implementación no cambió su cuenta ni eligió por la usuaria.
