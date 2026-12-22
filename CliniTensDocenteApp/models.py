@@ -20,6 +20,8 @@ ARCHIVOS_CLINICOS = FileExtensionValidator(
 
 
 class CasoClinico(models.Model):
+    contenido_version = models.PositiveIntegerField(default=1)
+    docentes_colaboradores = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="casos_clinicos_colaborados")
     asignacion_version = models.PositiveIntegerField(default=1)
     responsable = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="casos_clinicos_asignados")
     titulo = models.CharField(max_length=150)

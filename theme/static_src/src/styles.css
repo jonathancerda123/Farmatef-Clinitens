@@ -302,3 +302,10 @@
 .user-pagination { justify-content:center; margin-top:1.5rem; }
 @media(max-width:1100px) { .user-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:640px) { .user-filter-grid { grid-template-columns:minmax(0,1fr); } .user-filter-footer .btn-secondary,.user-results-heading .btn-secondary { width:100%; } }
+
+.case-collaborators-group { min-width:0; border:1px solid rgb(var(--color-border)); border-radius:.6rem; padding:1rem; }
+.case-collaborators-group legend { padding:0 .35rem; }
+.case-collaborators { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.75rem; margin-top:1rem; }
+.case-collaborators label { display:flex; align-items:center; gap:.65rem; padding:.8rem; border:1px solid rgb(var(--color-border)); border-radius:.5rem; overflow-wrap:anywhere; cursor:pointer; }
+.case-collaborators input[type=checkbox] { flex:none; width:1.1rem; height:1.1rem; accent-color:rgb(var(--color-primary)); }
+.case-collaborators label:focus-within { outline:2px solid rgb(var(--color-primary)); outline-offset:2px; }

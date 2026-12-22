@@ -18,7 +18,12 @@ class CasoMultimediaInline(admin.TabularInline):
 
 @admin.register(CasoClinico)
 class CasoClinicoAdmin(SoloSuperusuarioAdmin, admin.ModelAdmin):
-    readonly_fields = ("responsable", "asignacion_version")
+    readonly_fields = ("responsable", "asignacion_version", "docentes_colaboradores", "contenido_version")
+
+    def has_change_permission(self, request, obj=None):
+        # Shared edits must use the application form with its content-version check.
+        return False
+
     list_display = ("titulo", "creado_por", "actualizado_en")
     search_fields = ("titulo",)
     inlines = [CasoMultimediaInline]

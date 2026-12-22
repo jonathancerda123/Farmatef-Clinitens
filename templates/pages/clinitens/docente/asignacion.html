@@ -1,12 +1,17 @@
 {% extends 'pages/clinitens/docente/base_docente.html' %}
-{% block page_title %}{% if tipo == 'curso' %}Configurar sección{% else %}Asignar responsable{% endif %}{% endblock %}
+{% block page_title %}{% if tipo == 'curso' %}Configurar sección{% else %}Responsable y colaboradores{% endif %}{% endblock %}
 {% block docente_content %}
 <section class="rounded-xl border border-slate-200 bg-white p-6">
 <h2 class="text-xl font-semibold">{{ objeto }}</h2>
+{% if tipo == 'curso' %}
 <p class="section-description">Selecciona primero el área del docente desde Usuarios → Cambiar área. El responsable debe estar activo y su área debe ser compatible con la carrera. La autoría y los registros anteriores se conservan.</p>
-{% if tipo == 'curso' %}<p class="section-description">Cada alumno pertenece a una sola carrera. La primera clasificación de esta sección se aplica a sus alumnos sin carrera; si hay un conflicto, no se guarda ningún cambio. Una carrera ya establecida no puede cambiarse.</p>{% else %}<p class="section-description">El responsable podrá administrar este caso y sus adjuntos y crear nuevas actividades. Esta asignación no transfiere las evaluaciones anteriores ni los pacientes de otro docente.</p>{% endif %}
+<p class="section-description">Cada alumno pertenece a una sola carrera. La primera clasificación de esta sección se aplica a sus alumnos sin carrera; si hay un conflicto, no se guarda ningún cambio. Una carrera ya establecida no puede cambiarse.</p>
+{% else %}
+<p class="section-description">Elige un administrador como responsable principal y los docentes que podrán consultar, editar y usar este mismo caso. Las asignaciones previas se conservan hasta que guardes.</p>
+<p class="section-description">Compartir el material no comparte matrículas, actividades o evaluaciones ajenas. Cada docente trabaja con sus propias secciones. Los cambios de contenido serán visibles para todos los que usan el caso.</p>
+{% endif %}
 <form method="post" class="mt-6 space-y-4">{% csrf_token %}{% include 'components/design/form_errors.html' with form=form %}
-{% for field in form %}{% if field.is_hidden %}{{ field }}{% else %}{% include 'components/design/field.html' with field=field %}{% endif %}{% endfor %}
+{% for field in form %}{% if field.is_hidden %}{{ field }}{% elif field.name == 'docentes_colaboradores' %}<fieldset class="case-collaborators-group"><legend class="font-semibold">{{ field.label }}</legend><p id="{{ field.auto_id }}_helptext" class="section-description">{{ field.help_text }}</p>{{ field }}{{ field.errors }}{% if not field.field.queryset.exists %}<p class="section-description">No hay docentes activos de Enfermería o Ambos. Puedes ajustar sus áreas desde Usuarios antes de agregarlos.</p>{% endif %}</fieldset>{% else %}{% include 'components/design/field.html' with field=field %}{% endif %}{% endfor %}
 <div class="intro-actions"><button type="submit" class="btn-primary">Guardar asignación</button><a class="btn-secondary" href="{% if tipo == 'curso' %}{% url 'clinitensdocente:curso_detalle' objeto.pk %}{% else %}{% url 'clinitensdocente:casos' %}{% endif %}">Cancelar</a></div>
 </form></section>
 {% endblock %}

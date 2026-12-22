@@ -146,3 +146,5 @@ Las dos especificaciones 037 se numeraron en paralelo. Se conservan sus identifi
 063 — [Retirar leyenda repetida del inventario](063-leyenda-inventario/spec.md).
 
 064 — [Carreras, secciones y responsables](064-carreras-y-responsables/spec.md).
+
+065 — [Colaboración de casos clínicos](065-colaboracion-casos/spec.md).

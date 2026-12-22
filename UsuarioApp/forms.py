@@ -142,9 +142,10 @@ class AreaDocenteForm(forms.ModelForm):
     def clean_area_docente(self):
         area = self.cleaned_data["area_docente"]
         from CliniTensDocenteApp.models import Curso, CasoClinico
+        from django.db.models import Q
         usuario = self.instance.user_FK
         carreras = Curso.objects.filter(responsable=usuario).exclude(carrera="").values_list("carrera", flat=True)
-        if area != "AMBOS" and (any(c != area for c in carreras) or (area != "ENFERMERIA" and CasoClinico.objects.filter(responsable=usuario).exists())):
+        if area != "AMBOS" and (any(c != area for c in carreras) or (area != "ENFERMERIA" and CasoClinico.objects.filter(Q(responsable=usuario) | Q(docentes_colaboradores=usuario)).exists())):
             raise ValidationError("Reasigna primero las secciones o casos incompatibles antes de cambiar el área del docente.")
         return area
 

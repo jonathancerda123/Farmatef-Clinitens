@@ -106,11 +106,11 @@ class CarrerasResponsablesTests(TestCase):
         self.assertEqual(self.client.post(url, {'responsable':self.pharma.pk,'asignacion_version':1}).status_code,200)
         self.case.refresh_from_db()
         self.assertIsNone(self.case.responsable_id)
-        self.assertEqual(self.client.post(url, {'responsable':self.nurse.pk,'asignacion_version':1}).status_code,302)
+        self.assertEqual(self.client.post(url, {'responsable':self.admin.pk,'asignacion_version':1,'docentes_colaboradores':[self.nurse.pk]}).status_code,302)
         self.case.refresh_from_db()
         self.assertEqual(self.case.creado_por_id,self.admin.pk)
-        self.assertEqual(self.case.responsable_id,self.nurse.pk)
-        self.assertEqual(self.client.post(url, {'responsable':self.other.pk,'asignacion_version':1}).status_code,409)
+        self.assertEqual(self.case.responsable_id,self.admin.pk)
+        self.assertEqual(self.client.post(url, {'responsable':self.admin.pk,'asignacion_version':1,'docentes_colaboradores':[self.other.pk]}).status_code,409)
 
     def test_assigned_case_media_scope_and_new_activity(self):
         self.case.responsable=self.nurse;self.case.save()

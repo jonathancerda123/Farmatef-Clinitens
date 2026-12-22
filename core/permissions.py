@@ -38,7 +38,11 @@ def objetos_del_docente(queryset, usuario, campo="creado_por"):
         if partes[-1] == "creado_por" and any(f.name == "responsable" for f in modelo._meta.fields):
             prefijo = "__".join(partes[:-1])
             prefijo = prefijo + "__" if prefijo else ""
-            scoped = queryset.filter(Q(**{prefijo + "responsable": usuario}) | Q(**{prefijo + "responsable__isnull": True, campo: usuario}))
+            scope = Q(**{prefijo + "responsable": usuario}) | Q(**{prefijo + "responsable__isnull": True, campo: usuario})
+            if modelo._meta.label == "CliniTensDocenteApp.CasoClinico" and es_docente_de_area(usuario, AreaDocente.ENFERMERIA):
+                casos_compartidos = modelo.objects.filter(docentes_colaboradores=usuario).values("pk")
+                scope |= Q(**{prefijo + "pk__in": casos_compartidos})
+            scoped = queryset.filter(scope)
             if modelo._meta.model_name == "curso":
                 area = usuario.profile.area_docente
                 if area != "AMBOS":

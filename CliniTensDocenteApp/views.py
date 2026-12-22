@@ -7,7 +7,7 @@ from core.permissions import (
 )
 from core.mixins import PropietarioMixin, FormularioDocenteMixin, AdministradorMixin
 from .academico import responsable_id, configurar_curso
-from .forms import ConfigurarCursoForm, ResponsableCasoForm
+from .forms import ConfigurarCursoForm, ColaboracionCasoForm
 from django.conf import settings
 from .forms import RestaurarAdjuntoForm
 from core.clinical_storage import DemoClinicalStorage
@@ -615,6 +615,7 @@ class CasoClinicoListCreateView(CargaClinicaAtomicaMixin, PermitsPositionMixin, 
         return objetos_del_docente(CasoClinico.objects.all(), self.request.user).select_related("creado_por").prefetch_related(
             "archivos",
             "codigos",
+            "docentes_colaboradores",
         )
 
     def get_context_data(self, **kwargs):
@@ -667,7 +668,16 @@ class CasoClinicoUpdateView(AdjuntosEdicionMixin, FormularioDocenteMixin, Propie
         return queryset.select_for_update() if self.request.method == "POST" else queryset
 
     def form_valid(self, form):
-        respuesta = super().form_valid(form)
+        if not objetos_del_docente(CasoClinico.objects.filter(pk=self.object.pk), self.request.user).exists():
+            raise PermissionDenied("Ya no tienes acceso a editar este caso.")
+        from django.db.models import F
+        updated = CasoClinico.objects.filter(pk=self.object.pk, contenido_version=form.cleaned_data["contenido_version"]).update(
+            titulo=form.cleaned_data["titulo"], contenido=form.cleaned_data["contenido"],
+            contenido_version=F("contenido_version") + 1, actualizado_en=timezone.now())
+        if not updated:
+            form.add_error(None, "El caso cambió en otra pestaña. Copia tu texto y recarga antes de guardar; no se sobrescribió ni se añadió ningún archivo.")
+            return self.render_to_response(self.get_context_data(form=form), status=409)
+        respuesta = redirect(self.get_success_url())
         for archivo in self.request.FILES.getlist("archivos"):
             CasoMultimedia.objects.create(caso=self.object, archivo=archivo)
         messages.success(self.request, "Caso clínico actualizado.")
@@ -676,6 +686,13 @@ class CasoClinicoUpdateView(AdjuntosEdicionMixin, FormularioDocenteMixin, Propie
 
 class CasoClinicoDeleteView(PropietarioMixin, PermitsPositionMixin, DeleteView):
     model = CasoClinico
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if es_administrador(self.request.user):
+            return queryset
+        return queryset.filter(Q(responsable=self.request.user) | Q(responsable__isnull=True, creado_por=self.request.user))
+
     success_url = reverse_lazy("clinitensdocente:casos")
 
     def post(self, request, *args, **kwargs):
@@ -722,7 +739,7 @@ class CodigoListCreateView(PermitsPositionMixin, ListView):
         form = CodigoActividadForm(request.POST, actor=request.user)
         if form.is_valid():
             codigo = form.save(commit=False)
-            codigo.creado_por_id = responsable_id(codigo.curso) if codigo.curso_id else responsable_id(codigo.caso_clinico)
+            codigo.creado_por_id = responsable_id(codigo.curso) if codigo.curso_id else request.user.pk
             if codigo.codigo:
                 codigo.save()
                 creado = True
@@ -1505,13 +1522,13 @@ class CasoResponsableView(AdministradorMixin, View):
 
     def get(self, request, pk):
         caso = get_object_or_404(CasoClinico, pk=pk)
-        form = ResponsableCasoForm(initial={"responsable": caso.responsable_id, "asignacion_version": caso.asignacion_version})
+        form = ColaboracionCasoForm(initial={"responsable": caso.responsable_id, "asignacion_version": caso.asignacion_version, "docentes_colaboradores": caso.docentes_colaboradores.all()})
         return render(request, self.template_name, {"form": form, "objeto": caso, "tipo": "caso"})
 
     @transaction.atomic
     def post(self, request, pk):
         caso = get_object_or_404(CasoClinico.objects.select_for_update(), pk=pk)
-        form = ResponsableCasoForm(request.POST)
+        form = ColaboracionCasoForm(request.POST)
         if form.is_valid():
             from django.db.models import F
             updated = CasoClinico.objects.filter(pk=pk, asignacion_version=form.cleaned_data["asignacion_version"]).update(
@@ -1519,6 +1536,7 @@ class CasoResponsableView(AdministradorMixin, View):
             if not updated:
                 form.add_error(None, "El caso cambió en otra pestaña. Recarga antes de asignar.")
                 return render(request, self.template_name, {"form": form, "objeto": caso, "tipo": "caso"}, status=409)
-            messages.success(request, "Responsable asignado. La autoría y las evaluaciones anteriores se conservan.")
+            caso.docentes_colaboradores.set(form.cleaned_data["docentes_colaboradores"])
+            messages.success(request, "Responsable principal y colaboradores guardados. La autoría y las evaluaciones anteriores se conservan.")
             return redirect("clinitensdocente:casos")
         return render(request, self.template_name, {"form": form, "objeto": caso, "tipo": "caso"})

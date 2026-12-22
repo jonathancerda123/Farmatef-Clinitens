@@ -119,8 +119,9 @@
                 {{ caso.titulo }}
               </h4>
 
-              <p class="section-description">Responsable: {% firstof caso.responsable.get_full_name caso.responsable.username caso.creado_por.get_full_name caso.creado_por.username %}</p>
-              {% if request.user.is_superuser or request.user.profile.position_FK.permission_code == 'ADMIN' %}<a class="btn-secondary" href="{% url 'clinitensdocente:caso_responsable' caso.pk %}">Asignar responsable</a>{% endif %}
+              <p class="section-description">Responsable principal: {% firstof caso.responsable.get_full_name caso.responsable.username caso.creado_por.get_full_name caso.creado_por.username %}</p>
+              {% if request.user.is_superuser or request.user.profile.position_FK.permission_code == 'ADMIN' %}<a class="btn-secondary" href="{% url 'clinitensdocente:caso_responsable' caso.pk %}">Responsable y colaboradores</a>{% endif %}
+              <p class="section-description">Colaboradores: {% for docente in caso.docentes_colaboradores.all %}{% firstof docente.get_full_name docente.username %}{% if not forloop.last %}, {% endif %}{% empty %}Sin docentes asignados{% endfor %}</p>
               <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-slate-500">
                 {{ caso.contenido|striptags|truncatechars:430 }}
               </p>
@@ -155,7 +156,7 @@
                 </svg>
               </a>
 
-              <form method="post"
+{% if request.user.is_superuser or request.user.profile.position_FK.permission_code == 'ADMIN' or caso.responsable_id == request.user.pk or not caso.responsable_id and caso.creado_por_id == request.user.pk %}              <form method="post"
                     action="{% url 'clinitensdocente:caso_eliminar' caso.pk %}"
                     onsubmit="return confirm('¿Seguro que deseas eliminar el caso «{{ caso.titulo|escapejs }}»? Esta acción no se puede deshacer.');">
                 {% csrf_token %}
@@ -172,7 +173,7 @@
                     <line x1="14" x2="14" y1="11" y2="17"/>
                   </svg>
                 </button>
-              </form>
+              </form>{% endif %}
 
             </div>
           </div>

@@ -78,6 +78,14 @@ class BaseTailwindForm(forms.ModelForm):
 
 
 class CasoClinicoForm(BaseTailwindForm):
+    contenido_version = forms.IntegerField(min_value=1, required=False, widget=forms.HiddenInput)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.fields["contenido_version"].required = True
+            self.fields["contenido_version"].initial = self.instance.contenido_version
+
     archivos = MultipleFileField(
         required=False,
         widget=MultipleFileInput(
@@ -143,8 +151,10 @@ class CodigoActividadForm(BaseTailwindForm):
         caso, curso = cleaned.get("caso_clinico"), cleaned.get("curso")
         if curso and curso.carrera == Carrera.FARMACIA:
             raise ValidationError("Las fichas clínicas requieren una sección de Enfermería.")
-        if caso and curso and responsable_id(caso) != responsable_id(curso):
-            raise ValidationError("El caso y el curso deben pertenecer al mismo docente.")
+        if caso and curso:
+            docente = get_user_model().objects.get(pk=responsable_id(curso))
+            if not objetos_del_docente(CasoClinico.objects.filter(pk=caso.pk), docente).exists():
+                raise ValidationError("El responsable de la sección debe tener acceso al caso clínico.")
         return cleaned
 
 
@@ -264,6 +274,37 @@ class ResponsableCasoForm(forms.Form):
         ).order_by("first_name", "last_name", "username")
         self.fields["responsable"].widget.attrs["class"] = INPUT
         self.fields["responsable"].label_from_instance = lambda u: f"{u.get_full_name() or u.username} (@{u.username})"
+
+
+class ColaboracionCasoForm(forms.Form):
+    asignacion_version = forms.IntegerField(min_value=1, widget=forms.HiddenInput)
+    responsable = forms.ModelChoiceField(label="Responsable principal (administrador)", queryset=get_user_model().objects.none())
+    docentes_colaboradores = forms.ModelMultipleChoiceField(
+        label="Docentes colaboradores", queryset=get_user_model().objects.none(), required=False,
+        widget=forms.CheckboxSelectMultiple,
+        help_text="Podrán consultar, editar el mismo caso y usarlo en sus actividades. Desmarca un docente para retirar su acceso al catálogo; sus actividades y evaluaciones anteriores se conservan.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        from django.db.models import Q
+        super().__init__(*args, **kwargs)
+        self.fields["responsable"].queryset = get_user_model().objects.filter(is_active=True).filter(
+            Q(is_superuser=True) | Q(profile__position_FK__permission_code__iexact="ADMIN")
+        ).distinct().order_by("first_name", "last_name", "username")
+        self.fields["docentes_colaboradores"].queryset = get_user_model().objects.filter(
+            is_active=True, is_superuser=False, profile__position_FK__permission_code__iexact="MANAGER",
+            profile__area_docente__in=["ENFERMERIA", "AMBOS"],
+        ).select_related("profile").order_by("first_name", "last_name", "username")
+        self.fields["responsable"].widget.attrs["class"] = INPUT
+        self.fields["docentes_colaboradores"].widget.attrs["class"] = "case-collaborators"
+        self.fields["responsable"].label_from_instance = lambda u: f"{u.get_full_name() or u.username} (@{u.username})"
+        self.fields["docentes_colaboradores"].label_from_instance = lambda u: f"{u.get_full_name() or u.username} (@{u.username}) · {u.profile.get_area_docente_display()}"
+
+    def clean_docentes_colaboradores(self):
+        docentes = self.cleaned_data["docentes_colaboradores"]
+        if docentes.count() > 50:
+            raise ValidationError("Selecciona como máximo 50 docentes colaboradores.")
+        return docentes
 
 
 class ConfigurarCursoForm(ResponsableCasoForm):
