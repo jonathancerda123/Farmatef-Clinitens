@@ -50,12 +50,12 @@ class SalaTests(TestCase):
         self.consulta = reverse("farmatef:sala")
 
     def crear(self):
-        sala = guardar_sala(self.docente, self.docente, json.dumps(plano()), 0)
+        sala = guardar_sala(self.admin, self.docente, json.dumps(plano()), 0)
         return sala, sala.muebles.get()
 
     def test_ubicacion_inventario_abre_sala_contextual_autorizada(self):
         sala, mueble = self.crear()
-        asignar_ubicacion(self.docente, self.docente, self.med.pk, mueble.pk, "F2-4", sala.version)
+        asignar_ubicacion(self.admin, self.docente, self.med.pk, mueble.pk, "F2-4", sala.version)
         self.client.force_login(self.docente)
         inventario = self.client.get(reverse("farmatef:inventario"))
         self.assertContains(inventario, "Ubicación")
@@ -75,11 +75,11 @@ class SalaTests(TestCase):
         self.assertEqual(self.client.get(self.gestion, {"docente": self.docente.pk, "medicamento": self.med.pk}).status_code, 200)
 
     def guardar_actual(self, sala, datos, version=None):
-        return guardar_sala(self.docente, self.docente, json.dumps(datos), sala.version if version is None else version)
+        return guardar_sala(self.admin, self.docente, json.dumps(datos), sala.version if version is None else version)
 
     def test_get_no_crea_sala_y_guarda_configuracion(self):
-        self.client.force_login(self.docente)
-        self.assertContains(self.client.get(self.gestion), "Configuración docente")
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(self.gestion), "Configuración administrativa")
         self.assertFalse(SalaFarmacia.objects.exists())
         response = self.client.post(self.gestion, {"accion":"guardar_sala", "version":0, "configuracion":json.dumps(plano())})
         self.assertEqual(response.status_code, 302)
@@ -89,14 +89,14 @@ class SalaTests(TestCase):
 
     def test_entrada_se_guarda_y_es_visible_al_alumno_sin_almacenamiento(self):
         entry={**plano()["muebles"][0],"tipo":"entrance","nombre":"Entrada principal","ancho_cm":160,"alto_cm":200,"fondo_cm":90,"x_cm":420,"y_cm":810,"filas":1,"columnas":1}
-        sala=guardar_sala(self.docente,self.docente,json.dumps(plano([entry])),0)
+        sala=guardar_sala(self.admin,self.docente,json.dumps(plano([entry])),0)
         zona=sala.muebles.get()
         self.assertEqual(zona.tipo,"entrance")
         data=datos_sala(self.docente)
         self.assertEqual(data["muebles"][0]["compartimentos"],[])
         self.assertEqual(data["muebles"][0]["y_cm"],810)
         with self.assertRaises(ValidationError):
-            asignar_ubicacion(self.docente,self.docente,self.med.pk,zona.pk,"C1",1)
+            asignar_ubicacion(self.admin,self.docente,self.med.pk,zona.pk,"C1",1)
         self.client.force_login(self.alumno)
         response=self.client.get(self.consulta)
         self.assertEqual(response.status_code,200)
@@ -107,9 +107,9 @@ class SalaTests(TestCase):
     def test_entrada_unica_y_fuera_de_sala_se_rechazan_sin_cambios(self):
         entry={**plano()["muebles"][0],"tipo":"entrance","nombre":"Entrada","ancho_cm":160,"fondo_cm":90,"filas":1,"columnas":1,"x_cm":420,"y_cm":810}
         with self.assertRaisesMessage(ValidationError,"sola zona de entrada"):
-            guardar_sala(self.docente,self.docente,json.dumps(plano([entry,{**entry,"id":-2,"x_cm":600}])),0)
+            guardar_sala(self.admin,self.docente,json.dumps(plano([entry,{**entry,"id":-2,"x_cm":600}])),0)
         self.assertFalse(SalaFarmacia.objects.exists())
-        sala=guardar_sala(self.docente,self.docente,json.dumps(plano([entry])),0)
+        sala=guardar_sala(self.admin,self.docente,json.dumps(plano([entry])),0)
         data=datos_sala(self.docente)
         data["muebles"][0]["y_cm"]=850
         with self.assertRaises(ValidationError):
@@ -125,7 +125,7 @@ class SalaTests(TestCase):
         for user in (self.otro, self.enfermeria, self.alumno):
             self.client.force_login(user)
             self.assertEqual(self.client.get(self.gestion, {"docente":self.docente.pk}).status_code, 403)
-            self.assertEqual(self.client.post(self.gestion, {"accion":"guardar_sala"}).status_code, 403 if user != self.otro else 400)
+            self.assertEqual(self.client.post(self.gestion, {"accion":"guardar_sala"}).status_code, 403)
         c = Client(enforce_csrf_checks=True)
         c.force_login(self.docente)
         self.assertEqual(c.post(self.gestion, {"accion":"guardar_sala"}).status_code, 403)
@@ -150,16 +150,17 @@ class SalaTests(TestCase):
         ):
             datos=plano();mutate(datos)
             with self.assertRaises(ValidationError):
-                guardar_sala(self.docente,self.docente,json.dumps(datos),0)
+                guardar_sala(self.admin,self.docente,json.dumps(datos),0)
             self.assertFalse(SalaFarmacia.objects.exists(), "Fallo revierte incluso la creación inicial")
 
     def test_mueble_ajeno_y_asignaciones_cruzadas(self):
         sala,mueble=self.crear()
-        ajena=guardar_sala(self.otro,self.otro,json.dumps(plano()),0)
-        datos=datos_sala(self.docente);datos["muebles"][0]["id"]=ajena.muebles.get().pk
+        ajena=SalaFarmacia.objects.create(propietario=self.otro)
+        otro_mueble=MuebleFarmacia.objects.create(sala=ajena,**{k:v for k,v in plano()["muebles"][0].items() if k!="id"})
+        datos=datos_sala(self.docente);datos["muebles"][0]["id"]=otro_mueble.pk
         with self.assertRaises(ValidationError):self.guardar_actual(sala,datos)
-        for med,cajon,key in ((self.privado.pk,mueble.pk,"A-1"),(self.med.pk,ajena.muebles.get().pk,"A-1"),(self.med.pk,mueble.pk,"F4-99")):
-            with self.assertRaises(ValidationError):asignar_ubicacion(self.docente,self.docente,med,cajon,key,1)
+        for med,cajon,key in ((self.privado.pk,mueble.pk,"A-1"),(self.med.pk,otro_mueble.pk,"A-1"),(self.med.pk,mueble.pk,"F4-99")):
+            with self.assertRaises(ValidationError):asignar_ubicacion(self.admin,self.docente,med,cajon,key,1)
         sala.refresh_from_db();self.assertEqual(sala.version,1)
         self.assertFalse(UbicacionMedicamento.objects.exists())
 
@@ -167,7 +168,7 @@ class SalaTests(TestCase):
         sala,mueble=self.crear()
         antes=datos_sala(self.docente)["productos"]
         self.assertTrue(all(p["mueble_id"] is None for p in antes))
-        asignar_ubicacion(self.docente,self.docente,self.med.pk,mueble.pk,"A-2",1)
+        asignar_ubicacion(self.admin,self.docente,self.med.pk,mueble.pk,"A-2",1)
         datos=datos_sala(self.docente)
         producto=next(p for p in datos["productos"] if p["id"]==self.med.pk)
         self.assertEqual(producto["stock"],3)
@@ -178,7 +179,7 @@ class SalaTests(TestCase):
         self.assertNotIn(self.inactivo.pk,[p["id"] for p in datos["productos"]])
 
     def test_asignados_impiden_borrado_reduccion_y_cambio_tipo(self):
-        sala,mueble=self.crear();asignar_ubicacion(self.docente,self.docente,self.med.pk,mueble.pk,"F3-7",1)
+        sala,mueble=self.crear();asignar_ubicacion(self.admin,self.docente,self.med.pk,mueble.pk,"F3-7",1)
         sala.refresh_from_db()
         for change in (lambda p:p.update(muebles=[]),lambda p:p["muebles"][0].update(filas=6),lambda p:p["muebles"][0].update(tipo="table",filas=1,columnas=1)):
             datos=datos_sala(self.docente);change(datos)
@@ -187,22 +188,22 @@ class SalaTests(TestCase):
             self.assertTrue(UbicacionMedicamento.objects.filter(mueble=mueble).exists())
 
     def test_reubicar_y_varios_productos_en_un_cajon(self):
-        sala,mueble=self.crear();asignar_ubicacion(self.docente,self.docente,self.med.pk,mueble.pk,"A-2",1)
-        asignar_ubicacion(self.docente,self.docente,self.med2.pk,mueble.pk,"A-2",2)
+        sala,mueble=self.crear();asignar_ubicacion(self.admin,self.docente,self.med.pk,mueble.pk,"A-2",1)
+        asignar_ubicacion(self.admin,self.docente,self.med2.pk,mueble.pk,"A-2",2)
         self.assertEqual(mueble.ubicaciones.count(),2)
-        asignar_ubicacion(self.docente,self.docente,self.med.pk,None,"",3)
+        asignar_ubicacion(self.admin,self.docente,self.med.pk,None,"",3)
         self.assertEqual(mueble.ubicaciones.count(),1)
         with self.assertRaisesMessage(ValidationError,"otra pestaña"):
-            asignar_ubicacion(self.docente,self.docente,self.med2.pk,mueble.pk,"B-2",3)
+            asignar_ubicacion(self.admin,self.docente,self.med2.pk,mueble.pk,"B-2",3)
 
     def test_sillas_orientacion_y_tipos_sin_almacenamiento(self):
         for tipo,w,h,d in (("table",140,75,60),("board",180,100,5),("counter",560,90,70),("studentTable",180,75,90),("drawers",120,180,50)):
             datos=plano();datos["muebles"][0].update(tipo=tipo,ancho_cm=w,alto_cm=h,fondo_cm=d,filas=1,columnas=1)
-            sala=guardar_sala(self.otro,self.otro,json.dumps(datos),SalaFarmacia.objects.filter(propietario=self.otro).values_list("version",flat=True).first() or 0)
+            sala=guardar_sala(self.admin,self.otro,json.dumps(datos),SalaFarmacia.objects.order_by("pk").values_list("version",flat=True).first() or 0)
             # Cada prueba sustituye el mueble anterior sin asignaciones.
             self.assertEqual(sala.muebles.count(),1)
         datos=plano();datos["muebles"][0].update(tipo="studentTable",ancho_cm=180,alto_cm=75,fondo_cm=90,filas=1,columnas=1,y_cm=750)
-        with self.assertRaises(ValidationError):guardar_sala(self.docente,self.docente,json.dumps(datos),0)
+        with self.assertRaises(ValidationError):guardar_sala(self.admin,self.docente,json.dumps(datos),0)
 
     def test_consulta_matricula_inventario_y_post_denegado(self):
         self.crear();self.client.force_login(self.alumno)
@@ -224,7 +225,7 @@ class SalaTests(TestCase):
         return self.client.post(reverse("farmatef:responder_receta",args=[self.receta.pk]),{"decision":"DISPENSAR",f"lote_{self.linea.pk}":self.lote.pk,f"lote_{self.linea2.pk}":self.lote2.pk})
 
     def test_dispensar_redirige_varios_productos_y_get_no_repite_consumo(self):
-        sala,mueble=self.crear();asignar_ubicacion(self.docente,self.docente,self.med.pk,mueble.pk,"A-2",1)
+        sala,mueble=self.crear();asignar_ubicacion(self.admin,self.docente,self.med.pk,mueble.pk,"A-2",1)
         response=self.dispensar();disp=Dispensacion.objects.get();destino=reverse("farmatef:localizar_dispensacion",args=[disp.pk])
         self.assertRedirects(response,destino)
         for _ in range(2):
@@ -252,7 +253,7 @@ class SalaTests(TestCase):
         self.assertRedirects(self.client.get(reverse("farmatef:vitrina")),self.consulta)
 
     def test_ajax_error_conserva_version_y_permite_guardado_correcto(self):
-        self.client.force_login(self.docente)
+        self.client.force_login(self.admin)
         response=self.client.post(self.gestion,{"accion":"guardar_sala","version":0,"configuracion":"[]"},HTTP_X_REQUESTED_WITH="XMLHttpRequest")
         self.assertEqual(response.status_code,400);self.assertIn("error",response.json());self.assertFalse(SalaFarmacia.objects.exists())
         response=self.client.post(self.gestion,{"accion":"guardar_sala","version":0,"configuracion":json.dumps(plano())},HTTP_X_REQUESTED_WITH="XMLHttpRequest")

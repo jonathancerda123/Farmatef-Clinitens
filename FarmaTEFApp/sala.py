@@ -1,6 +1,7 @@
 """Persistencia y lectura de la sala. Nunca modifica lotes o dispensaciones."""
 import json
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import F, Q, Sum
@@ -16,8 +17,20 @@ CAMPOS_MUEBLE = ("nombre", "tipo", "ancho_cm", "alto_cm", "fondo_cm", "x_cm", "y
 
 
 def autorizar_gestion(actor, propietario):
-    if not es_docente_de_area(actor, AreaDocente.FARMACIA) or (actor.pk != propietario.pk and not es_administrador(actor)):
+    if not es_administrador(actor):
         raise PermissionDenied("No puedes configurar esta sala de farmacia.")
+
+
+def sala_comun(*, crear=False, actor=None):
+    sala = SalaFarmacia.objects.order_by("pk").first()
+    if sala or not crear:
+        return sala
+    autorizar_gestion(actor, actor)
+    # All first-time writers lock the same existing administrator before rechecking.
+    User = get_user_model()
+    owner = User.objects.filter(is_active=True).filter(Q(is_superuser=True) | Q(profile__position_FK__permission_code="ADMIN")).order_by("pk").first()
+    User.objects.select_for_update().get(pk=owner.pk)
+    return SalaFarmacia.objects.order_by("pk").first() or SalaFarmacia.objects.create(propietario=owner)
 
 
 def version_entera(valor):
@@ -54,7 +67,7 @@ def guardar_sala(actor, propietario, texto, version):
     for campo in ("ancho_cm", "largo_cm"):
         if type(datos.get(campo)) is not int or not 200 <= datos[campo] <= 3000:
             raise ValidationError("Las medidas de la sala deben estar entre 2 y 30 metros.")
-    sala, _ = SalaFarmacia.objects.get_or_create(propietario=propietario)
+    sala = sala_comun(crear=True, actor=actor)
     actualizar_version(sala, version, geometria=True)
     sala.ancho_cm, sala.largo_cm = datos["ancho_cm"], datos["largo_cm"]
     anteriores = {m.pk: m for m in sala.muebles.all()}
@@ -93,7 +106,7 @@ def guardar_sala(actor, propietario, texto, version):
 @transaction.atomic
 def asignar_ubicacion(actor, propietario, medicamento_id, mueble_id, clave, version):
     autorizar_gestion(actor, propietario)
-    sala = SalaFarmacia.objects.filter(propietario=propietario).first()
+    sala = sala_comun()
     if not sala:
         raise ValidationError("Guarda primero la sala y sus muebles.")
     actualizar_version(sala, version)
@@ -114,7 +127,7 @@ def asignar_ubicacion(actor, propietario, medicamento_id, mueble_id, clave, vers
 
 
 def datos_sala(propietario, *, docente=False, productos_ids=None):
-    sala = SalaFarmacia.objects.filter(propietario=propietario).first() if propietario else None
+    sala = sala_comun()
     muebles = list(sala.muebles.all()) if sala else []
     productos = []
     if propietario:
@@ -143,7 +156,7 @@ def datos_sala(propietario, *, docente=False, productos_ids=None):
 @transaction.atomic
 def alternar_candado(actor, propietario, version):
     autorizar_gestion(actor, propietario)
-    sala, _ = SalaFarmacia.objects.get_or_create(propietario=propietario)
+    sala = sala_comun(crear=True, actor=actor)
     actualizar_version(sala, version)
     sala.refresh_from_db()
     sala.plano_bloqueado = not sala.plano_bloqueado

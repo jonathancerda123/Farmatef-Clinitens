@@ -110,10 +110,12 @@ class InventarioView(AccesoInventarioMixin, TemplateView):
             alerta=alerta if alerta in TIPOS_ALERTA else "",
             titulo_alerta=TIPOS_ALERTA.get(alerta, ("", None))[0],
         )
+        from .sala import sala_comun
+        plano = sala_comun()
         for medicamento in context["medicamentos"]:
             ubicacion = getattr(medicamento, "ubicacion_farmacia", None)
             medicamento.ubicacion_texto = ""
-            if (ubicacion and ubicacion.mueble.sala.propietario_id == medicamento.creado_por_id
+            if (ubicacion and ubicacion.mueble.sala_id == getattr(plano, "pk", None)
                     and ubicacion.compartimento in compartimentos(ubicacion.mueble)):
                 medicamento.ubicacion_texto = f"{ubicacion.mueble.nombre} · {nombre_compartimento(ubicacion.compartimento)}"
         return context

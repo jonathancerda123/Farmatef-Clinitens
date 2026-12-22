@@ -1,0 +1,2 @@
+# Plan
+Centralizar sala_comun, servicios de escritura administrativos y CAS. Consultas usan mismo plano y mantienen ámbito de productos existente. Vista docente GET solo consulta; POST admin en servidor. Reutilizar estética y visor 2D/3D. Pruebas de igualdad, POST denegados, servicios directos, preservación de stock y legado. Respaldos previos se conservan, no hay migración; reversión de código conserva datos y no debe borrar ubicaciones compartidas nuevas. Publicación autorizada.

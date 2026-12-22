@@ -45,7 +45,7 @@ class UbicacionMedicamento(models.Model):
     def clean(self):
         super().clean()
         if self.mueble_id and self.medicamento_id:
-            if self.mueble.sala.propietario_id != self.medicamento.creado_por_id:
-                raise ValidationError("El medicamento y el mueble deben pertenecer al mismo inventario.")
+            if self.mueble.sala_id != SalaFarmacia.objects.order_by("pk").values_list("pk", flat=True).first():
+                raise ValidationError("Selecciona un mueble del plano común de farmacia.")
             if self.compartimento not in compartimentos(self.mueble):
                 raise ValidationError("El compartimento no existe en este mueble.")

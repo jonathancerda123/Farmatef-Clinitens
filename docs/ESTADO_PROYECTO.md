@@ -484,3 +484,6 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 
 
 067 publicada: 0c5efc0 Live, dep-dckvk1bl550s73fqi6vg, mismo servicio Free y sin migración/main/datos de cuentas. Menú y rutas de alumno limitados a carrera; 239 pruebas correctas/una omitida. Sesión real cambió de Sofía a docente durante despliegue; se verificó acceso docente conservado, rechazo de alumnos comprobado en fixtures, no en sesión Sofía. Próximo paso opcional: recargar Inicio con Sofía y probar enlace Farmacia. Ver validación 067.
+
+
+068 implementada: plano común reutiliza primera sala existente, edición de distribución/candado/ubicaciones solo ADMIN; consulta docente/alumno y visor conservados. Stock/inventarios/historia sin escrituras de conversión ni migración. Suite 247 (246 correctas/una omitida), siete regresiones nuevas. Publicación gratuita autorizada, pendiente Live/revisión visual; main intacta. Ver specs/068-plano-comun-farmacia/validation.md.

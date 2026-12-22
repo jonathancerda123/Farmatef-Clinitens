@@ -2,7 +2,7 @@ from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
+from django.core.exceptions import ValidationError, PermissionDenied
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -41,22 +41,25 @@ class ConfigurarSalaView(PermitsPositionMixin, View):
         propietario = request.user
         if request.GET.get("docente") is not None:
             propietario = seleccionar(get_user_model().objects.filter(is_active=True), request.GET["docente"])
-        autorizar_gestion(request.user, propietario)
+        if propietario.pk != request.user.pk and not es_administrador(request.user):
+            raise PermissionDenied("No puedes seleccionar este inventario.")
         return propietario
 
     def contexto(self, request, propietario):
         propietarios = get_user_model().objects.filter(pk__in=Medicamento.objects.values("creado_por_id")).order_by("username") if es_administrador(request.user) else []
         datos = datos_sala(propietario, docente=True)
+        datos["docente"] = es_administrador(request.user)
         if "medicamento" in request.GET:
             producto = seleccionar(Medicamento.objects.filter(creado_por=propietario), request.GET["medicamento"])
             datos["localizar"] = producto.pk
         return {"datos_sala": datos, "productos_sala": datos["productos"], "propietario": propietario,
-                "propietarios": propietarios, "gestion_sala": True}
+                "propietarios": propietarios, "gestion_sala": es_administrador(request.user), "consulta_docente": True, "volver": reverse("farmatef")}
 
     def get(self, request):
         return pagina(request, self.contexto(request, self.propietario(request)))
 
     def post(self, request):
+        autorizar_gestion(request.user, request.user)
         propietario = self.propietario(request)
         try:
             if request.POST.get("accion") == "guardar_sala":

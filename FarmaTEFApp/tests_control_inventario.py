@@ -31,21 +31,21 @@ class ControlInventarioTests(TestCase):
             registrado_por=cls.docente, vence_el=timezone.localdate()+timedelta(days=10))
 
     def test_candado_persistente_cas_y_post_directo(self):
-        sala = guardar_sala(self.docente, self.docente, json.dumps(plano()), 0)
-        alternar_candado(self.docente, self.docente, sala.version)
+        sala = guardar_sala(self.admin, self.docente, json.dumps(plano()), 0)
+        alternar_candado(self.admin, self.docente, sala.version)
         sala.refresh_from_db()
         self.assertTrue(sala.plano_bloqueado)
         with self.assertRaises(ValidationError):
-            guardar_sala(self.docente, self.docente, json.dumps(plano([])), sala.version)
+            guardar_sala(self.admin, self.docente, json.dumps(plano([])), sala.version)
         self.client.force_login(self.docente)
         r = self.client.post(reverse("farmatef:configurar_sala"), {"accion":"guardar_sala", "version":sala.version,"configuracion":json.dumps(plano([]))})
-        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.status_code, 403)
         self.assertEqual(sala.muebles.count(), 1)
         with self.assertRaises(ValidationError):
-            alternar_candado(self.docente, self.docente, sala.version-1)
+            alternar_candado(self.admin, self.docente, sala.version-1)
         with self.assertRaises(PermissionDenied):
             alternar_candado(self.ajeno, self.docente, sala.version)
-        alternar_candado(self.docente, self.docente, sala.version)
+        alternar_candado(self.admin, self.docente, sala.version)
         sala.refresh_from_db()
         self.assertFalse(sala.plano_bloqueado)
 

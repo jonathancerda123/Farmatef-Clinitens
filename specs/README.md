@@ -152,3 +152,5 @@ Las dos especificaciones 037 se numeraron en paralelo. Se conservan sus identifi
 066 — [Accesos del área clínica sin duplicación](066-accesos-area-clinica/spec.md).
 
 067 — [Permisos de alumnos por carrera](067-permisos-alumnos-carrera/spec.md).
+
+068 — [Plano común de farmacia](068-plano-comun-farmacia/spec.md).
