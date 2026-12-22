@@ -68,7 +68,7 @@ class SalaTests(TestCase):
         self.assertContains(pagina, 'id="sala-stock"', count=1)
         producto = next(p for p in pagina.context["datos_sala"]["productos"] if p["id"] == self.med.pk)
         self.assertEqual(producto["compartimento"], "F2-4")
-        self.assertEqual(self.client.get(self.gestion, {"medicamento": self.privado.pk}).status_code, 404)
+        self.assertEqual(self.client.get(self.gestion, {"medicamento": self.privado.pk}).status_code, 200)
         self.client.force_login(self.otro)
         self.assertEqual(self.client.get(self.gestion, {"docente": self.docente.pk, "medicamento": self.med.pk}).status_code, 403)
         self.client.force_login(self.admin)

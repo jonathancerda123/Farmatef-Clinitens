@@ -126,12 +126,13 @@ def asignar_ubicacion(actor, propietario, medicamento_id, mueble_id, clave, vers
     UbicacionMedicamento.objects.update_or_create(medicamento=medicamento, defaults={"mueble": mueble, "compartimento": clave})
 
 
-def datos_sala(propietario, *, docente=False, productos_ids=None):
+def datos_sala(propietario, *, docente=False, productos_ids=None, medicamentos=None):
     sala = sala_comun()
     muebles = list(sala.muebles.all()) if sala else []
     productos = []
-    if propietario:
-        medicamentos = Medicamento.objects.filter(creado_por=propietario)
+    if propietario or medicamentos is not None:
+        if medicamentos is None:
+            medicamentos = Medicamento.objects.filter(creado_por=propietario)
         if not docente:
             medicamentos = medicamentos.filter(activo=True)
         medicamentos = medicamentos.annotate(disponible=Coalesce(Sum("lotes__unidades", filter=Q(lotes__vence_el__gte=timezone.localdate())), 0)).select_related("ubicacion_farmacia__mueble")

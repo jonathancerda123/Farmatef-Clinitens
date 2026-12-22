@@ -490,3 +490,6 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 
 
 068 publicada: 3b72d73, dep-dckvrrbl550s73frf8n0 Live en Render Free, sin migración/main/stock. Constanza consulta plano existente 11x9 m con E1–E4 y mobiliario en 2D/3D, sin edición. Inventarios mantienen ámbito previo; su lista de productos vacía no impide ver plano. Administración/POST denegados comprobados en fixtures. Guía y límites en specs/068-plano-comun-farmacia/. Próximo paso: uso del plano común por equipo docente.
+
+
+069 preparada: consulta de sala docente usa inventario_visible activo, mismo catálogo y ubicaciones que inventario aunque autor distinto; localizador coherente. Administración conserva edición y alumnos su ámbito. Cuatro regresiones nuevas, suite 251 (250 correctas/una omitida), sin migración/stock/main. Publicación autorizada, revisión real pendiente. Ver specs/069-inventario-sala-docente/validation.md.

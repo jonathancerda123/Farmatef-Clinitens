@@ -1,0 +1,7 @@
+# Validación
+Pendiente; core.test_settings y datos ficticios. Sin .env/base/media reales ni main. Publicación autorizada; revertir código sin migración para recuperación.
+
+## Evidencia local
+Python 3.11.1/Django 5.2.18 venv-demo; core.test_settings, memoria y medios ficticios. Suite homeApp UsuarioApp CliniTensDocenteApp CliniTensFichaApp FarmaTEFApp CliniTensSimulacionApp: 251 pruebas en 8.139 s, 250 correctas/una omitida; check sin incidencias. makemigrations --check --dry-run: No changes detected.
+Cuatro regresiones nuevas tests_sala_inventario.py: igualdad de IDs sala/inventario para docentes Farmacia/Ambos, ubicación persistida A-2 y 21 unidades de producto creado por administración, activos/retirados y sin controles de edición, localizador y parámetro medicamento del mismo catálogo, POST denegado sin modificar stock/ubicaciones/dispensaciones, alumno no adquiere catálogo docente y docente Enfermería denegado.
+Serializer datos_sala recibe queryset autorizado opcional; ConfigurarSalaView y LocalizarInventarioView docentes usan inventario_visible activo. Administración conserva selector de inventario para asignación; alumnos no amplían acceso. Se conserva geometría y ubicaciones del plano común; no copiar ni reasignar datos. Sin CSS/dependencias/migraciones, no hace falta build local. Publicación gratis autorizada; sin main ni escrituras de stock/cuentas. Copias previas del arranque conservadas, no snapshot nuevo. Reversión de código sin tocar base. Pendiente Live y revisión visual Constanza.

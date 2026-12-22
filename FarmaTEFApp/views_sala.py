@@ -47,10 +47,12 @@ class ConfigurarSalaView(PermitsPositionMixin, View):
 
     def contexto(self, request, propietario):
         propietarios = get_user_model().objects.filter(pk__in=Medicamento.objects.values("creado_por_id")).order_by("username") if es_administrador(request.user) else []
-        datos = datos_sala(propietario, docente=True)
+        medicamentos = None if es_administrador(request.user) else inventario_visible(request.user).filter(activo=True)
+        datos = datos_sala(propietario, docente=True, medicamentos=medicamentos)
         datos["docente"] = es_administrador(request.user)
         if "medicamento" in request.GET:
-            producto = seleccionar(Medicamento.objects.filter(creado_por=propietario), request.GET["medicamento"])
+            seleccion = Medicamento.objects.filter(creado_por=propietario) if es_administrador(request.user) else medicamentos
+            producto = seleccionar(seleccion, request.GET["medicamento"])
             datos["localizar"] = producto.pk
         return {"datos_sala": datos, "productos_sala": datos["productos"], "propietario": propietario,
                 "propietarios": propietarios, "gestion_sala": es_administrador(request.user), "consulta_docente": True, "volver": reverse("farmatef")}
@@ -102,7 +104,7 @@ class LocalizarInventarioView(AccesoInventarioMixin, View):
             inventario.select_related("creado_por"),
             pk=medicamento_id,
         )
-        datos = datos_sala(medicamento.creado_por)
+        datos = datos_sala(medicamento.creado_por, medicamentos=inventario.filter(activo=True) if not self.practica else None)
         datos["objetivos"] = [medicamento.pk]
         datos["localizar"] = medicamento.pk
         return pagina(request, {

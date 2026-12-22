@@ -154,3 +154,5 @@ Las dos especificaciones 037 se numeraron en paralelo. Se conservan sus identifi
 067 — [Permisos de alumnos por carrera](067-permisos-alumnos-carrera/spec.md).
 
 068 — [Plano común de farmacia](068-plano-comun-farmacia/spec.md).
+
+069 — [Inventario coherente en sala docente](069-inventario-sala-docente/spec.md).
