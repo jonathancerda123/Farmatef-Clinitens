@@ -499,3 +499,6 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 
 
 070 preparada localmente: búsqueda y filtro por mueble/sin ubicación en Consultar medicamento, orden alfabético/conteo/limpiar, mismo catálogo autorizado y ubicación. Once pruebas JS y treinta Django correctas, render ficticio 200. Navegador interrumpido por entrada del usuario; revisión visual y autorización específica de publicación pendientes. Sin stock/main ni despliegue. Ver specs/070-filtros-consulta-sala/validation.md.
+
+
+070 publicada: e78e66c, dep-dcl0a859fdbs73bgfa60 Live en mismo Render Free, sin migración/main/stock/ubicaciones. Constanza: catálogo364, HIERRO2, E1 92, combinación sin resultados0, limpiar364, Sin ubicación0. Diseño escritorio y selección/localización comprobados; móvil pendiente. Once pruebas JS/treinta Django correctas. Evidencia en specs/070-filtros-consulta-sala/validation.md.
