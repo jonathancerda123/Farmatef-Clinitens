@@ -1,5 +1,5 @@
 # Asignar un caso compartido
-Implementado localmente; pendiente publicación en Render.
+Publicado en Render Free y revisado sin guardar asignaciones. Los responsables heredados que funcionan por autor pueden verse vacíos en el selector: elige explícitamente admin al configurar.
 
 1. Ingresa con cuenta administradora y abre Casos clínicos.
 2. En el caso existente, abre Responsable y colaboradores.

@@ -4,4 +4,4 @@
 - [x] Edición compartida sin sobrescritura y revocación.
 - [x] Regresiones, migración aislada, build y navegador.
 - [x] Guía/evidencia final.
-- [ ] Publicación/migración/respaldo Render de este alcance tras autorización.
+- [x] Publicación/migración/respaldo Render de este alcance tras autorización; revisión autenticada sin guardar asignaciones.

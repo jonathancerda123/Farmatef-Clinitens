@@ -266,3 +266,6 @@ RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservand
 
 
 065 solicitud de colaboración → CasoClinico.docentes_colaboradores/contenido_version + migración 0014; permisos centrales, ColaboracionCasoForm, asignación CAS, edición CAS, actividades del docente de la sección, adjuntos privados y protección de eliminación; 18 regresiones nuevas y suite 233. Guía/informe/evidencia en specs/065-colaboracion-casos/. Implementado localmente, pendiente autorización de publicación/respaldo/migración; sin asignaciones reales ni cambios en main.
+
+
+065 autorización de publicación → 5be0d0d → dep-dcku1vvavr4c73dpj46g Live → snapshot interno 54 tablas verificado → 0014 OK → revisión autenticada de listado/formulario/miniaturas, sin asignar. Dieciséis comprobaciones Render/respaldo correctas. Main intacta; asignaciones manuales de la usuaria.

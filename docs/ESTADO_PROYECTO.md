@@ -469,3 +469,6 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 
 
 065 implementada localmente: principal administrador y docentes colaboradores explícitos por caso, mismo material y actividades propias, edición con versión y asignación administrativa manual. Suite 233 (232 correctas/una omitida), migración aditiva y build correctos; formulario/listado ficticios revisados en escritorio/móvil. No se asignó a Sandro ni se modificó main o Render. Próximo paso: autorización específica de publicación, respaldo actualizado y migración gratuita; después revisión autenticada. Ver specs/065-colaboracion-casos/validation.md y guia.md.
+
+
+065 publicada: 5be0d0d Live en Render Free, snapshot nuevo backup_colaboracion065 de 54 tablas verificado antes de migración 0014 OK. Formulario autenticado muestra admin y colaboradores elegibles; sin seleccionar/guardar ni cambiar asignaciones, cuentas, cursos o main. Próximo paso: la usuaria asigna principal/colaboradores desde Casos clínicos según guia.md. Evidencia y límites del respaldo interno en validation.md.
