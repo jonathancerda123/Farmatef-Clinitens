@@ -1,3 +1,4 @@
+import {filtrarMedicamentos} from './sala-filtros.js';
 import {tipos,escapeHTML as esc,huella,dentro,superpuestos,claves,nombreClave,validarMueble,montarMueble} from './sala-modelo.js';
 
 const root=document.getElementById('sala-farmacia');
@@ -130,7 +131,27 @@ if(root){
   function slotList(){const m=savedFurniture.find(m=>m.id===Number(q('sala-mueble-asignar').value));q('sala-compartimentos').replaceChildren();for(const key of m?claves(m):[]){const option=document.createElement('option');option.value=key;option.label=nombreClave(key);q('sala-compartimentos').append(option)}}
   function assignment(){const p=data.productos.find(p=>p.id===Number(q('sala-medicamento').value));q('sala-mueble-asignar').value=p?.mueble_id||'';slotList();q('sala-compartimento').value=p?.compartimento||''}
   q('sala-medicamento').addEventListener('change',assignment);q('sala-mueble-asignar').addEventListener('change',()=>{slotList();q('sala-compartimento').value=''});q('sala-asignar-form').addEventListener('submit',e=>{e.preventDefault();if(dirty){status('Guarda la distribución antes de asignar medicamentos.',true);return}submitForm(e.currentTarget)});assignment();selected=data.muebles[0]?.id;renderMap();properties();front();if(!data.configurada)status('Sala sin configurar. Añade los muebles y guarda la distribución.');
- }else{const products=data.objetivos?.length?data.productos.filter(p=>data.objetivos.includes(p.id)):data.productos;for(const p of products){const option=document.createElement('option');option.value=p.id;option.textContent=p.nombre+' · '+p.concentracion+' '+p.forma;q('sala-buscar-producto').append(option)}q('sala-buscar-producto').addEventListener('change',e=>locate(e.target.value));locate(products[0]?.id)}
+ }else{
+  const products=data.objetivos?.length?data.productos.filter(p=>data.objetivos.includes(p.id)):data.productos;
+  const select=q('sala-buscar-producto'), search=q('sala-buscar-texto'), shelf=q('sala-filtrar-mueble');
+  for(const m of data.muebles.filter(m=>m.compartimentos.length)){
+   const option=document.createElement('option');option.value=m.id;option.textContent=m.nombre;shelf.append(option);
+  }
+  function filterProducts(){
+   const previous=Number(select.value)||data.localizar||active;
+   const matches=filtrarMedicamentos(products,search.value,shelf.value);
+   select.replaceChildren();select.disabled=!matches.length;
+   for(const p of matches){const option=document.createElement('option');option.value=p.id;option.textContent=p.nombre+' · '+p.concentracion+' '+p.forma;select.append(option)}
+   const chosen=matches.find(p=>p.id===previous)||matches[0];
+   if(chosen)select.value=chosen.id;
+   q('sala-resultados-filtro').textContent=matches.length+' de '+products.length+' medicamentos';
+   locate(chosen?.id);
+   if(!matches.length){status(products.length?'No hay coincidencias. Cambia la búsqueda o limpia los filtros.':'No hay medicamentos activos para consultar.');q('sala-ubicacion').textContent=products.length?'Sin coincidencias para estos filtros.':'No hay medicamentos activos para localizar.'}
+  }
+  search.addEventListener('input',filterProducts);shelf.addEventListener('change',filterProducts);
+  q('sala-limpiar-filtros').addEventListener('click',()=>{search.value='';shelf.value='';filterProducts();search.focus()});
+  select.addEventListener('change',e=>locate(e.target.value));filterProducts();
+ }
  if (data.localizar) {
    locate(data.localizar);
    views.querySelector('[data-vista="3D"]').click();

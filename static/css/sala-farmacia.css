@@ -42,3 +42,5 @@
 .sala-camera-help{grid-column:1/-1;margin:0}
 #sala-farmacia #sala-plano.is-isometric svg{touch-action:none;cursor:grab;user-select:none}
 #sala-farmacia #sala-plano.is-isometric svg:active{cursor:grabbing}
+
+.sala-filtros{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:1rem;align-items:end}.sala-filtros>*{min-width:0}.sala-filtros .btn-secondary{margin-bottom:.5rem}#sala-resultados-filtro{margin:.25rem 0 .75rem}@media(max-width:700px){.sala-filtros{grid-template-columns:minmax(0,1fr)}.sala-filtros .btn-secondary{justify-self:start;margin-bottom:0}}

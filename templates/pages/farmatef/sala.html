@@ -2,8 +2,8 @@
 {% load static %}
 {% block head_title %}Sala de farmacia | FarmaTEF{% endblock %}
 {% block page_title %}Sala de farmacia{% endblock %}
-{% block extra_css %}<link rel="stylesheet" href="{% static 'css/sala-farmacia.css' %}?v=052-3">{% endblock %}
-{% block javascript %}<script type="module" src="{% static 'js/sala-farmacia.js' %}?v=052-3"></script>{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/sala-farmacia.css' %}?v=070-1">{% endblock %}
+{% block javascript %}<script type="module" src="{% static 'js/sala-farmacia.js' %}?v=070-1"></script>{% endblock %}
 {% block content_main %}
 <div id="sala-farmacia"{% if gestion_sala %} data-gestion="true"{% endif %} data-bloqueado="{{ datos_sala.plano_bloqueado|yesno:'true,false' }}">
  <div class="sala-toolbar"><a class="btn-primary" href="{% if volver %}{{ volver }}{% else %}{% url 'farmatef' %}{% endif %}">{% if dispensacion %}Volver al resultado{% elif gestion_sala or consulta_docente %}Volver a FarmaTEF{% else %}Volver a mis recetas{% endif %}</a>{% if gestion_sala %}<a class="btn-secondary" href="{% url 'farmatef:inventario' %}">Inventario</a>{% endif %}</div>
@@ -29,7 +29,7 @@
  {% if gestion_sala and datos_sala.localizar %}<p id="sala-ubicacion" class="sala-location" aria-live="polite"></p><p id="sala-stock" class="sala-muted"></p>{% endif %}
  <p id="sala-status" class="sala-status" role="status"></p>
  {% if not gestion_sala %}<aside class="sala-panel sala-consulta">
-   <h2>{% if dispensacion %}Medicamentos entregados{% else %}Consultar medicamento{% endif %}</h2><label for="sala-buscar-producto">Medicamento<select id="sala-buscar-producto"></select></label><p id="sala-ubicacion" class="sala-location" aria-live="polite"></p><p id="sala-stock" class="sala-muted"></p>
+   <h2>{% if dispensacion %}Medicamentos entregados{% else %}Consultar medicamento{% endif %}</h2><div class="sala-filtros"><label for="sala-buscar-texto">Buscar medicamento<input id="sala-buscar-texto" type="search" maxlength="160" placeholder="Nombre, concentración o presentación" autocomplete="off" aria-controls="sala-buscar-producto"></label><label for="sala-filtrar-mueble">Estante o mueble<select id="sala-filtrar-mueble" aria-controls="sala-buscar-producto"><option value="">Todos</option><option value="pendiente">Sin ubicación</option></select></label><button id="sala-limpiar-filtros" class="btn-secondary" type="button">Limpiar filtros</button></div><p id="sala-resultados-filtro" class="sala-muted" role="status" aria-live="polite"></p><label for="sala-buscar-producto">Medicamento<select id="sala-buscar-producto" aria-describedby="sala-resultados-filtro"></select></label><p id="sala-ubicacion" class="sala-location" aria-live="polite"></p><p id="sala-stock" class="sala-muted"></p>
    {% if not propietario and curso %}<p>Aún no hay inventarios de práctica asociados a recetas de este curso.</p>{% endif %}
    </aside>{% endif %}
  <div class="sala-layout">

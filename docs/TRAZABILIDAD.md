@@ -293,3 +293,6 @@ RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservand
 
 
 069 publicada: bb11ff5, dep-dcl03p29lscs73apij6g Live en Render Free, sin migraciones/main/stock. Constanza ya consulta medicamentos y contenido del estante; verificado Hierro Polimatosado en E2 fondo columna 3 fila 6. Sin guardados ni reasignaciones. Suite 251 (250 correctas/una omitida), validación en specs/069-inventario-sala-docente/.
+
+
+070 preparada localmente: búsqueda y filtro por mueble/sin ubicación en Consultar medicamento, orden alfabético/conteo/limpiar, mismo catálogo autorizado y ubicación. Once pruebas JS y treinta Django correctas, render ficticio 200. Navegador interrumpido por entrada del usuario; revisión visual y autorización específica de publicación pendientes. Sin stock/main ni despliegue. Ver specs/070-filtros-consulta-sala/validation.md.

@@ -156,3 +156,5 @@ Las dos especificaciones 037 se numeraron en paralelo. Se conservan sus identifi
 068 — [Plano común de farmacia](068-plano-comun-farmacia/spec.md).
 
 069 — [Inventario coherente en sala docente](069-inventario-sala-docente/spec.md).
+
+070 — [Filtros de consulta en sala](070-filtros-consulta-sala/spec.md).

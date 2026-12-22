@@ -1,0 +1,2 @@
+# Plan
+Reutilizar panel de consulta, labels y controles existentes; fila adaptable búsqueda/estante/limpiar, selector completo debajo. Módulo puro para filtrar/ordenar, DOM con textContent sin HTML de usuario. Estados sin coincidencias y catálogo vacío distinguibles, aria-live de conteo. Cache version del visor actualizada. Regresión JS y render de sala, revisión visual escritorio/móvil. Sin dependencias/migración.
