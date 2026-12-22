@@ -481,3 +481,6 @@ Cierre 061: corrección funcional 07182cc Live en el mismo servicio Free. Nueve 
 
 
 067: permisos de alumno por Profile.carrera en contexto/middleware/medios; carrera vacía sin acceso a áreas. Siete regresiones nuevas y suite 240 (239 correctas/una omitida), sin migración ni cambios en datos/main. Publicación y despliegue gratuitos autorizados; pendiente comprobación Live. Ver specs/067-permisos-alumnos-carrera/validation.md.
+
+
+067 publicada: 0c5efc0 Live, dep-dckvk1bl550s73fqi6vg, mismo servicio Free y sin migración/main/datos de cuentas. Menú y rutas de alumno limitados a carrera; 239 pruebas correctas/una omitida. Sesión real cambió de Sofía a docente durante despliegue; se verificó acceso docente conservado, rechazo de alumnos comprobado en fixtures, no en sesión Sofía. Próximo paso opcional: recargar Inicio con Sofía y probar enlace Farmacia. Ver validación 067.
