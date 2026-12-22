@@ -284,3 +284,6 @@ RF-035-02/04 → integración de main 49912e2 en codex/pruebas-render preservand
 
 
 068 implementada: plano común reutiliza primera sala existente, edición de distribución/candado/ubicaciones solo ADMIN; consulta docente/alumno y visor conservados. Stock/inventarios/historia sin escrituras de conversión ni migración. Suite 247 (246 correctas/una omitida), siete regresiones nuevas. Publicación gratuita autorizada, pendiente Live/revisión visual; main intacta. Ver specs/068-plano-comun-farmacia/validation.md.
+
+
+068 publicada: 3b72d73, dep-dckvrrbl550s73frf8n0 Live en Render Free, sin migración/main/stock. Constanza consulta plano existente 11x9 m con E1–E4 y mobiliario en 2D/3D, sin edición. Inventarios mantienen ámbito previo; su lista de productos vacía no impide ver plano. Administración/POST denegados comprobados en fixtures. Guía y límites en specs/068-plano-comun-farmacia/. Próximo paso: uso del plano común por equipo docente.
